@@ -55,18 +55,12 @@ export function getScanSeverity(scan) {
     return { level: 'unassessed', source: 'unassessed' };
 }
 
-export function scanSeverityLabel({ level, source }, lang) {
+export function scanSeverityLabel({ level }, lang) {
     const tl = lang === 'tagalog';
     if (level === 'healthy') return tl ? 'Malusog na dahon' : 'Healthy leaf';
     if (level === 'unassessed') return tl ? 'Hindi pa natatasa' : 'Not assessed';
-    const label = tl ? { mild: 'Bahagya', moderate: 'Katamtaman', severe: 'Malala' }[level]
+    return tl ? { mild: 'Bahagya', moderate: 'Katamtaman', severe: 'Malala' }[level]
         : level.charAt(0).toUpperCase() + level.slice(1);
-    const by = {
-        model_estimated: tl ? 'Eksperimental na tantiya ng AI' : 'Experimental AI estimate',
-        user_assessed: tl ? 'Tasa ng gumagamit' : 'User assessment',
-        expert_validated: tl ? 'Tasa ng eksperto' : 'Expert assessment',
-    };
-    return `${label} · ${by[source]}`;
 }
 
 export function getScanTreatments(scan, severity) {

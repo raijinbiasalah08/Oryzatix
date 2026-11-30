@@ -18,11 +18,11 @@ test('unknown provenance never supplies a level or a saved treatment', () => {
     }
 });
 
-test('an experimental estimate is labeled in both languages and never selects a treatment', () => {
+test('an estimated severity displays the level in both languages and withholds treatment', () => {
     const scan = { ...saved, severity_status: 'model_estimated', severity: 'mild', affected_percentage: 90 };
     const severity = getScanSeverity(scan);
-    assert.equal(scanSeverityLabel(severity, 'english'), 'Mild · Experimental AI estimate');
-    assert.match(scanSeverityLabel(severity, 'tagalog'), /Eksperimental/);
+    assert.equal(scanSeverityLabel(severity, 'english'), 'Mild');
+    assert.equal(scanSeverityLabel(severity, 'tagalog'), 'Bahagya');
     assert.deepEqual(getScanTreatments(scan, severity), { chemical: [], organic: [] });
 });
 
@@ -41,7 +41,7 @@ test('legacy healthy labels are recognized without classifying an unhealthy labe
     assert.equal(getScanSeverity({ ...saved, severity: 'healthy' }).level, 'unassessed');
 });
 
-test('the dashboard labels experimental estimates and withholds cached stage-specific treatment', () => {
+test('the dashboard and history show plain severity levels and withhold cached stage-specific treatment', () => {
     const readout = {};
     const treatmentList = {};
     const page = vm.createContext({
@@ -56,8 +56,10 @@ test('the dashboard labels experimental estimates and withholds cached stage-spe
     vm.runInContext(script, page);
     const scan = { ...saved, severity_status: 'model_estimated' };
     page.updateSeverityReadout(scan, 'english');
-    assert.equal(readout.textContent, 'Experimental estimate · Severe');
-    assert.equal(page.scanSeverityLabel(scan), 'Severe (experimental estimate)');
+    assert.equal(readout.textContent, 'Severe');
+    for (const [level, label] of [['mild', 'Mild'], ['moderate', 'Moderate'], ['severe', 'Severe']]) {
+        assert.equal(page.scanSeverityLabel({ ...scan, severity: level, severity_label: label + ' (experimental estimate)' }), label);
+    }
     page.renderResultTreatments(scan, 'english');
     assert.match(treatmentList.textContent, /confirm the disease and severity/);
     assert.equal(treatmentList.innerHTML, undefined);

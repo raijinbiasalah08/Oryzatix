@@ -2999,11 +2999,8 @@ function updateSeverityReadout(scan, lang = 'english', level = resolvedSeverityL
     ? { mild: 'Bahagya', moderate: 'Katamtaman', severe: 'Malala' }
     : { mild: 'Mild', moderate: 'Moderate', severe: 'Severe' };
   readout.className = 'severity-readout' + (level ? ' level-' + level : '');
-  const sources = lang === 'tagalog'
-    ? { model_estimated: 'Pang-eksperimentong tantiya', user_assessed: 'Manwal na pagtatasa', expert_validated: 'Pagtatasa ng eksperto' }
-    : { model_estimated: 'Experimental estimate', user_assessed: 'Manual assessment', expert_validated: 'Expert assessment' };
   readout.textContent = level
-    ? sources[severitySource(scan)] + ' · ' + labels[level]
+    ? labels[level]
     : (lang === 'tagalog' ? 'Hindi pa natatasa' : 'Not assessed');
 }
 
@@ -3235,8 +3232,7 @@ function scanSeverityLabel(scan) {
   if (isHealthyScanResult(scan)) return 'Healthy Leaf';
   const level = resolvedSeverityLevel(scan);
   if (!level) return 'Not assessed';
-  const sources = { model_estimated: 'experimental estimate', user_assessed: 'manual', expert_validated: 'expert assessment' };
-  return level.charAt(0).toUpperCase() + level.slice(1) + ' (' + sources[severitySource(scan)] + ')';
+  return level.charAt(0).toUpperCase() + level.slice(1);
 }
 
 function renderSeverityMeter(scan, isHealthy) {
