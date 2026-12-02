@@ -1361,11 +1361,12 @@
             <h1 id="adminBoardTitle">Rice health overview</h1>
             <p><span id="adminWelcomeTitle">Welcome back, Administrator</span>. <span id="adminBoardDate"></span></p>
           </div>
-          <div class="board-stat"><strong id="adminDashDetectedDiseases">0</strong><span>Not healthy</span><small id="adminDashOutbreakPercent"></small></div>
-          <div class="board-stat"><strong id="adminDashHealthyLeaves">0</strong><span>Healthy</span><small id="adminDashHealthyRatio"></small></div>
-          <div class="board-stat"><strong id="adminDashTotalScans">0</strong><span>Total scans</span><small><span id="adminDashTodayScans">0</span> today</small></div>
-          <div class="board-stat"><strong id="adminDashTotalUsers">0</strong><span>Users</span><small id="adminDashUserBreakdown"></small></div>
-          <button type="button" class="board-btn lime" onclick="showScreen('scan')">Scan a leaf</button>
+          <div class="board-stats">
+            <div class="board-stat"><strong id="adminDashTotalScans">0</strong><span>Total scans</span><small><span id="adminDashTodayScans">0</span> today</small></div>
+            <div class="board-stat"><strong id="adminDashDetectedDiseases">0</strong><span>Not healthy</span><small id="adminDashOutbreakPercent"></small></div>
+            <div class="board-stat"><strong id="adminDashHealthyLeaves">0</strong><span>Healthy</span><small id="adminDashHealthyRatio"></small></div>
+            <div class="board-stat"><strong id="adminDashTotalUsers">0</strong><span>Users</span><small id="adminDashUserBreakdown"></small></div>
+          </div>
         </div>
         <p class="dashboard-status" id="adminOverviewStatus" role="status" hidden></p>
         <div class="board-dash">

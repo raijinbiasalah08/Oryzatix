@@ -5804,7 +5804,7 @@ async function loadAdminDashboard() {
     const share = value => total ? `${Math.round(value / total * 1000) / 10}% of scans` : 'No scans yet';
     const values = {
       adminDashTotalUsers: stats.total_users || 0,
-      adminDashUserBreakdown: `${stats.total_farmers || 0} farmers, ${stats.total_staff || 0} staff, ${stats.total_admins || 0} admin`,
+      adminDashUserBreakdown: `${stats.total_farmers || 0} farmers, ${stats.total_staff || 0} staff, ${stats.total_admins || 0} admin`,
       adminDashTotalScans: total,
       adminDashTodayScans: stats.today_scans || 0,
       adminDashDetectedDiseases: total - healthy,

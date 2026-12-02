@@ -75,7 +75,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   .sidebar-nav-btn svg { display: none; }
   .sidebar-nav-btn:hover { background: var(--ab-surface); }
   .sidebar-nav-btn.active { background: var(--ab-lime); color: var(--ab-ink); }
-  .sidebar-nav-btn:focus-visible, .board-foot button:focus-visible, .board-head button:focus-visible { outline-color: var(--ab-ink) !important; }
+  .sidebar-nav-btn:focus-visible, .board-foot button:focus-visible { outline-color: var(--ab-ink) !important; }
   .sidebar-nav-btn:focus-visible { outline-offset: -3px !important; }
   .oryzatix-assistant-shortcut { display: none !important; }
 
@@ -111,8 +111,8 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     cursor: pointer;
   }
   .board-btn:hover { background: var(--ab-ink-hover); }
-  .board-btn.lime, .admin-add-btn { min-height: 54px; padding: 0 24px; background: var(--ab-lime) !important; color: var(--ab-ink); font-size: 15px; font-weight: 700; box-shadow: none; }
-  .board-btn.lime:hover, .admin-add-btn:hover { background: #e5f79a !important; transform: none; }
+  .admin-add-btn { min-height: 54px; padding: 0 24px; background: var(--ab-lime) !important; color: var(--ab-ink); font-size: 15px; font-weight: 700; box-shadow: none; }
+  .admin-add-btn:hover { background: #e5f79a !important; transform: none; }
   .admin-add-btn svg { display: none; }
   .board-btn.light { background: var(--ab-cream); color: var(--ab-ink); }
   .board-btn.light:hover { background: #fff; }
@@ -186,6 +186,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   /* ── Dashboard ── */
   .board-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px 36px; margin-bottom: 22px; color: var(--ab-ink); }
   .board-head-title { flex: 1 1 340px; }
+  .board-stats { display: grid; grid-template-columns: repeat(4, auto); gap: 18px 36px; }
   .board-stat strong { display: block; color: var(--ab-ink); min-height: 35px; font-size: 30px; font-weight: 700; line-height: 1.15; }
   #adminDashDetectedDiseases { color: var(--ab-ink); }
   .board-stat :is(span, small) { display: block; color: var(--ab-soft-ink); font-size: 14px; }
@@ -500,6 +501,8 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     .board-lane { grid-template-columns: 52px minmax(0, 1fr) 116px; gap: 12px; padding: 14px; }
     .board-thumbs { grid-column: 1 / -1; order: 5; overflow-x: auto; padding: 3px; }
     .board-head { gap: 16px 28px; }
+    .board-head-title, .board-stats { flex: 1 1 100%; }
+    .board-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 20px; }
     .disease-selector-bar { grid-template-columns: repeat(6, 150px); }
     .board-foot { padding: 0 16px 24px; }
     .ory-rail { display: none; }
@@ -521,6 +524,9 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     #consultation.voice-companion .chat-header-info :is(h3, p) { color: var(--ab-ink) !important; }
     .history-data-table thead { background: none; }
   }
+}
+@media (max-width: 600px) {
+  .web-app-shell[data-user-role="admin"]:not(.auth-mode) .board-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media print {
   .web-app-shell[data-user-role="admin"]:not(.auth-mode) {
