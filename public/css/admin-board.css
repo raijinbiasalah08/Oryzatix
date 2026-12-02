@@ -1,18 +1,20 @@
-/* Admin workspace: "Disease Board" design. Dark olive ground, cream panels, lime for what is selected.
+/* Admin workspace: "Disease Board" design. Light sage ground, white and cream panels, lime for what is selected.
    Everything is scoped to a signed-in admin; farmer, staff and sign-in screens keep ui-refresh.css. */
 
 /* Admin-only elements that share a page with other roles. */
 .ory-rail, .ory-language, .ory-questions, .ory-attachment, .board-foot, .board-pill-photo, .board-group, .board-scan-tips { display: none; }
 
 body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
-  --ab-ground: #2b3616;
-  --ab-moss: #3f4d24;
-  --ab-moss-2: #56663a;
+  --ab-ground: #dfe8cf;
+  --ab-surface: #cbd8b4;
+  --ab-surface-2: #bccba2;
+  --ab-hover: #eaf1d8;
+  --ab-ink-hover: #3f4d24;
   --ab-cream: #f2f5e8;
   --ab-lime: #d8ef73;
   --ab-ink: #1f2710;
   --ab-muted: #4d593a;
-  --ab-on-dark: #d4dcc0;
+  --ab-soft-ink: #424e2f;
   --ab-bad: #a13a12;
   --ab-ok: #3d6a10;
   --brand-green: #1f2710;
@@ -37,7 +39,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   --neutral-800: #28321a;
   --neutral-900: #1f2710;
   --hero-gradient: #1f2710;
-  --sidebar-gradient: #2b3616;
+  --sidebar-gradient: #dfe8cf;
   background: var(--ab-ground);
 }
 
@@ -51,27 +53,29 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   .web-main-workspace { background: var(--ab-ground); }
   .web-sidebar, .mobile-drawer { background: var(--ab-ground); }
   .web-topbar { background: var(--ab-ground); border: 0; }
-  .topbar-title, .topbar-date, .topbar-time, .topbar-datetime-divider { color: #fff; }
-  .topbar-datetime-icon svg { stroke: var(--ab-on-dark); }
+  .topbar-title, .topbar-date, .topbar-time, .topbar-datetime-divider { color: var(--ab-ink); }
+  .topbar-datetime-icon svg { stroke: var(--ab-soft-ink); }
   .topbar-user-btn, .topbar-notif-btn, .mobile-menu-toggle-btn, .topbar-action-pill-btn {
     min-height: 46px;
     border: 0;
     border-radius: 12px;
-    background: var(--ab-moss);
-    color: #fff;
+    background: var(--ab-surface);
+    color: var(--ab-ink);
     box-shadow: none;
   }
-  :is(.topbar-user-btn, .topbar-notif-btn, .mobile-menu-toggle-btn, .topbar-action-pill-btn):hover { background: var(--ab-moss-2); }
+  :is(.topbar-user-btn, .topbar-notif-btn, .mobile-menu-toggle-btn, .topbar-action-pill-btn):hover { background: var(--ab-surface-2); }
   .topbar-notif-btn { min-width: 46px; }
-  .topbar-user-btn :is(.topbar-user-name, .topbar-user-chevron), .topbar-notif-btn svg, .mobile-menu-toggle-btn svg { color: #fff; stroke: currentColor; }
-  .topbar-user-btn .topbar-user-role { color: var(--ab-on-dark); }
+  .topbar-user-btn :is(.topbar-user-name, .topbar-user-chevron), .topbar-notif-btn svg, .mobile-menu-toggle-btn svg { color: var(--ab-ink); stroke: currentColor; }
+  .topbar-user-btn .topbar-user-role { color: var(--ab-soft-ink); }
   .topbar-user-avatar { background: var(--ab-lime); color: var(--ab-ink); border: 0; border-radius: 9px; }
   .web-page-content { max-width: 1700px; }
-  .sidebar-nav-btn { color: #e7edd6; border-radius: 12px; font-weight: 600; }
+  .sidebar-nav-btn { color: var(--ab-ink); border-radius: 12px; font-weight: 600; }
+  .brand-text :is(h1, p), .drawer-close-btn { color: var(--ab-ink); }
+  .drawer-close-btn { background: var(--ab-surface); }
   .sidebar-nav-btn svg { display: none; }
-  .sidebar-nav-btn:hover { background: var(--ab-moss); }
+  .sidebar-nav-btn:hover { background: var(--ab-surface); }
   .sidebar-nav-btn.active { background: var(--ab-lime); color: var(--ab-ink); }
-  .sidebar-nav-btn:focus-visible, .board-foot button:focus-visible, .board-head button:focus-visible { outline-color: var(--ab-lime) !important; }
+  .sidebar-nav-btn:focus-visible, .board-foot button:focus-visible, .board-head button:focus-visible { outline-color: var(--ab-ink) !important; }
   .sidebar-nav-btn:focus-visible { outline-offset: -3px !important; }
   .oryzatix-assistant-shortcut { display: none !important; }
 
@@ -84,12 +88,12 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     max-width: 1700px;
     margin: 0 auto;
     padding: 0 26px 22px;
-    color: #fff;
+    color: var(--ab-ink);
   }
   &:has(#consultation.active) .board-foot { display: none; }
-  .board-foot button { border: 0; background: none; color: #fff; font-size: 15px; cursor: pointer; }
-  .board-foot .board-foot-ory { display: flex; align-items: center; gap: 12px; margin-right: auto; padding: 6px 18px 6px 8px; border-radius: 14px; background: var(--ab-moss); text-align: left; }
-  .board-foot .board-foot-ory:hover { background: var(--ab-moss-2); }
+  .board-foot button { border: 0; background: none; color: var(--ab-ink); font-size: 15px; cursor: pointer; }
+  .board-foot .board-foot-ory { display: flex; align-items: center; gap: 12px; margin-right: auto; padding: 6px 18px 6px 8px; border-radius: 14px; background: var(--ab-surface); text-align: left; }
+  .board-foot .board-foot-ory:hover { background: var(--ab-surface-2); }
   .board-foot-ory img { width: 70px; }
   .board-foot-ory strong { display: block; }
   .board-foot .board-foot-link { min-height: 44px; text-decoration: underline; }
@@ -106,7 +110,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     font-weight: 600;
     cursor: pointer;
   }
-  .board-btn:hover { background: var(--ab-moss); }
+  .board-btn:hover { background: var(--ab-ink-hover); }
   .board-btn.lime, .admin-add-btn { min-height: 54px; padding: 0 24px; background: var(--ab-lime) !important; color: var(--ab-ink); font-size: 15px; font-weight: 700; box-shadow: none; }
   .board-btn.lime:hover, .admin-add-btn:hover { background: #e5f79a !important; transform: none; }
   .admin-add-btn svg { display: none; }
@@ -115,9 +119,9 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
 
   .page-intro, .admin-header-row { margin-bottom: 22px; }
   .page-eyebrow { display: none; }
-  :is(.page-intro, .admin-title) h2, .board-head h1 { margin: 0; color: #fff; font-size: clamp(28px, 2.8vw, 40px); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
+  :is(.page-intro, .admin-title) h2, .board-head h1 { margin: 0; color: var(--ab-ink); font-size: clamp(28px, 2.8vw, 40px); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
   #admin-diseases .admin-title h2 { font-size: clamp(28px, 2.8vw, 40px); }
-  :is(.page-intro, .admin-title) p, #admin-diseases .admin-title p, .board-head p { max-width: 75ch; margin: 8px 0 0; color: var(--ab-on-dark); font-size: 15px; line-height: 1.5; }
+  :is(.page-intro, .admin-title) p, #admin-diseases .admin-title p, .board-head p { max-width: 75ch; margin: 8px 0 0; color: var(--ab-soft-ink); font-size: 15px; line-height: 1.5; }
 
   .admin-tabs-bar, .staff-filter-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; background: none; border: 0; }
   .admin-tab-btn, .staff-chip {
@@ -126,15 +130,16 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     padding: 0 16px;
     border: 0;
     border-radius: 12px;
-    background: var(--ab-moss);
-    color: #fff;
+    background: #fff;
+    color: var(--ab-ink);
     font-size: 14px !important;
     font-weight: 600;
     box-shadow: none;
   }
-  :is(.admin-tab-btn, .staff-chip):hover { background: var(--ab-moss-2); color: #fff; }
+  :is(.admin-tab-btn, .staff-chip):hover { background: var(--ab-hover); color: var(--ab-ink); }
   :is(.admin-tab-btn, .staff-chip).active, :is(.admin-tab-btn, .staff-chip).active:hover { background: var(--ab-lime); color: var(--ab-ink); }
-  .tab-count-pill { background: rgba(0, 0, 0, .18) !important; color: inherit !important; }
+  :is(.admin-tab-btn, .staff-chip, .blb-sev-pill, .treatment-tabs button, .ory-language button).active { box-shadow: inset 0 0 0 2px var(--ab-ink) !important; }
+  .tab-count-pill { background: rgba(0, 0, 0, .09) !important; color: inherit !important; }
 
   :is(.admin-search-input, .staff-search-input, .history-search-input, #historyFilterSelect, .dosage-inputs input, .dosage-inputs select) {
     min-height: 46px;
@@ -179,11 +184,11 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   :is(#admin-dashboard, #admin-users, #admin-diseases, #admin-scans-logs, #admin-reports, #history, #treatment, #scan, #results) { max-width: none; }
 
   /* ── Dashboard ── */
-  .board-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px 36px; margin-bottom: 22px; color: #fff; }
+  .board-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px 36px; margin-bottom: 22px; color: var(--ab-ink); }
   .board-head-title { flex: 1 1 340px; }
-  .board-stat strong { display: block; color: #fff; min-height: 35px; font-size: 30px; font-weight: 700; line-height: 1.15; }
-  #adminDashDetectedDiseases { color: #fff; }
-  .board-stat :is(span, small) { display: block; color: var(--ab-on-dark); font-size: 14px; }
+  .board-stat strong { display: block; color: var(--ab-ink); min-height: 35px; font-size: 30px; font-weight: 700; line-height: 1.15; }
+  #adminDashDetectedDiseases { color: var(--ab-ink); }
+  .board-stat :is(span, small) { display: block; color: var(--ab-soft-ink); font-size: 14px; }
   .board-stat small span { display: inline; }
   .dashboard-status:not([hidden]) { margin: 0 0 16px; padding: 14px 18px; border-radius: 12px; background: #fff; color: var(--ab-bad); font-weight: 600; }
   .board-dash { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 440px); gap: 12px; }
@@ -197,7 +202,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     min-height: 98px;
     padding: 12px 14px 12px 20px;
     border-radius: 18px;
-    background: var(--ab-cream);
+    background: #fff;
   }
   .board-count { font-size: 44px; font-weight: 600; line-height: 1; letter-spacing: -.04em; }
   .board-lane h2 { margin: 0 0 8px; font-size: 17px; font-weight: 700; line-height: 1.3; }
@@ -236,7 +241,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   .scan-controls > button:hover { background: #d0dbb1; }
   .scan-controls > button::before, .scan-controls > button::after, .scan-controls svg { display: none; }
   .scan-controls > .capture-btn { order: 0; flex: 2 1 200px; background: var(--ab-ink); color: #fff; }
-  .scan-controls > .capture-btn:hover { background: var(--ab-moss); }
+  .scan-controls > .capture-btn:hover { background: var(--ab-ink-hover); }
   .scan-controls .scan-control-label { position: static; transform: none; color: inherit; font: 600 15px Sora, system-ui, sans-serif; }
 
   .board-scan-tips { display: block; padding: 24px; border-radius: 18px; background: var(--ab-cream); }
@@ -255,39 +260,41 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   .history-search-input-wrap .history-search-input { border: 0 !important; background: none; }
   .history-stats { display: flex; gap: 36px; }
   .history-stats .stat-card { padding: 0; border: 0; background: none; box-shadow: none; }
-  .history-stats .stat-num { color: #fff !important; font-size: 30px; font-weight: 700; }
-  .history-stats .stat-label { color: var(--ab-on-dark); font-size: 14px; font-weight: 400; }
+  .history-stats .stat-num { color: var(--ab-ink) !important; font-size: 30px; font-weight: 700; }
+  .history-stats .stat-label { color: var(--ab-soft-ink); font-size: 14px; font-weight: 400; }
   .history-filter-card { padding: 0; border: 0; background: none; box-shadow: none; }
-  .history-select-wrap label { color: #fff; }
-  .btn-refresh { min-height: 46px; border: 0; border-radius: 12px; background: var(--ab-moss); color: #fff; }
-  .btn-refresh:hover { background: var(--ab-moss-2); }
-  .history-load-status { border: 0; border-radius: 12px; background: var(--ab-moss); color: #fff; }
+  .history-select-wrap label { color: var(--ab-ink); }
+  .btn-refresh { min-height: 46px; border: 0; border-radius: 12px; background: #fff; color: var(--ab-ink); }
+  .btn-refresh, .btn-refresh :is(span, svg) { color: var(--ab-ink) !important; }
+  .btn-refresh svg { stroke: currentColor !important; }
+  .btn-refresh:hover { background: var(--ab-hover); }
+  .history-load-status { border: 0; border-radius: 12px; background: var(--ab-surface); color: var(--ab-ink); }
   .history-bulk-toolbar { border: 0; background: var(--ab-cream); }
   #historyEmptyMessage { border-radius: 18px; background: var(--ab-cream); }
   .ht-view-btn { min-height: 44px; border: 0; border-radius: 10px; background: var(--ab-ink); color: #fff; }
-  .ht-view-btn:hover { background: var(--ab-moss); color: #fff; }
+  .ht-view-btn:hover { background: var(--ab-ink-hover); color: #fff; }
   .ht-delete-btn { min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: #dfe7c8; color: var(--ab-bad); }
 
   /* ── Treatment ── */
   .disease-selector-bar { display: grid; grid-template-columns: repeat(6, minmax(150px, 1fr)); gap: 12px; padding: 4px; }
-  .disease-pill { display: grid; gap: 10px; padding: 14px; border: 0; border-radius: 18px; background: var(--ab-cream); color: var(--ab-ink); font-size: 15px; font-weight: 700; text-align: left; }
-  .disease-pill:hover { background: #fff; color: var(--ab-ink); }
+  .disease-pill { display: grid; gap: 10px; padding: 14px; border: 0; border-radius: 18px; background: #fff; color: var(--ab-ink); font-size: 15px; font-weight: 700; text-align: left; }
+  .disease-pill:hover { background: var(--ab-hover); color: var(--ab-ink); }
   .disease-pill.active, .disease-pill.active:hover { background: var(--ab-lime); color: var(--ab-ink); box-shadow: none; }
   .board-pill-photo { display: block; width: 100%; height: 86px; object-fit: cover; border-radius: 10px; }
   .dosage-inputs select { min-width: 150px; }
   .treat-disease-info h3 { color: var(--ab-ink); font-size: 26px; }
-  .treatment-tabs { width: fit-content; max-width: 100%; border-radius: 12px; background: var(--ab-moss); }
+  .treatment-tabs { width: fit-content; max-width: 100%; border-radius: 12px; background: #fff; }
   .treatment-list { color: var(--ab-ink); }
-  .treatment-list > :not(.treatment-item) { color: var(--ab-on-dark) !important; }
-  .treatment-tabs button { padding-inline: 18px; white-space: nowrap; color: #fff; font-size: 14px; }
+  .treatment-list > :not(.treatment-item) { color: var(--ab-soft-ink) !important; }
+  .treatment-tabs button { padding-inline: 18px; white-space: nowrap; color: var(--ab-ink); font-size: 14px; }
   .treatment-tabs button.active { background: var(--ab-lime); color: var(--ab-ink); }
   .blb-severity-pills-bar { border: 0; background: none; padding: 0; }
-  .blb-sev-pill { min-height: 46px; border: 0; border-radius: 12px; background: var(--ab-moss); color: #fff; }
+  .blb-sev-pill { min-height: 46px; border: 0; border-radius: 12px; background: #fff; color: var(--ab-ink); }
   .blb-sev-pill.active { background: var(--ab-lime); color: var(--ab-ink); }
-  .treatment-item { border: 0; border-radius: 14px; background: var(--ab-cream); }
+  .treatment-item { border: 0; border-radius: 14px; background: #fff; }
 
   /* ── Disease info ── */
-  .admin-disease-card { padding: 14px; border: 0; border-radius: 18px; background: var(--ab-cream); box-shadow: none; }
+  .admin-disease-card { padding: 14px; border: 0; border-radius: 18px; background: #fff; box-shadow: none; }
   .admin-disease-card > img { height: 110px !important; border-radius: 10px !important; }
   .admin-disease-card > div { padding: 14px 2px 0 !important; }
   .admin-disease-card h3 { font-size: 17px !important; }
@@ -299,21 +306,21 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   #admin-users .admin-stats-grid { display: flex; flex-wrap: wrap; gap: 14px 36px; margin-bottom: 18px; }
   #admin-users .admin-stat-card { padding: 0; border: 0; background: none; box-shadow: none; }
   #admin-users .admin-stat-icon { display: none; }
-  #admin-users .stat-val { color: #fff; font-size: 24px; font-weight: 700; }
-  #admin-users .stat-lbl { color: var(--ab-on-dark); font-size: 14px; font-weight: 400; }
+  #admin-users .stat-val { color: var(--ab-ink); font-size: 24px; font-weight: 700; }
+  #admin-users .stat-lbl { color: var(--ab-soft-ink); font-size: 14px; font-weight: 400; }
   .u-avatar { border-radius: 12px; background: var(--ab-lime) !important; color: var(--ab-ink); font-weight: 700; }
   .u-avatar img { border-radius: 12px !important; }
   #admin-reports .badge-pill { display: none; }
 
   /* ── AI consultation ── */
   #consultation.voice-companion { border: 0; border-radius: 18px; background: var(--ab-cream); box-shadow: none; }
-  #consultation.voice-companion .chat-header { border: 0; background: var(--ab-moss) !important; }
-  #consultation.voice-companion .chat-header-info h3 { color: #fff; font-size: 20px; }
-  #consultation.voice-companion .chat-header-info p { color: #fff; font-size: 14px; font-weight: 400; }
+  #consultation.voice-companion .chat-header { border: 0; background: var(--ab-surface) !important; }
+  #consultation.voice-companion .chat-header-info h3 { color: var(--ab-ink); font-size: 20px; }
+  #consultation.voice-companion .chat-header-info p { color: var(--ab-ink); font-size: 14px; font-weight: 400; }
   #consultation.voice-companion .chat-header-actions { flex-wrap: wrap; gap: 8px; }
   .ory-language { display: flex; gap: 4px; }
-  #consultation.voice-companion .chat-header-actions button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--ab-moss-2); color: #fff; font-size: 14px !important; font-weight: 600; cursor: pointer; }
-  #consultation.voice-companion .chat-header-actions button:hover { background: #64754a; }
+  #consultation.voice-companion .chat-header-actions button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #fff; color: var(--ab-ink); font-size: 14px !important; font-weight: 600; cursor: pointer; }
+  #consultation.voice-companion .chat-header-actions button:hover { background: var(--ab-hover); }
   #consultation.voice-companion .ory-language button.active { background: var(--ab-lime); color: var(--ab-ink); }
   #consultation.voice-companion .chat-messages { background: var(--ab-cream) !important; }
   #consultation.voice-companion .chat-time { border: 0; background: none; color: var(--ab-muted); font-size: 13px; }
@@ -339,15 +346,15 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   .ory-attachment:not([hidden]) { display: flex; align-items: center; gap: 12px; padding: 4px 4px 8px; font-size: 14px; }
   .ory-attachment > span:not(.board-no-photo) { flex: 1; min-width: 0; }
   .ory-attachment :is(img, .board-no-photo) { flex: none; width: 60px; height: 38px; object-fit: cover; border-radius: 7px; }
-  .ory-rail { padding: 18px; border-radius: 18px; background: var(--ab-moss); color: #fff; }
+  .ory-rail { padding: 18px; border-radius: 18px; background: var(--ab-surface); color: var(--ab-ink); }
   .ory-rail h3 { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
-  .ory-rail p { margin: 0 0 12px; color: #dbe3c6; font-size: 14px; line-height: 1.5; }
+  .ory-rail p { margin: 0 0 12px; color: var(--ab-soft-ink); font-size: 14px; line-height: 1.5; }
   #oryScanList { display: grid; gap: 8px; }
   .ory-scan { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; padding: 7px; border: 0; border-radius: 12px; background: var(--ab-cream); color: var(--ab-ink); font-size: 14px; line-height: 1.35; text-align: left; cursor: pointer; }
   .ory-scan:hover { background: #fff; }
   .ory-scan[aria-pressed="true"] { background: var(--ab-lime); }
   .ory-scan :is(img, .board-no-photo) { flex: none; display: grid; place-items: center; width: 72px; height: 48px; object-fit: cover; border-radius: 8px; }
-  .ory-rail button:focus-visible, .chat-header button:focus-visible { outline-color: var(--ab-lime) !important; }
+  .ory-rail button:focus-visible, .chat-header button:focus-visible { outline-color: var(--ab-ink) !important; }
 }
 
 /* ── Desktop ── */
@@ -409,8 +416,8 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     :is(.history-data-table, #admin-users .admin-table):has(.board-group) thead { display: none; }
     .history-table-wrapper, #admin-users .admin-table-card { background: none; overflow: visible; }
     .history-bulk-toolbar { margin-bottom: 12px; border-radius: 18px; }
-    :is(.history-pagination-bar, #adminUsersPagination) { color: #fff; }
-    :is(.history-pagination-bar, #adminUsersPagination) .pagination-info { color: #fff; }
+    :is(.history-pagination-bar, #adminUsersPagination) { color: var(--ab-ink); }
+    :is(.history-pagination-bar, #adminUsersPagination) .pagination-info { color: var(--ab-ink); }
 
     .board-group { display: block; margin-bottom: -14px; grid-column: var(--column); grid-row: 1 / span var(--rows); border-radius: 18px; background: var(--ab-cream); }
     .board-group td { display: flex !important; justify-content: space-between; gap: 8px; padding: 14px !important; border: 0 !important; background: none !important; }
@@ -508,10 +515,10 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     #consultation.voice-companion { background: var(--ab-cream) !important; }
     #consultation.voice-companion .chat-header { border: 0 !important; }
     #consultation.voice-companion .chat-input-bar { margin: 0 10px 10px; }
-    .mobile-bottom-nav { background: var(--ab-ground); border-top: 1px solid var(--ab-moss); }
-    .mobile-bottom-nav .mobile-nav-btn { color: var(--ab-on-dark); }
-    .mobile-bottom-nav .mobile-nav-btn.active, .mobile-bottom-nav .mobile-nav-btn.active svg { color: var(--ab-lime); }
-    #consultation.voice-companion .chat-header-info :is(h3, p) { color: #fff !important; }
+    .mobile-bottom-nav { background: var(--ab-ground); border-top: 1px solid var(--ab-surface); }
+    .mobile-bottom-nav .mobile-nav-btn { color: var(--ab-soft-ink); }
+    .mobile-bottom-nav .mobile-nav-btn.active, .mobile-bottom-nav .mobile-nav-btn.active svg { color: #2f6b0b; }
+    #consultation.voice-companion .chat-header-info :is(h3, p) { color: var(--ab-ink) !important; }
     .history-data-table thead { background: none; }
   }
 }
