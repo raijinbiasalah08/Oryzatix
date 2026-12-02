@@ -77,7 +77,10 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   .sidebar-nav-btn.active { background: var(--ab-lime); color: var(--ab-ink); }
   .sidebar-nav-btn:focus-visible, .board-foot button:focus-visible { outline-color: var(--ab-ink) !important; }
   .sidebar-nav-btn:focus-visible { outline-offset: -3px !important; }
-  .oryzatix-assistant-shortcut { display: none !important; }
+  /* Floating Ory keeps his animations and drag support; the footer below leaves his corner free. */
+  .oryzatix-assistant-shortcut__intro { border-color: #c3cdaa; color: var(--ab-ink); font-size: 14px; font-weight: 600; }
+  .oryzatix-assistant-shortcut__intro::after { border-color: #c3cdaa; }
+  .oryzatix-assistant-shortcut:focus-visible { outline-color: var(--ab-ink) !important; }
 
   .board-foot {
     display: flex;
@@ -87,15 +90,12 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     width: 100%;
     max-width: 1700px;
     margin: 0 auto;
-    padding: 0 26px 22px;
+    min-height: 136px;
+    padding: 0 200px 22px 26px;
     color: var(--ab-ink);
   }
   &:has(#consultation.active) .board-foot { display: none; }
   .board-foot button { border: 0; background: none; color: var(--ab-ink); font-size: 15px; cursor: pointer; }
-  .board-foot .board-foot-ory { display: flex; align-items: center; gap: 12px; margin-right: auto; padding: 6px 18px 6px 8px; border-radius: 14px; background: var(--ab-surface); text-align: left; }
-  .board-foot .board-foot-ory:hover { background: var(--ab-surface-2); }
-  .board-foot-ory img { width: 70px; }
-  .board-foot-ory strong { display: block; }
   .board-foot .board-foot-link { min-height: 44px; text-decoration: underline; }
 
   /* ── Buttons and page headings shared by every tab ── */
@@ -392,6 +392,9 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     .web-topbar { height: var(--ab-bar); padding: 0 var(--ab-gutter); }
     .topbar-title, .topbar-datetime-widget, .topbar-action-pill-btn { display: none !important; }
     .topbar-actions { margin-left: auto; }
+    .oryzatix-assistant-shortcut:not(.ory-positioned) { left: auto; right: var(--ab-gutter); bottom: 12px; }
+    .oryzatix-assistant-shortcut__intro { left: auto; right: 90%; bottom: 64%; transform-origin: right bottom; }
+    .oryzatix-assistant-shortcut__intro::after { left: auto; right: -6px; transform: rotate(-45deg); }
     .topbar-user-btn { max-width: 190px; }
 
     #scan.active { display: grid !important; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 0 12px; }
@@ -504,7 +507,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     .board-head-title, .board-stats { flex: 1 1 100%; }
     .board-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 20px; }
     .disease-selector-bar { grid-template-columns: repeat(6, 150px); }
-    .board-foot { padding: 0 16px 24px; }
+    .board-foot { padding: 0 170px 24px 16px; }
     .ory-rail { display: none; }
     .board-scan-tips { order: 1; margin-top: 12px; }
   }

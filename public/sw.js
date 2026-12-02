@@ -1,5 +1,5 @@
 // Refresh the app shell and precache the shared visual system.
-const CACHE_NAME = 'oryzatix-pwa-v35';
+const CACHE_NAME = 'oryzatix-pwa-v36';
 const PRECACHE_ASSETS = [
     './manifest.json',
     './css/rice-detector.css',

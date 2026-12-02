@@ -1715,10 +1715,6 @@
 
     </div><!-- /.web-page-content -->
     <footer class="board-foot">
-      <button type="button" class="board-foot-ory" onclick="showScreen('consultation')">
-        <img src="{{ asset('images/oryzatix-farm-assistant.png') }}?v={{ $assistantMascotAssetVersion }}" alt="" loading="lazy">
-        <span><strong data-en="Ask Ory" data-tl="Magtanong kay Ory">Ask Ory</strong><span data-en="Your rice-farming helper is ready." data-tl="Handang tumulong sa pagsasaka ng palay.">Your rice-farming helper is ready.</span></span>
-      </button>
       <button type="button" class="board-foot-link" onclick="showScreen('admin-scans-logs')" data-en="View all detection records" data-tl="Tingnan ang lahat ng tala">View all detection records</button>
       <button type="button" class="board-foot-link" onclick="showScreen('admin-reports')" data-en="Analytics" data-tl="Analytics">Analytics</button>
     </footer>
