@@ -96,7 +96,7 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   }
   &:has(#consultation.active) .board-foot { display: none; }
   .board-foot button { border: 0; background: none; color: var(--ab-ink); font-size: 15px; cursor: pointer; }
-  &[data-user-role="admin"] .for-others, &:not([data-user-role="admin"]) .for-admin { display: none; }
+  &:not([data-user-role="admin"]) .for-admin { display: none; }
   .board-foot .board-foot-link { min-height: 44px; text-decoration: underline; }
 
   /* ── Buttons and page headings shared by every tab ── */
