@@ -1,0 +1,248 @@
+/* Admin workspace: disease board dashboard, card boards, and Ory's scan picker.
+   Loaded before rice-detector.js; the functions here use its helpers and state when called. */
+const BOARD_LANES = [
+  ['blast', 'Leaf Blast', /blast/i],
+  ['blb', 'Bacterial Leaf Blight', /bacterial|^blb$/i],
+  ['sheath_blight', 'Sheath Blight', /sheath/i],
+  ['tungro', 'Rice Tungro Disease', /tungro/i],
+  ['brown_spot', 'Brown Spot', /brown[ _]spot/i],
+  ['healthy', 'Healthy', /healthy/i],
+];
+let boardScans = [];
+let orySelectedScan = null;
+
+const isAdminUser = () => Boolean(currentUser && currentUser.role === 'admin');
+const boardScanIsHealthy = scan => scan.severity === 'healthy' || /healthy/i.test(scan.disease_name || '');
+const boardShortDate = scan => String(scan.created_at || '').split(',')[0];
+
+function boardPhoto(scan) {
+  const url = resolveClientImageUrl(scan.image_url);
+  return url
+    ? `<img src="${escapeHtml(url)}" alt="" loading="lazy" onerror="markScanPhotoUnavailable(this);">`
+    : '<span class="board-no-photo">No photo</span>';
+}
+
+/* ── Dashboard ── */
+function renderAdminBoard(data) {
+  const distribution = data.disease_distribution || {};
+  const count = key => Math.max(0, Number(distribution[key]?.count) || 0);
+  boardScans = data.recent_scans || [];
+  document.getElementById('adminBoardDate').textContent = new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+
+  const lanes = BOARD_LANES
+    .map(([key, label, pattern]) => ({
+      key, label, total: count(key),
+      scans: boardScans.filter(scan => key === 'healthy' ? boardScanIsHealthy(scan) : !boardScanIsHealthy(scan) && pattern.test(scan.disease_name || '')),
+    }))
+    .sort((a, b) => (a.key === 'healthy') - (b.key === 'healthy') || b.total - a.total);
+  const max = Math.max(1, ...lanes.map(lane => lane.total));
+  const leader = lanes[0];
+  const tied = lanes.filter(lane => lane.key !== 'healthy' && lane.total === leader.total).length > 1;
+
+  document.getElementById('adminBoardTitle').textContent = !leader.total
+    ? 'No disease detected yet'
+    : tied ? 'Scans sorted by disease' : `${leader.label} leads`;
+
+  const container = document.getElementById('adminBoardLanes');
+  clearDataSkeleton(container);
+  container.innerHTML = lanes.map(lane => `
+    <section class="board-lane">
+      <strong class="board-count">${lane.total}</strong>
+      <div>
+        <h2>${lane.label}</h2>
+        <div class="board-meter${lane.key === 'healthy' ? ' healthy' : ''}" aria-hidden="true"><i style="width:${lane.total / max * 100}%"></i></div>
+      </div>
+      <div class="board-thumbs">${lane.scans.slice(0, 4).map(scan => `
+        <button type="button" class="board-thumb" data-scan-id="${Number(scan.id)}" aria-pressed="false"
+          aria-label="Show ${escapeHtml(scan.disease_name)} scan, ${escapeHtml(scan.created_at)}" onclick="selectBoardScan(${Number(scan.id)})">
+          ${boardPhoto(scan)}<span>${escapeHtml(boardShortDate(scan))}</span>
+        </button>`).join('') || `<span class="board-muted">${lane.total ? 'No scans in the latest 10' : 'No scans yet'}</span>`}</div>
+      <button type="button" class="board-btn" onclick="selectAndShowTreatment('${lane.key}')" aria-label="Open ${lane.label} guide">${lane.key === 'healthy' ? 'Care guide' : 'Treatment'}</button>
+    </section>`).join('');
+
+  if (boardScans.length) {
+    selectBoardScan(boardScans[0].id);
+  } else {
+    const spot = document.getElementById('adminBoardSpot');
+    clearDataSkeleton(spot);
+    spot.innerHTML = `<h2>No scans yet</h2><p>New detections will appear here.</p>
+      <button type="button" class="board-btn" onclick="showScreen('scan')">Scan a leaf</button>`;
+  }
+}
+
+function selectBoardScan(scanId) {
+  const scan = boardScans.find(item => item.id === scanId);
+  const spot = document.getElementById('adminBoardSpot');
+  if (!scan || !spot) return;
+  document.querySelectorAll('.board-thumb').forEach(button => {
+    button.setAttribute('aria-pressed', String(Number(button.dataset.scanId) === scanId));
+  });
+  clearDataSkeleton(spot);
+  spot.innerHTML = `
+    <div class="board-spot-photo">${boardPhoto(scan)}</div>
+    <div>
+      ${scan === boardScans[0] ? '<span class="board-label">Latest scan</span>' : ''}
+      <h2>${escapeHtml(scan.disease_name)}</h2>
+      <em>${escapeHtml(scan.scientific_name)}</em>
+    </div>
+    <dl>
+      <div><dt>Status</dt><dd>${boardScanIsHealthy(scan) ? 'Healthy leaf' : 'Not healthy leaf'}</dd></div>
+      <div><dt>Confidence</dt><dd>${formatConfidencePercent(scan.confidence)}</dd></div>
+      <div><dt>Scanned by</dt><dd>${escapeHtml(scan.farmer_name)}</dd></div>
+      <div><dt>Location</dt><dd>${escapeHtml(scan.location)}</dd></div>
+      <div class="wide"><dt>Date</dt><dd>${escapeHtml(scan.created_at)}</dd></div>
+    </dl>
+    <div class="board-spot-actions">
+      <button type="button" class="board-btn" onclick="askOryAboutScan(${Number(scan.id)})">Ask Ory about this</button>
+      <button type="button" class="board-btn light" onclick="openAdminScanPreview(${Number(scan.id)})">View details</button>
+    </div>`;
+}
+
+function renderAdminBoardMessage(message) {
+  boardScans = [];
+  document.getElementById('adminBoardTitle').textContent = 'Rice health overview';
+  ['adminBoardLanes', 'adminBoardSpot'].forEach((id, index) => {
+    const element = document.getElementById(id);
+    clearDataSkeleton(element);
+    element.innerHTML = index ? '<h2>No scan to show</h2>' : `<p class="board-empty">${escapeHtml(message)}</p>`;
+  });
+}
+
+/* ── Table rows shown as grouped cards on desktop. CSS uses the variables set here. ── */
+function arrangeBoardCards(tbody, groups) {
+  const rows = Math.max(1, ...groups.map(group => Math.ceil(group.rows.length / group.width)));
+  const columns = groups.reduce((total, group) => total + group.width, 0);
+  tbody.style.setProperty('--board-columns', columns);
+  let start = 1;
+  groups.forEach(group => {
+    const heading = document.createElement('tr');
+    heading.className = 'board-group';
+    heading.innerHTML = `<td colspan="7"><span>${escapeHtml(group.title)}</span><strong>${group.total}</strong></td>`;
+    heading.style.setProperty('--column', `${start} / span ${group.width}`);
+    heading.style.setProperty('--rows', rows + 1);
+    tbody.append(heading);
+    group.rows.forEach((row, index) => {
+      row.style.setProperty('--column', start + index % group.width);
+      row.style.setProperty('--row', Math.floor(index / group.width) + 2);
+      tbody.append(row);
+    });
+    start += group.width;
+  });
+}
+
+function arrangeHistoryByDay(tbody, scans) {
+  if (!isAdminUser()) return;
+  const days = new Map();
+  [...tbody.rows].forEach((row, index) => {
+    const day = scans[index].date || scans[index].dateLabel || 'Today';
+    if (!days.has(day)) days.set(day, []);
+    days.get(day).push(row);
+  });
+  arrangeBoardCards(tbody, [...days].map(([title, rows]) => ({ title, rows, total: rows.length, width: 1 })));
+}
+
+function arrangeUsersByRole(tbody, users) {
+  const roles = [['farmer', 'Farmers'], ['agri_worker', 'Extension staff'], ['admin', 'Admins']]
+    .filter(([role]) => activeAdminRoleFilter === 'all' || activeAdminRoleFilter === role);
+  const rows = [...tbody.rows];
+  arrangeBoardCards(tbody, roles.map(([role, title]) => ({
+    title,
+    total: adminFilteredUsersList.filter(user => user.role === role).length,
+    rows: rows.filter((_, index) => users[index].role === role),
+    width: roles.length === 1 ? 4 : (role === 'farmer' ? 2 : 1),
+  })));
+}
+
+/* ── Ory: choose a scan, then ask about it ── */
+const ORY_QUESTIONS = {
+  english: [['What are the symptoms?', d => `What are the symptoms of ${d}?`], ['What causes it?', d => `What causes ${d}?`], ['How do I treat it?', d => `How do I treat ${d}?`], ['How do I prevent it?', d => `How do I prevent ${d}?`]],
+  tagalog: [['Ano ang mga sintomas?', d => `Ano ang mga sintomas ng ${d}?`], ['Ano ang sanhi nito?', d => `Ano ang sanhi ng ${d}?`], ['Paano ito gagamutin?', d => `Paano gagamutin ang ${d}?`], ['Paano ito maiiwasan?', d => `Paano maiiwasan ang ${d}?`]],
+};
+const oryLanguage = () => document.getElementById('uiLanguage')?.value === 'tagalog' ? 'tagalog' : 'english';
+
+function renderOryQuestions() {
+  document.getElementById('langEnOry')?.classList.toggle('active', oryLanguage() === 'english');
+  document.getElementById('langTlOry')?.classList.toggle('active', oryLanguage() === 'tagalog');
+  const bar = document.getElementById('oryQuestions');
+  if (!bar) return;
+  const questions = ORY_QUESTIONS[oryLanguage()].filter((_, index) => !orySelectedScan || !boardScanIsHealthy(orySelectedScan) || index === 3);
+  bar.hidden = !orySelectedScan;
+  bar.replaceChildren(...questions.map(([label, build]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = orySelectedScan && boardScanIsHealthy(orySelectedScan)
+      ? (oryLanguage() === 'tagalog' ? 'Paano ito mapapanatiling malusog?' : 'How do I keep it healthy?')
+      : label;
+    button.addEventListener('click', () => {
+      const input = document.getElementById('chatInput');
+      if (isConsultationSending || input.disabled) return;
+      input.value = boardScanIsHealthy(orySelectedScan)
+        ? (oryLanguage() === 'tagalog' ? 'Paano mapapanatiling malusog ang palay ko?' : 'How do I keep my healthy rice crop healthy?')
+        : build(orySelectedScan.disease_name);
+      sendMessage();
+    });
+    return button;
+  }));
+}
+
+function attachOryScan(scanId) {
+  orySelectedScan = boardScans.find(scan => scan.id === scanId) || null;
+  document.querySelectorAll('.ory-scan').forEach(button => {
+    button.setAttribute('aria-pressed', String(Boolean(orySelectedScan) && Number(button.dataset.scanId) === orySelectedScan.id));
+  });
+  const chip = document.getElementById('oryAttachment');
+  if (chip) {
+    chip.hidden = !orySelectedScan;
+    chip.innerHTML = orySelectedScan
+      ? `${boardPhoto(orySelectedScan)}<span>Asking about <strong>${escapeHtml(orySelectedScan.disease_name)}</strong>, ${escapeHtml(boardShortDate(orySelectedScan))}</span>
+         <button type="button" onclick="attachOryScan(null)">Remove</button>`
+      : '';
+  }
+  renderOryQuestions();
+}
+
+/* Typed questions get the scan named in the text, so the saved chat stays understandable. */
+function withOryScanContext(message, language) {
+  const scan = isAdminUser() ? orySelectedScan : null;
+  if (!scan || message.toLowerCase().includes(String(scan.disease_name).toLowerCase())) return message;
+  const details = `${scan.disease_name}, ${boardShortDate(scan)}, ${formatConfidencePercent(scan.confidence)}`;
+  return language === 'tagalog' ? `Tungkol sa scan (${details}): ${message}` : `About this scan (${details}): ${message}`;
+}
+
+function renderOryScans() {
+  const list = document.getElementById('oryScanList');
+  if (!list) return;
+  list.innerHTML = boardScans.map(scan => `
+    <button type="button" class="ory-scan" data-scan-id="${Number(scan.id)}" aria-pressed="false">
+      ${boardPhoto(scan)}
+      <span><strong>${escapeHtml(scan.disease_name)}</strong><br>${escapeHtml(boardShortDate(scan))}, ${formatConfidencePercent(scan.confidence)}</span>
+    </button>`).join('') || '<p>No scans yet.</p>';
+  list.querySelectorAll('.ory-scan').forEach(button => button.addEventListener('click', () => {
+    const id = Number(button.dataset.scanId);
+    attachOryScan(orySelectedScan?.id === id ? null : id);
+    document.getElementById('chatInput')?.focus();
+  }));
+  attachOryScan(orySelectedScan?.id ?? null);
+}
+
+async function loadOryScans() {
+  if (!isAdminUser()) {
+    orySelectedScan = null;
+    return;
+  }
+  renderOryScans();
+  try {
+    const response = await fetch(apiUrl('/admin/overview'), { credentials: 'include', headers: authHeaders() });
+    const data = await response.json();
+    if (!response.ok || !data?.success) throw new Error('Unable to load scans.');
+    boardScans = data.data.recent_scans || [];
+    renderOryScans();
+  } catch (_) {
+    if (!boardScans.length) document.getElementById('oryScanList').innerHTML = '<p>Scans could not be loaded. You can still ask a question.</p>';
+  }
+}
+
+function askOryAboutScan(scanId) {
+  orySelectedScan = boardScans.find(scan => scan.id === scanId) || null;
+  showScreen('consultation');
+}

@@ -392,6 +392,8 @@ function setUILanguage(lang) {
     welcomeTag.className = 'lang-tag ' + (lang === 'english' ? 'english' : 'tagalog');
   }
 
+  renderOryQuestions();
+
   // Update active screen title in desktop topbar
   const activeScreen = document.querySelector('.screen.active');
   if (activeScreen) {
@@ -646,6 +648,7 @@ function showScreen(id, { freshScan = false } = {}) {
     loadCurrentTreatment();
   } else if (id === 'consultation') {
     loadChatMessages();
+    loadOryScans();
     if (typeof initAiVoiceMuteUI === 'function') initAiVoiceMuteUI();
   } else if (id === 'admin-dashboard') {
     loadAdminDashboard();
@@ -1583,11 +1586,6 @@ function applyUserToUI() {
   if (adminWelcomeTitle && u.name) {
     adminWelcomeTitle.textContent = 'Welcome back, ' + u.name;
   }
-  const adminWelcomeSubtitle = document.getElementById('adminWelcomeSubtitle');
-  if (adminWelcomeSubtitle && u.location) {
-    adminWelcomeSubtitle.textContent = 'Monitor disease detections, manage your users, and support healthy rice crops in ' + u.location + '.';
-  }
-
   const staffWelcomeTitle = document.getElementById('staffWelcomeTitle');
   if (staffWelcomeTitle && u.name) {
     staffWelcomeTitle.textContent = 'Welcome back, ' + u.name;
@@ -4640,6 +4638,7 @@ function renderHistoryList(scans) {
   });
 
   tbody.innerHTML = html;
+  arrangeHistoryByDay(tbody, pageItems);
 
   if (paginationInfo) {
     paginationInfo.textContent = 'Showing ' + (startIndex + 1) + '–' + endIndex + ' of ' + totalItems + ' scan records';
@@ -5460,14 +5459,15 @@ async function sendMessage() {
   if (!isConsultationOnline()) return;
   const input = document.getElementById('chatInput');
   if (!input || isConsultationSending) return;
-  const msg = input.value.trim();
-  if (!msg) return;
+  const typedMessage = input.value.trim();
+  if (!typedMessage) return;
 
   const container = document.getElementById('chatMessages');
   if (!container) return;
 
   const uiLang = (document.getElementById('uiLanguage') || {}).value || 'tagalog';
-  const language = detectLanguage(msg, uiLang);
+  const language = detectLanguage(typedMessage, uiLang);
+  const msg = withOryScanContext(typedMessage, language);
 
   const userBubble = document.createElement('div');
   userBubble.className = 'chat-bubble user fade-in';
@@ -5514,7 +5514,7 @@ async function sendMessage() {
   } catch (error) {
     pendingBubble.remove();
     userBubble.remove();
-    input.value = msg;
+    input.value = typedMessage;
 
     let failureMessage;
     if (error.code === 'ai_not_configured') {
@@ -5775,373 +5775,56 @@ function escapeHtml(str) {
 }
 
 /* ═══════════ ADMIN EXECUTIVE DASHBOARD ═══════════ */
+const ADMIN_DASHBOARD_VALUES = ['adminDashTotalUsers', 'adminDashTotalScans', 'adminDashDetectedDiseases', 'adminDashHealthyLeaves', 'adminDashUserBreakdown', 'adminDashTodayScans', 'adminDashOutbreakPercent', 'adminDashHealthyRatio'];
+
+function showAdminDashboardError(message) {
+  setAdminOverviewStatus(message);
+  ADMIN_DASHBOARD_VALUES.forEach(id => setLoadedText(document.getElementById(id), '—'));
+  renderAdminBoardMessage('The disease board is unavailable right now.');
+}
+
 async function loadAdminDashboard() {
-  const overviewStatus = document.getElementById('adminOverviewStatus');
-  const donut = document.getElementById('adminHealthDonut');
   if (needsDashboardPlaceholder('admin')) {
-    if (overviewStatus) {
-      overviewStatus.hidden = false;
-      setDataSkeleton(overviewStatus, '<span class="sr-only" role="status">Loading your dashboard...</span><span class="app-skeleton-bar app-skeleton-status-line" aria-hidden="true"></span>');
-    }
-    [
-      ['adminDashTotalUsers', '48px'], ['adminDashTotalScans', '48px'],
-      ['adminDashDetectedDiseases', '48px'], ['adminDashHealthyLeaves', '48px'],
-      ['adminDashUserBreakdown', '150px'], ['adminDashTodayScans', '72px'],
-      ['adminDashOutbreakPercent', '120px'], ['adminDashHealthyRatio', '120px'],
-    ].forEach(([id, width]) => setTextSkeleton(document.getElementById(id), width, 'Loading dashboard totals...'));
-    ['Blast', 'Blb', 'Tungro', 'BrownSpot', 'Healthy'].forEach(key => {
-      setTextSkeleton(document.getElementById(`adminDist${key}Count`), '52px', 'Loading disease totals...');
-      setTextSkeleton(document.getElementById(`adminDist${key}Percent`), '38px', 'Loading disease percentages...');
-    });
-    if (donut) {
-      donut.classList.add('app-skeleton-donut');
-      donut.setAttribute('aria-label', 'Loading leaf health distribution');
-    }
-    setDataSkeleton(document.getElementById('adminHealthLegend'), meterSkeletonMarkup(6, 'Loading scan distribution...'));
-    setDataSkeleton(document.getElementById('adminRecentActivity'), activitySkeletonMarkup(4, 'Loading recent activity...'));
-    setDataSkeleton(document.getElementById('adminLocationsBody'), tableSkeletonMarkup(4, 3, 'Loading location records...', false));
-    setDataSkeleton(document.getElementById('adminRecentScansTableBody'), tableSkeletonMarkup(7, 4, 'Loading recent detection records...'));
+    ADMIN_DASHBOARD_VALUES.forEach(id => setTextSkeleton(document.getElementById(id), '48px', 'Loading dashboard totals...'));
+    setDataSkeleton(document.getElementById('adminBoardLanes'), activitySkeletonMarkup(6, 'Loading disease board...'));
+    setDataSkeleton(document.getElementById('adminBoardSpot'), activitySkeletonMarkup(1, 'Loading latest scan...'));
   }
 
   try {
     await ensureCsrfCookie();
+    const response = await fetch(apiUrl('/admin/overview'), { credentials: 'include', headers: authHeaders() });
+    const data = await response.json();
+    if (!data?.success || !data.data) {
+      showAdminDashboardError('Dashboard data could not be loaded. Open the dashboard again to retry.');
+      return;
+    }
+    const stats = data.data.stats || {};
+    const total = Number(stats.total_scans) || 0;
+    const healthy = Math.min(total, Number(stats.healthy_leaves) || 0);
+    const share = value => total ? `${Math.round(value / total * 1000) / 10}% of scans` : 'No scans yet';
+    const values = {
+      adminDashTotalUsers: stats.total_users || 0,
+      adminDashUserBreakdown: `${stats.total_farmers || 0} farmers, ${stats.total_staff || 0} staff, ${stats.total_admins || 0} admin`,
+      adminDashTotalScans: total,
+      adminDashTodayScans: stats.today_scans || 0,
+      adminDashDetectedDiseases: total - healthy,
+      adminDashOutbreakPercent: share(total - healthy),
+      adminDashHealthyLeaves: healthy,
+      adminDashHealthyRatio: share(healthy),
+    };
+    Object.entries(values).forEach(([id, value]) => setLoadedText(document.getElementById(id), value));
+    setAdminOverviewStatus('');
+    renderAdminBoard(data.data);
   } catch (_) {
-    setAdminOverviewStatus('Unable to refresh the dashboard. Check your connection and try again.');
-    ['adminDashTotalUsers', 'adminDashTotalScans', 'adminDashDetectedDiseases', 'adminDashHealthyLeaves', 'adminDashUserBreakdown', 'adminDashTodayScans', 'adminDashOutbreakPercent', 'adminDashHealthyRatio'].forEach(id => setLoadedText(document.getElementById(id), '—'));
-    ['Blast', 'Blb', 'Tungro', 'BrownSpot', 'Healthy'].forEach(key => {
-      setLoadedText(document.getElementById(`adminDist${key}Count`), '—');
-      setLoadedText(document.getElementById(`adminDist${key}Percent`), '—');
-    });
-    const locations = document.getElementById('adminLocationsBody');
-    const recentScans = document.getElementById('adminRecentScansTableBody');
-    if (locations) { clearDataSkeleton(locations); locations.innerHTML = '<tr><td colspan="4" class="empty-table-msg">Server unavailable.</td></tr>'; }
-    if (recentScans) { clearDataSkeleton(recentScans); recentScans.innerHTML = '<tr><td colspan="7" class="empty-table-msg">Server unavailable.</td></tr>'; }
-    const legend = document.getElementById('adminHealthLegend');
-    if (legend) { clearDataSkeleton(legend); legend.innerHTML = '<p class="overview-empty">Dashboard distribution is unavailable.</p>'; }
-    const activity = document.getElementById('adminRecentActivity');
-    if (activity) { clearDataSkeleton(activity); activity.innerHTML = '<p class="overview-empty">Recent activity is unavailable.</p>'; }
-    if (donut) { donut.classList.remove('app-skeleton-donut'); donut.setAttribute('aria-label', 'Leaf health distribution unavailable.'); }
-    return;
+    showAdminDashboardError('Unable to refresh the dashboard. Check your connection and try again.');
   }
-  fetch(apiUrl('/admin/overview'), {
-    credentials: 'include',
-    headers: authHeaders(),
-  })
-    .then(r => r.json())
-    .then(data => {
-      if (data && data.success && data.data) {
-        const d = data.data;
-        const stats = d.stats || {};
-        const dist = d.disease_distribution || {};
-        const telemetry = d.system_telemetry || {};
-
-        // KPIs
-        const uTot = document.getElementById('adminDashTotalUsers');
-        setLoadedText(uTot, stats.total_users || 0);
-        const uBrk = document.getElementById('adminDashUserBreakdown');
-        setLoadedText(uBrk, `${stats.total_farmers || 0} Farmers · ${stats.total_staff || 0} Staff · ${stats.total_admins || 0} Admin`);
-
-        const sTot = document.getElementById('adminDashTotalScans');
-        setLoadedText(sTot, stats.total_scans || 0);
-        const sToday = document.getElementById('adminDashTodayScans');
-        setLoadedText(sToday, stats.today_scans || 0);
-
-        renderAdminHealthOverview(stats, dist);
-        renderAdminRecentActivity(d.recent_scans || []);
-        setAdminOverviewStatus('');
-
-        // Telemetry Time
-        const sTime = document.getElementById('adminServerTime');
-        if (sTime) sTime.textContent = telemetry.server_time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-        // Disease Meters
-        setMeterData('adminDistBlast', dist.blast);
-        setMeterData('adminDistBlb', dist.blb);
-        setMeterData('adminDistTungro', dist.tungro);
-        setMeterData('adminDistBrownSpot', dist.brown_spot);
-        setMeterData('adminDistHealthy', dist.healthy);
-
-        // Locations Table
-        renderAdminLocationsTable(d.locations || []);
-
-        // Recent Scans
-        renderAdminRecentScansTable(d.recent_scans || []);
-
-        // Staff Roster
-        renderAdminStaffRoster(d.staff_roster || []);
-      } else {
-        setAdminOverviewStatus('Dashboard data could not be loaded. Open the dashboard again to retry.');
-        ['adminDashTotalUsers', 'adminDashTotalScans', 'adminDashDetectedDiseases', 'adminDashHealthyLeaves', 'adminDashUserBreakdown', 'adminDashTodayScans', 'adminDashOutbreakPercent', 'adminDashHealthyRatio'].forEach(id => setLoadedText(document.getElementById(id), '—'));
-        ['Blast', 'Blb', 'Tungro', 'BrownSpot', 'Healthy'].forEach(key => {
-          setLoadedText(document.getElementById(`adminDist${key}Count`), '—');
-          setLoadedText(document.getElementById(`adminDist${key}Percent`), '—');
-        });
-        const locations = document.getElementById('adminLocationsBody');
-        const recentScans = document.getElementById('adminRecentScansTableBody');
-        if (locations) { clearDataSkeleton(locations); locations.innerHTML = '<tr><td colspan="4" class="empty-table-msg">Failed to load telemetry.</td></tr>'; }
-        if (recentScans) { clearDataSkeleton(recentScans); recentScans.innerHTML = '<tr><td colspan="7" class="empty-table-msg">Failed to load telemetry.</td></tr>'; }
-        const legend = document.getElementById('adminHealthLegend');
-        if (legend) { clearDataSkeleton(legend); legend.innerHTML = '<p class="overview-empty">Dashboard distribution is unavailable.</p>'; }
-        const activity = document.getElementById('adminRecentActivity');
-        if (activity) { clearDataSkeleton(activity); activity.innerHTML = '<p class="overview-empty">Recent activity is unavailable.</p>'; }
-        if (donut) { donut.classList.remove('app-skeleton-donut'); donut.setAttribute('aria-label', 'Leaf health distribution unavailable.'); }
-      }
-    })
-    .catch(() => {
-      setAdminOverviewStatus('Unable to refresh the dashboard. Check your connection and try again.');
-      ['adminDashTotalUsers', 'adminDashTotalScans', 'adminDashDetectedDiseases', 'adminDashHealthyLeaves', 'adminDashUserBreakdown', 'adminDashTodayScans', 'adminDashOutbreakPercent', 'adminDashHealthyRatio'].forEach(id => setLoadedText(document.getElementById(id), '—'));
-      ['Blast', 'Blb', 'Tungro', 'BrownSpot', 'Healthy'].forEach(key => {
-        setLoadedText(document.getElementById(`adminDist${key}Count`), '—');
-        setLoadedText(document.getElementById(`adminDist${key}Percent`), '—');
-      });
-      const locations = document.getElementById('adminLocationsBody');
-      const recentScans = document.getElementById('adminRecentScansTableBody');
-      if (locations) { clearDataSkeleton(locations); locations.innerHTML = '<tr><td colspan="4" class="empty-table-msg">Server unavailable.</td></tr>'; }
-      if (recentScans) { clearDataSkeleton(recentScans); recentScans.innerHTML = '<tr><td colspan="7" class="empty-table-msg">Server unavailable.</td></tr>'; }
-      const legend = document.getElementById('adminHealthLegend');
-      if (legend) { clearDataSkeleton(legend); legend.innerHTML = '<p class="overview-empty">Dashboard distribution is unavailable.</p>'; }
-      const activity = document.getElementById('adminRecentActivity');
-      if (activity) { clearDataSkeleton(activity); activity.innerHTML = '<p class="overview-empty">Recent activity is unavailable.</p>'; }
-      if (donut) { donut.classList.remove('app-skeleton-donut'); donut.setAttribute('aria-label', 'Leaf health distribution unavailable.'); }
-    });
 }
 
 function setAdminOverviewStatus(message) {
   const status = document.getElementById('adminOverviewStatus');
   if (!status) return;
-  clearDataSkeleton(status);
   status.textContent = message;
   status.hidden = !message;
-}
-
-function renderAdminHealthOverview(stats, distribution) {
-  const count = value => Math.max(0, Number(value) || 0);
-  const total = count(stats.total_scans);
-  const healthy = Math.min(total, count(stats.healthy_leaves));
-  const diseased = Math.max(0, total - healthy);
-  const diseasedPercent = total ? Math.round(diseased / total * 1000) / 10 : 0;
-  const healthyPercent = total ? Math.round(healthy / total * 1000) / 10 : 0;
-  const values = {
-    adminDashDetectedDiseases: diseased,
-    adminDashHealthyLeaves: healthy,
-    adminDashOutbreakPercent: total ? `${diseasedPercent}% of all scans` : 'No scans recorded yet',
-    adminDashHealthyRatio: total ? `${healthyPercent}% of all scans` : 'No scans recorded yet',
-    adminHealthDonutTotal: total,
-  };
-  Object.entries(values).forEach(([id, value]) => {
-    const element = document.getElementById(id);
-        setLoadedText(element, value);
-  });
-  const donut = document.getElementById('adminHealthDonut');
-  if (donut) {
-    clearDataSkeleton(donut);
-    donut.classList.remove('app-skeleton-donut');
-    donut.style.background = total
-      ? `conic-gradient(#d93642 0% ${diseasedPercent}%, #2b9654 ${diseasedPercent}% 100%)`
-      : 'var(--neutral-100)';
-    donut.setAttribute('aria-label', total
-      ? `${total} total scans: ${diseased} not healthy (${diseasedPercent}%), ${healthy} healthy (${healthyPercent}%).`
-      : 'No scans recorded yet.');
-  }
-  const legend = document.getElementById('adminHealthLegend');
-  if (!legend) return;
-  clearDataSkeleton(legend);
-  if (!total) {
-    legend.innerHTML = '<p class="overview-empty">Your disease distribution will appear after the first leaf scan.</p>';
-    return;
-  }
-  const categories = [
-    ['blast', 'Leaf Blast'], ['blb', 'Bacterial Leaf Blight'], ['brown_spot', 'Brown Spot'],
-    ['sheath_blight', 'Sheath Blight'], ['tungro', 'Rice Tungro'], ['healthy', 'Healthy'],
-  ];
-  const maxCount = Math.max(1, ...categories.map(([key]) => count(distribution[key]?.count)));
-  legend.innerHTML = `
-    <div class="admin-health-strip" hidden aria-hidden="true">
-      <span style="--share: ${diseased / total * 100}%">${diseasedPercent}%</span>
-      <span style="--share: ${healthy / total * 100}%">${healthyPercent}%</span>
-    </div>
-    <div class="health-legend-row"><span class="health-dot diseased" aria-hidden="true"></span><span>Not healthy leaves</span><strong>${diseasedPercent}% (${diseased})</strong></div>
-    <div class="health-legend-row"><span class="health-dot healthy" aria-hidden="true"></span><span>Healthy leaves</span><strong>${healthyPercent}% (${healthy})</strong></div>
-    <div class="health-legend-detail">${categories.map(([key, label]) => `
-      <div class="health-legend-row"><span class="health-dot ${key}" aria-hidden="true"></span><span>${label}</span>
-        <span class="admin-category-track" hidden aria-hidden="true"><i class="health-dot ${key}" style="width:${count(distribution[key]?.count) / maxCount * 100}%"></i></span>
-        <strong>${count(distribution[key]?.count)}</strong></div>
-    `).join('')}</div>`;
-}
-
-function renderAdminRecentActivity(scans) {
-  const container = document.getElementById('adminRecentActivity');
-  if (!container) return;
-  clearDataSkeleton(container);
-  container.replaceChildren();
-  if (!scans.length) {
-    container.innerHTML = '<p class="overview-empty">No scans yet. New detections will appear here.</p>';
-    return;
-  }
-  scans.slice(0, 4).forEach(scan => {
-    const healthy = scan.severity === 'healthy' || /^healthy(?:\s|$)/i.test(scan.disease_name || '');
-    const row = document.createElement('button');
-    row.type = 'button';
-    row.className = 'activity-row';
-    row.setAttribute('aria-label', `View ${scan.disease_name || 'leaf'} scan from ${scan.created_at || ''}`);
-    row.addEventListener('click', () => openAdminScanPreview(scan.id));
-    const imageUrl = resolveClientImageUrl(scan.image_url);
-    const image = document.createElement(imageUrl ? 'img' : 'span');
-    if (imageUrl) {
-      image.src = imageUrl;
-      image.alt = 'Uploaded scan photo';
-      image.loading = 'lazy';
-      image.onerror = () => markScanPhotoUnavailable(image);
-    } else {
-      image.setAttribute('aria-label', 'Uploaded photo unavailable');
-      image.title = 'Uploaded photo unavailable';
-      image.textContent = '📷';
-      image.style.cssText = 'display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:8px;background:var(--neutral-100);color:var(--neutral-400);';
-    }
-    const info = document.createElement('span');
-    info.className = 'activity-info';
-    const name = document.createElement('strong');
-    name.textContent = scan.disease_name || 'Rice leaf';
-    const badge = document.createElement('span');
-    badge.className = 'health-status ' + (healthy ? 'healthy' : 'diseased');
-    badge.textContent = healthy ? 'Healthy Leaf' : 'Not Healthy Leaf';
-    info.append(name, badge);
-    const time = document.createElement('span');
-    time.className = 'activity-time';
-    time.textContent = scan.time_ago || scan.created_at || '';
-    row.append(image, info, time);
-    container.appendChild(row);
-  });
-}
-
-function setMeterData(prefix, info) {
-  info = info || {};
-  const countEl = document.getElementById(prefix + 'Count');
-  setLoadedText(countEl, `${info.count || 0} scans`);
-  const pctEl = document.getElementById(prefix + 'Percent');
-  setLoadedText(pctEl, `${info.percent || 0}%`);
-  const barEl = document.getElementById(prefix + 'Bar');
-  if (barEl) barEl.style.width = `${Math.min(100, info.percent || 0)}%`;
-}
-
-function renderAdminLocationsTable(locations) {
-  const tbody = document.getElementById('adminLocationsBody');
-  if (!tbody) return;
-  clearDataSkeleton(tbody);
-
-  if (!locations || locations.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" class="empty-table-msg">No location records yet.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = locations.map(loc => {
-    const total = loc.total_scans || 0;
-    const outbreaks = loc.outbreaks || 0;
-    const healthy = loc.healthy || 0;
-    const healthyPct = total > 0 ? Math.round((healthy / total) * 100) : 100;
-    const isOutbreakRisk = outbreaks > 0;
-
-    return `
-      <tr>
-        <td><strong>${escapeHtml(loc.location)}</strong></td>
-        <td><span class="scan-count-badge">${total} scans</span></td>
-        <td>
-          <span class="badge-pill" style="${isOutbreakRisk ? 'background: var(--red-100); color: var(--red-700);' : 'background: var(--green-100); color: var(--brand-green);'}">
-            ${outbreaks} ${outbreaks === 1 ? 'Alert' : 'Alerts'}
-          </span>
-        </td>
-        <td>
-          <strong style="color: ${healthyPct >= 70 ? 'var(--brand-green)' : (healthyPct >= 40 ? 'var(--amber-700)' : 'var(--red-600)')}">
-            ${healthyPct}%
-          </strong>
-        </td>
-      </tr>
-    `;
-  }).join('');
-}
-
-function renderAdminRecentScansTable(scans) {
-  const tbody = document.getElementById('adminRecentScansTableBody');
-  if (!tbody) return;
-  clearDataSkeleton(tbody);
-
-  if (!scans || scans.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" class="empty-table-msg">No disease scans recorded in system yet.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = scans.map(s => {
-    const isHealthy = s.severity === 'healthy';
-    const sevBadge = isHealthy
-      ? '<span class="health-status healthy">Healthy Leaf</span>'
-      : '<span class="health-status diseased">Not Healthy Leaf</span>';
-
-    const resolvedAdminThumb = resolveClientImageUrl(s.image_url);
-    const thumbHtml = resolvedAdminThumb
-      ? `<img src="${resolvedAdminThumb}" alt="Uploaded scan photo" onerror="markScanPhotoUnavailable(this);" style="width: 38px; height: 38px; border-radius: 8px; object-fit: cover; border: 1px solid var(--neutral-200); cursor: pointer;" onclick="openAdminScanPreview(${s.id})">`
-      : `<div aria-label="Uploaded photo unavailable" title="Uploaded photo unavailable" style="width: 38px; height: 38px; border-radius: 8px; background: var(--neutral-100); display: flex; align-items: center; justify-content: center; color: var(--neutral-400); font-size: 16px;">📷</div>`;
-
-    return `
-      <tr>
-        <td style="width: 65px;">
-          ${thumbHtml}
-        </td>
-        <td>
-          <div style="font-weight: 700; color: var(--neutral-800);">${escapeHtml(s.farmer_name)}</div>
-          <div style="font-size: 11.5px; color: var(--neutral-500);">${escapeHtml(s.location)}</div>
-        </td>
-        <td>
-          <div style="font-weight: 700; color: var(--brand-green);">${escapeHtml(s.disease_name)}</div>
-          <div style="font-size: 10.5px; font-style: italic; color: var(--neutral-500);">${escapeHtml(s.scientific_name)}</div>
-        </td>
-        <td>
-          <strong>${formatConfidencePercent(s.confidence)}</strong>
-        </td>
-        <td>${sevBadge}</td>
-        <td><span style="font-size: 12px; color: var(--neutral-500);">${escapeHtml(s.created_at)}</span></td>
-        <td style="text-align: center;">
-          <button class="action-icon-btn" onclick="openAdminScanPreview(${s.id})" title="View Details" style="color:var(--brand-green); margin: 0 auto;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          </button>
-        </td>
-      </tr>
-    `;
-  }).join('');
-}
-
-function renderAdminStaffRoster(staff) {
-  const tbody = document.getElementById('adminStaffRosterBody');
-  if (!tbody) return;
-
-  if (!staff || staff.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" class="empty-table-msg">No extension staff registered yet.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = staff.map(st => {
-    const initials = (st.name || 'S').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
-    return `
-      <tr>
-        <td>
-          <div class="user-cell">
-            <div class="u-avatar" style="background: var(--blue-100); color: var(--blue-700);">${initials}</div>
-            <div class="u-info">
-              <div class="u-name">${escapeHtml(st.name)}</div>
-              <span class="badge-pill" style="background: var(--blue-50); color: var(--blue-700); font-size: 10.5px;">Agri Extension Officer</span>
-            </div>
-          </div>
-        </td>
-        <td><span style="font-size: 13px; color: var(--neutral-700);">${escapeHtml(st.email)}</span></td>
-        <td><strong>${escapeHtml(st.location)}</strong></td>
-        <td><span style="font-size: 12px; color: var(--neutral-500);">${escapeHtml(st.joined)}</span></td>
-        <td style="text-align: right;">
-          <button class="action-icon-btn edit" onclick="showScreen('admin-users'); switchAdminTab('staff');" title="Manage Staff Profile">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          </button>
-        </td>
-      </tr>
-    `;
-  }).join('');
 }
 
 /* ═══════════ ADMIN USER MANAGEMENT ═══════════ */
@@ -6150,7 +5833,7 @@ let adminAllUsersList = [];
 let adminFarmersList = [];
 let adminStaffList = [];
 let activeAdminRoleFilter = 'all';
-const ADMIN_USERS_PER_PAGE = 6;
+const ADMIN_USERS_PER_PAGE = 20;
 let adminUsersCurrentPage = 1;
 let adminFilteredUsersList = [];
 
@@ -6180,8 +5863,10 @@ async function loadAdminUsers() {
 
         const sf = document.getElementById('adminStatFarmers');
         setLoadedText(sf, stats.total_farmers || adminFarmersList.length);
+        // The API's staff list also contains admins, so count field staff by role.
+        const fieldStaffCount = adminAllUsersList.filter(user => user.role === 'agri_worker').length;
         const ss = document.getElementById('adminStatStaff');
-        setLoadedText(ss, stats.total_staff || adminStaffList.length);
+        setLoadedText(ss, fieldStaffCount);
         const st = document.getElementById('adminStatTotal');
         setLoadedText(st, stats.total_users || adminAllUsersList.length);
         const sc = document.getElementById('adminStatScans');
@@ -6190,7 +5875,7 @@ async function loadAdminUsers() {
         const tfc = document.getElementById('adminTabFarmersCount');
         if (tfc) tfc.textContent = stats.total_farmers || adminFarmersList.length;
         const tsc = document.getElementById('adminTabStaffCount');
-        if (tsc) tsc.textContent = stats.total_staff || adminStaffList.length;
+        if (tsc) tsc.textContent = fieldStaffCount;
         const tac = document.getElementById('adminTabAdminsCount');
         if (tac) tac.textContent = stats.total_admins || 0;
         const tAll = document.getElementById('adminTabAllUsersCount');
@@ -6243,6 +5928,10 @@ function filterAdminUsersList(resetPage = false) {
       (u.role_label || '').toLowerCase().includes(query)
     );
   }
+
+  // Keep the small admin and staff groups on the first page.
+  const roleOrder = { admin: 0, agri_worker: 1, farmer: 2 };
+  list = [...list].sort((a, b) => (roleOrder[a.role] ?? 3) - (roleOrder[b.role] ?? 3));
 
   adminFilteredUsersList = list;
   const totalPages = Math.max(1, Math.ceil(list.length / ADMIN_USERS_PER_PAGE));
@@ -6370,6 +6059,7 @@ function renderAdminUsersTable(users) {
       </tr>
     `;
   }).join('');
+  arrangeUsersByRole(tbody, users);
 }
 
 function renderAdminEmpty(tbodyId, msg) {
@@ -7114,8 +6804,8 @@ function filterAdminScansLogs() {
   } else if (adminActiveScanChip === 'outbreaks') {
     list = list.filter(s => s.severity === 'unassessed' && s.disease_name !== 'Healthy Rice Leaf');
   } else if (adminActiveScanChip !== 'all') {
-    const chipKey = adminActiveScanChip.toLowerCase();
-    list = list.filter(s => (s.disease_name || '').toLowerCase().includes(chipKey) || (s.scientific_name || '').toLowerCase().includes(chipKey));
+    const lane = BOARD_LANES.find(([key]) => key === adminActiveScanChip);
+    list = list.filter(s => lane && lane[2].test(s.disease_name || ''));
   }
 
   if (query) {
@@ -7185,7 +6875,7 @@ function renderAdminScansLogsTable(scans) {
 }
 
 function openAdminScanPreview(scanId) {
-  const scan = adminScansLogsList.find(s => s.id === scanId);
+  const scan = adminScansLogsList.find(s => s.id === scanId) || boardScans.find(s => s.id === scanId);
   if (!scan) return;
 
   const content = document.getElementById('adminScanPreviewContent');
@@ -7361,7 +7051,7 @@ function renderAdminReportTimelineChart(timeline) {
   container.innerHTML = `
     <div style="display:flex; align-items:flex-end; gap:12px; height:180px; padding:10px 0; border-bottom:1px solid var(--neutral-200);">
       ${timeline.map(t => {
-    const heightPct = Math.max(8, Math.round(((t.total || 0) / maxVal) * 100));
+    const heightPct = t.total ? Math.max(8, Math.round((t.total / maxVal) * 100)) : 1;
     return `
           <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
             <div style="font-size:11px; font-weight:700; color:var(--neutral-700); margin-bottom:4px;">${t.total || 0}</div>

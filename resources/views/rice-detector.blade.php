@@ -17,9 +17,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=optional" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/rice-detector.css') }}?v={{ substr(hash_file('sha256', public_path('css/rice-detector.css')) ?: '1', 0, 12) }}">
 <link rel="stylesheet" href="{{ asset('css/signup-terms.css') }}">
 <link rel="stylesheet" href="{{ asset('css/ui-refresh.css') }}?v={{ filemtime(public_path('css/ui-refresh.css')) ?: '1' }}">
+<link rel="stylesheet" href="{{ asset('css/admin-board.css') }}?v={{ substr(hash_file('sha256', public_path('css/admin-board.css')) ?: '1', 0, 12) }}">
 <style>
   html.app-booting .web-app-shell {
     opacity: 0;
@@ -127,7 +129,7 @@
       <!-- ADMIN DASHBOARD (Top Primary Dashboard for Admin) -->
       <button class="sidebar-nav-btn" id="sidebarAdminHomeBtn" data-screen="admin-dashboard" onclick="showScreen('admin-dashboard');" style="display: none;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-        <span data-en="Admin Dashboard" data-tl="Admin Dashboard">Admin Dashboard</span>
+        <span data-en="Dashboard" data-tl="Dashboard">Dashboard</span>
       </button>
 
       <!-- STAFF / EXTENSION WORKER DASHBOARD (Top Primary Dashboard for Staff) -->
@@ -160,22 +162,22 @@
       <div id="sidebarAdminGroup" style="display: none; display: contents;">
         <button class="sidebar-nav-btn" data-screen="admin-users" onclick="showScreen('admin-users');">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span data-en="User Accounts" data-tl="Mga Account">User Management</span>
+          <span data-en="Users" data-tl="Mga Account">Users</span>
         </button>
 
         <button class="sidebar-nav-btn" data-screen="admin-diseases" onclick="showScreen('admin-diseases'); loadAdminDiseases();">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span data-en="Disease Management" data-tl="Pamamahala ng Sakit">Disease Info</span>
+          <span data-en="Disease Info" data-tl="Impormasyon ng Sakit">Disease Info</span>
         </button>
 
         <button class="sidebar-nav-btn" data-screen="admin-scans-logs" onclick="showScreen('admin-scans-logs'); loadAdminScansLogs();">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span data-en="Detection Logs" data-tl="Mga Tala ng Scan">Detection Records</span>
+          <span data-en="Records" data-tl="Mga Tala">Records</span>
         </button>
 
         <button class="sidebar-nav-btn" data-screen="admin-reports" onclick="showScreen('admin-reports'); loadAdminReports();">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          <span data-en="Reports & Analytics" data-tl="Ulat at Analytics">Reports & Analytics</span>
+          <span data-en="Reports" data-tl="Mga Ulat">Reports</span>
         </button>
 
       </div>
@@ -210,7 +212,7 @@
       <!-- ADMIN DASHBOARD -->
       <button class="sidebar-nav-btn" id="drawerAdminHomeBtn" data-screen="admin-dashboard" onclick="showScreen('admin-dashboard'); closeMobileDrawer();" style="display: none;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-        <span data-en="Admin Dashboard" data-tl="Admin Dashboard">Admin Dashboard</span>
+        <span data-en="Dashboard" data-tl="Dashboard">Dashboard</span>
       </button>
 
       <!-- STAFF DASHBOARD -->
@@ -253,22 +255,22 @@
       <div id="drawerAdminGroup" style="display: none; display: contents;">
         <button class="sidebar-nav-btn" data-screen="admin-users" onclick="showScreen('admin-users'); closeMobileDrawer();">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span data-en="User Accounts" data-tl="Mga Account">User Management</span>
+          <span data-en="Users" data-tl="Mga Account">Users</span>
         </button>
 
         <button class="sidebar-nav-btn" data-screen="admin-diseases" onclick="showScreen('admin-diseases'); loadAdminDiseases(); closeMobileDrawer();">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span data-en="Disease Management" data-tl="Pamamahala ng Sakit">Disease Info</span>
+          <span data-en="Disease Info" data-tl="Impormasyon ng Sakit">Disease Info</span>
         </button>
 
         <button class="sidebar-nav-btn" data-screen="admin-scans-logs" onclick="showScreen('admin-scans-logs'); loadAdminScansLogs(); closeMobileDrawer();">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span data-en="Detection Logs" data-tl="Mga Tala ng Scan">Detection Records</span>
+          <span data-en="Records" data-tl="Mga Tala">Records</span>
         </button>
 
         <button class="sidebar-nav-btn" data-screen="admin-reports" onclick="showScreen('admin-reports'); loadAdminReports(); closeMobileDrawer();">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          <span data-en="Reports & Analytics" data-tl="Ulat at Analytics">Reports & Analytics</span>
+          <span data-en="Reports" data-tl="Mga Ulat">Reports</span>
         </button>
 
       </div>
@@ -753,6 +755,16 @@
           <h2>A closer look at your crop</h2>
           <p>Upload a clear photo or use your camera. Keep the leaf in focus with good, even lighting.</p>
         </div>
+        <aside class="board-scan-tips">
+          <h3 data-en="For a clear result" data-tl="Para sa malinaw na resulta">For a clear result</h3>
+          <p data-en="Frame one real rice leaf inside the box." data-tl="Ilagay ang isang tunay na dahon ng palay sa loob ng kahon.">Frame one real rice leaf inside the box.</p>
+          <p data-en="Use natural daylight." data-tl="Gumamit ng natural na liwanag ng araw.">Use natural daylight.</p>
+          <p data-en="Avoid blurry photos and objects that are not rice." data-tl="Iwasan ang malabong larawan at mga bagay na hindi palay.">Avoid blurry photos and objects that are not rice.</p>
+          <h3 data-en="What it can find" data-tl="Ang kaya nitong matukoy">What it can find</h3>
+          <ul>
+            <li>Leaf Blast</li><li>Bacterial Leaf Blight</li><li>Brown Spot</li><li>Sheath Blight</li><li>Rice Tungro Disease</li><li>Healthy rice leaf</li>
+          </ul>
+        </aside>
         <div class="scan-box-wrapper">
           <div class="camera-viewfinder" id="cameraViewfinder">
             <video id="cameraStream" autoplay playsinline muted></video>
@@ -938,12 +950,12 @@
           <p>Explore disease-specific guidance, cultural practices, and treatment options.</p>
         </div>
         <div class="disease-selector-bar" id="treatmentDiseasePills">
-          <button class="disease-pill active" onclick="switchTreatmentDisease('blast')">Leaf Blast</button>
-          <button class="disease-pill" onclick="switchTreatmentDisease('blb')">Bacterial Blight</button>
-          <button class="disease-pill" onclick="switchTreatmentDisease('brown_spot')">Brown Spot</button>
-          <button class="disease-pill" onclick="switchTreatmentDisease('sheath_blight')">Sheath Blight</button>
-          <button class="disease-pill" onclick="switchTreatmentDisease('tungro')">Rice Tungro</button>
-          <button class="disease-pill" onclick="switchTreatmentDisease('healthy')">Healthy Care</button>
+          <button class="disease-pill active" onclick="switchTreatmentDisease('blast')"><img class="board-pill-photo" src="{{ asset('images/diseases/blast.webp') }}" alt="" loading="lazy"><span>Leaf Blast</span></button>
+          <button class="disease-pill" onclick="switchTreatmentDisease('blb')"><img class="board-pill-photo" src="{{ asset('images/diseases/blb.webp') }}" alt="" loading="lazy"><span>Bacterial Blight</span></button>
+          <button class="disease-pill" onclick="switchTreatmentDisease('brown_spot')"><img class="board-pill-photo" src="{{ asset('images/diseases/brown_spot.webp') }}" alt="" loading="lazy"><span>Brown Spot</span></button>
+          <button class="disease-pill" onclick="switchTreatmentDisease('sheath_blight')"><img class="board-pill-photo" src="{{ asset('images/diseases/sheath_blight-disease-info.jpg') }}" alt="" loading="lazy"><span>Sheath Blight</span></button>
+          <button class="disease-pill" onclick="switchTreatmentDisease('tungro')"><img class="board-pill-photo" src="{{ asset('images/diseases/tungro.jpg') }}" alt="" loading="lazy"><span>Rice Tungro</span></button>
+          <button class="disease-pill" onclick="switchTreatmentDisease('healthy')"><img class="board-pill-photo" src="{{ asset('images/diseases/healthy.jpg') }}" alt="" loading="lazy"><span>Healthy Care</span></button>
         </div>
 
         <!-- Disease Severity Level Selector (Active for BLB & Tungro) -->
@@ -1084,6 +1096,11 @@
 
       <!-- ═══════════ SCREEN 10: AI CONSULTATION ═══════════ -->
       <section class="screen voice-companion" id="consultation">
+        <aside class="ory-rail" aria-label="Choose a scan to ask about">
+          <h3 data-en="Ask about a scan" data-tl="Magtanong tungkol sa scan">Ask about a scan</h3>
+          <p data-en="Pick a scan and Ory will know which leaf you mean." data-tl="Pumili ng scan para malaman ni Ory kung aling dahon ito.">Pick a scan and Ory will know which leaf you mean.</p>
+          <div id="oryScanList"></div>
+        </aside>
         <div class="chat-header">
           <div class="ai-avatar">
             <img src="{{ asset('images/oryzatix-farm-assistant.png') }}?v={{ $assistantMascotAssetVersion }}" alt="Oryzatix farm robot assistant" width="50" height="50" decoding="async">
@@ -1093,6 +1110,10 @@
             <p id="consultationStatusText" data-online-en="Your rice-farming companion · English / Tagalog" data-online-tl="Kasama mo sa pagsasaka ng palay · Ingles / Tagalog" data-offline-en="Internet required for AI consultation" data-offline-tl="Kailangan ng internet para sa AI consultation">Your rice-farming companion · English / Tagalog</p>
           </div>
           <div class="chat-header-actions">
+            <div class="ory-language" role="group" aria-label="Language">
+              <button type="button" id="langEnOry" onclick="setUILanguage('english')">English</button>
+              <button type="button" id="langTlOry" onclick="setUILanguage('tagalog')">Tagalog</button>
+            </div>
             <button type="button" class="chat-mute-btn" id="aiMuteToggleBtn" onclick="toggleAiVoiceMute()" title="Mute/Unmute AI Voice">
               <svg id="aiMuteIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
               <span id="aiMuteText">Voice: On</span>
@@ -1127,7 +1148,9 @@
           </div>
         </div>
 
+        <div class="ory-questions" id="oryQuestions" hidden></div>
         <div class="chat-input-bar">
+          <div class="ory-attachment" id="oryAttachment" hidden></div>
           <div class="voice-input-prompt" data-en="TAP THE MIC TO SPEAK · ENGLISH OR TAGALOG" data-tl="PINDUTIN ANG MIKROPONO PARA MAGSALITA · INGLES O TAGALOG">TAP THE MIC TO SPEAK · ENGLISH OR TAGALOG</div>
           <div class="voice-input-controls">
             <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceRecognition()" title="Voice Input" aria-label="Start voice input">
@@ -1331,201 +1354,23 @@
         </div>
       </section>
 
-      <!-- ═══════════ SCREEN 10C: ADMIN EXECUTIVE DASHBOARD ═══════════ -->
+      <!-- ═══════════ SCREEN 10C: ADMIN DASHBOARD (DISEASE BOARD) ═══════════ -->
       <section class="screen{{ $initialScreenId === 'admin-dashboard' ? ' active' : '' }}" id="admin-dashboard">
-        <div class="dashboard-summary">
-          <h1 class="admin-desktop-title" hidden data-en="Admin Executive Dashboard" data-tl="Admin Dashboard">Admin Executive Dashboard</h1>
-        <div class="admin-header-banner">
-          <div class="admin-banner-content">
-            <div class="admin-badge-pill">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              <span>Rice health overview</span>
-            </div>
-            <h2 id="adminWelcomeTitle">Welcome back, Administrator</h2>
-            <p id="adminWelcomeSubtitle">Monitor disease detections, manage your users, and keep rice crops healthy.</p>
+        <div class="board-head">
+          <div class="board-head-title">
+            <h1 id="adminBoardTitle">Rice health overview</h1>
+            <p><span id="adminWelcomeTitle">Welcome back, Administrator</span>. <span id="adminBoardDate"></span></p>
           </div>
-          <div class="hero-actions">
-            <button type="button" class="scan-action-btn" onclick="showScreen('scan')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              Scan a leaf
-            </button>
-            <button type="button" class="hero-secondary-btn" onclick="showScreen('treatment')">Treatment Guide <span aria-hidden="true">→</span></button>
-          </div>
+          <div class="board-stat"><strong id="adminDashDetectedDiseases">0</strong><span>Not healthy</span><small id="adminDashOutbreakPercent"></small></div>
+          <div class="board-stat"><strong id="adminDashHealthyLeaves">0</strong><span>Healthy</span><small id="adminDashHealthyRatio"></small></div>
+          <div class="board-stat"><strong id="adminDashTotalScans">0</strong><span>Total scans</span><small><span id="adminDashTodayScans">0</span> today</small></div>
+          <div class="board-stat"><strong id="adminDashTotalUsers">0</strong><span>Users</span><small id="adminDashUserBreakdown"></small></div>
+          <button type="button" class="board-btn lime" onclick="showScreen('scan')">Scan a leaf</button>
         </div>
-        <p class="dashboard-status" id="adminOverviewStatus" role="status" aria-busy="true"><span class="sr-only">Loading your dashboard...</span><span class="app-skeleton-bar app-skeleton-status-line" aria-hidden="true"></span></p>
-
-        <!-- 4 Primary KPI Executive Stat Cards -->
-        <div class="admin-stats-grid">
-          <div class="admin-stat-card executive">
-            <div class="admin-stat-icon green">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <div class="admin-stat-info">
-              <div class="stat-val" id="adminDashTotalUsers">0</div>
-              <div class="stat-lbl">Total Users</div>
-              <div class="stat-sub" id="adminDashUserBreakdown">0 Farmers · 0 Staff</div>
-            </div>
-          </div>
-
-          <div class="admin-stat-card executive">
-            <div class="admin-stat-icon blue">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            </div>
-            <div class="admin-stat-info">
-              <div class="stat-val" id="adminDashTotalScans">0</div>
-              <div class="stat-lbl">Total Scans</div>
-              <div class="stat-sub">Today: +<span id="adminDashTodayScans">0</span> scans</div>
-            </div>
-          </div>
-
-          <div class="admin-stat-card executive">
-            <div class="admin-stat-icon red">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            </div>
-            <div class="admin-stat-info">
-              <div class="stat-val" id="adminDashDetectedDiseases">0</div>
-              <div class="stat-lbl">Not Healthy Leaves</div>
-              <div class="stat-sub" id="adminDashOutbreakPercent">Detected with disease</div>
-            </div>
-          </div>
-
-          <div class="admin-stat-card executive">
-            <div class="admin-stat-icon green">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13C8 13 4 9 4 4c5 0 9 4 9 9z"/><path d="M12 8c2-3 5-4 8-4 0 5-4 9-8 9"/></svg>
-            </div>
-            <div class="admin-stat-info">
-              <div class="stat-val" id="adminDashHealthyLeaves">0</div>
-              <div class="stat-lbl">Healthy Rice Leaves</div>
-              <div class="stat-sub" id="adminDashHealthyRatio">Detected as healthy</div>
-            </div>
-          </div>
-        </div>
-        </div>
-
-        <!-- Live health distribution and recent activity -->
-        <div class="admin-two-col-grid overview-panels">
-          <!-- The latest recorded scans, with the same preview as the records table -->
-          <div class="admin-panel-card">
-            <div class="panel-card-header">
-              <div class="panel-title-group">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                <h3>Recent Detection Activity</h3>
-              </div>
-              <button type="button" class="panel-text-link" onclick="showScreen('admin-scans-logs')">View all <span aria-hidden="true">→</span></button>
-            </div>
-            <div class="admin-activity-head" aria-hidden="true" hidden>
-              <span>Disease result</span><span>Status</span><span>Scanned</span>
-            </div>
-            <div class="panel-card-body activity-list" id="adminRecentActivity" aria-busy="true">
-              <span class="sr-only" role="status">Loading recent activity...</span>
-              <div class="activity-row app-skeleton-activity" aria-hidden="true"><span class="app-skeleton-cell-image"></span><span class="app-skeleton-activity-copy"><i class="app-skeleton-bar wide"></i><i class="app-skeleton-bar short"></i></span><i class="app-skeleton-bar app-skeleton-activity-time"></i></div>
-              <div class="activity-row app-skeleton-activity" aria-hidden="true"><span class="app-skeleton-cell-image"></span><span class="app-skeleton-activity-copy"><i class="app-skeleton-bar wide"></i><i class="app-skeleton-bar short"></i></span><i class="app-skeleton-bar app-skeleton-activity-time"></i></div>
-              <div class="activity-row app-skeleton-activity" aria-hidden="true"><span class="app-skeleton-cell-image"></span><span class="app-skeleton-activity-copy"><i class="app-skeleton-bar wide"></i><i class="app-skeleton-bar short"></i></span><i class="app-skeleton-bar app-skeleton-activity-time"></i></div>
-            </div>
-          </div>
-
-          <div class="admin-panel-card">
-            <div class="panel-card-header">
-              <div class="panel-title-group">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                <h3>Disease Distribution</h3>
-              </div>
-              <button type="button" class="panel-text-link" onclick="showScreen('admin-reports')">Analytics <span aria-hidden="true">→</span></button>
-            </div>
-            <div class="panel-card-body health-distribution">
-              <div class="health-donut app-skeleton-donut" id="adminHealthDonut" role="img" aria-label="Loading leaf health distribution">
-                <div class="health-donut-center"><strong id="adminHealthDonutTotal">—</strong><span>Total scans</span></div>
-              </div>
-              <div id="adminHealthLegend" class="health-legend" aria-busy="true"><span class="sr-only" role="status">Loading scan distribution...</span>
-                <div class="app-skeleton-meter" aria-hidden="true"><div><i class="app-skeleton-bar medium"></i><i class="app-skeleton-bar short"></i></div><i class="app-skeleton-meter-track"><i></i></i></div>
-                <div class="app-skeleton-meter" aria-hidden="true"><div><i class="app-skeleton-bar medium"></i><i class="app-skeleton-bar short"></i></div><i class="app-skeleton-meter-track"><i></i></i></div>
-                <div class="app-skeleton-meter" aria-hidden="true"><div><i class="app-skeleton-bar wide"></i><i class="app-skeleton-bar short"></i></div><i class="app-skeleton-meter-track"><i></i></i></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Full Width: Recent Detections Table -->
-        <div class="admin-panel-card" style="margin-top: 24px; margin-bottom: 30px;">
-          <div class="panel-card-header">
-            <div class="panel-title-group">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <h3>Recent Detections</h3>
-            </div>
-            <button class="panel-action-btn" onclick="showScreen('admin-scans-logs'); loadAdminScansLogs();">
-              <span>View All Detection Records</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-            </button>
-          </div>
-          <div class="panel-card-body" style="padding: 0;">
-            <div class="table-responsive">
-              <table class="admin-table">
-                <thead>
-                  <tr>
-                    <th style="width: 65px;">Photo</th>
-                    <th>User</th>
-                    <th>Predicted Disease</th>
-                    <th>Confidence / Accuracy</th>
-                    <th>Severity Level</th>
-                    <th>Date & Time</th>
-                    <th style="text-align: center; width: 100px;">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="adminRecentScansTableBody" aria-busy="true">
-                  <tr class="app-skeleton-status-row"><td colspan="7"><span class="sr-only" role="status">Loading recent detection records...</span></td></tr>
-                  <tr class="app-skeleton-table-row" aria-hidden="true"><td><span class="app-skeleton-cell-image"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td></tr>
-                  <tr class="app-skeleton-table-row" aria-hidden="true"><td><span class="app-skeleton-cell-image"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-        <!-- Quick Management Shortcuts Hub -->
-        <div class="admin-quick-hub" style="margin-top: 20px;">
-          <div class="quick-hub-card" onclick="showScreen('admin-users');">
-            <div class="quick-hub-icon green">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <div class="quick-hub-info">
-              <h4>1. User Management</h4>
-              <p>Add, edit, change roles, view user scan history, delete accounts</p>
-            </div>
-            <div class="quick-hub-arrow">→</div>
-          </div>
-
-          <div class="quick-hub-card" onclick="showScreen('admin-diseases'); loadAdminDiseases();">
-            <div class="quick-hub-icon teal">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            </div>
-            <div class="quick-hub-info">
-              <h4>2. Disease Management</h4>
-              <p>Add/edit disease info, symptoms, causes, prevention, treatments</p>
-            </div>
-            <div class="quick-hub-arrow">→</div>
-          </div>
-
-          <div class="quick-hub-card" onclick="showScreen('admin-scans-logs'); loadAdminScansLogs();">
-            <div class="quick-hub-icon blue">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            </div>
-            <div class="quick-hub-info">
-              <h4>3. Detection Records</h4>
-              <p>Comprehensive logs of all user scans, photos, confidence, and dates</p>
-            </div>
-            <div class="quick-hub-arrow">→</div>
-          </div>
-
-          <div class="quick-hub-card" onclick="showScreen('admin-reports'); loadAdminReports();">
-            <div class="quick-hub-icon amber">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            </div>
-            <div class="quick-hub-info">
-              <h4>4. Reports & Analytics</h4>
-              <p>Daily/weekly/monthly trends, disease frequency, CSV export</p>
-            </div>
-            <div class="quick-hub-arrow">→</div>
-          </div>
-
+        <p class="dashboard-status" id="adminOverviewStatus" role="status" hidden></p>
+        <div class="board-dash">
+          <div class="board-lanes" id="adminBoardLanes" aria-busy="true"><span class="sr-only" role="status">Loading your dashboard...</span></div>
+          <section class="board-spot" id="adminBoardSpot" aria-label="Selected scan" aria-live="polite" aria-busy="true"></section>
         </div>
       </section>
 
@@ -1712,7 +1557,8 @@
             <button class="staff-chip" onclick="filterAdminScansByChip('blast', this)">Rice Blast</button>
             <button class="staff-chip" onclick="filterAdminScansByChip('blb', this)">BLB</button>
             <button class="staff-chip" onclick="filterAdminScansByChip('brown_spot', this)">Brown Spot</button>
-            <button class="staff-chip" onclick="filterAdminScansByChip('tungro', this)">Tungro</button>
+            <button class="staff-chip" onclick="filterAdminScansByChip('sheath_blight', this)">Sheath Blight</button>
+              <button class="staff-chip" onclick="filterAdminScansByChip('tungro', this)">Tungro</button>
             <button class="staff-chip warning" onclick="filterAdminScansByChip('outbreaks', this)">Needs Severity Review</button>
           </div>
         </div>
@@ -1867,6 +1713,14 @@
       </section>
 
     </div><!-- /.web-page-content -->
+    <footer class="board-foot">
+      <button type="button" class="board-foot-ory" onclick="showScreen('consultation')">
+        <img src="{{ asset('images/oryzatix-farm-assistant.png') }}?v={{ $assistantMascotAssetVersion }}" alt="" loading="lazy">
+        <span><strong data-en="Ask Ory" data-tl="Magtanong kay Ory">Ask Ory</strong><span data-en="Your rice-farming helper is ready." data-tl="Handang tumulong sa pagsasaka ng palay.">Your rice-farming helper is ready.</span></span>
+      </button>
+      <button type="button" class="board-foot-link" onclick="showScreen('admin-scans-logs')" data-en="View all detection records" data-tl="Tingnan ang lahat ng tala">View all detection records</button>
+      <button type="button" class="board-foot-link" onclick="showScreen('admin-reports')" data-en="Analytics" data-tl="Analytics">Analytics</button>
+    </footer>
   </main>
 
   <!-- ═══════════ MOBILE BOTTOM NAVIGATION ═══════════ -->
@@ -2883,6 +2737,7 @@
 
 
 <script src="{{ asset('js/qrcode.min.js') }}"></script>
+<script src="{{ asset('js/admin-board.js') }}?v={{ substr(hash_file('sha256', public_path('js/admin-board.js')) ?: '1', 0, 12) }}"></script>
 <script src="{{ asset('js/rice-detector.js') }}?v={{ substr(hash_file('sha256', public_path('js/rice-detector.js')) ?: '1', 0, 12) }}"></script>
 <script>
 if ('serviceWorker' in navigator) {
