@@ -908,16 +908,6 @@ function notificationsSkeletonMarkup(rows = 4, label = 'Loading recent scans...'
   return `<span class="sr-only" role="status">${escapeHtml(label)}</span>${items}`;
 }
 
-function recentScanSkeletonMarkup(rows = 3, label = 'Loading recent scans...') {
-  const items = Array.from({ length: rows }, () => `
-    <div class="recent-scan-card app-skeleton-recent-scan" aria-hidden="true">
-      <span class="app-skeleton-cell-image"></span>
-      <span class="app-skeleton-recent-copy"><i class="app-skeleton-bar medium"></i><i class="app-skeleton-bar short"></i></span>
-      <i class="app-skeleton-bar app-skeleton-chip"></i>
-    </div>`).join('');
-  return `<span class="sr-only" role="status">${escapeHtml(label)}</span>${items}`;
-}
-
 function barangaySkeletonMarkup(rows = 3, label = 'Loading field surveillance...') {
   const cards = Array.from({ length: rows }, () => `
     <div class="app-skeleton-barangay" aria-hidden="true">
@@ -4871,8 +4861,11 @@ function needsDashboardPlaceholder(section) {
 }
 
 async function loadHomeRecentScans() {
-  const container = document.getElementById('homeRecentScansContainer');
-  if (container && needsDashboardPlaceholder('home')) setDataSkeleton(container, recentScanSkeletonMarkup());
+  if (needsDashboardPlaceholder('home')) {
+    ['homeStatTotal', 'homeStatDiseased', 'homeStatHealthy'].forEach(id => setTextSkeleton(document.getElementById(id), '48px', 'Loading scan totals...'));
+    setDataSkeleton(document.getElementById('homeBoardLanes'), activitySkeletonMarkup(6, 'Loading your scans...'));
+    setDataSkeleton(document.getElementById('homeBoardSpot'), activitySkeletonMarkup(1, 'Loading latest scan...'));
+  }
   const all = [];
   if (!isGuestMode()) {
     try {
@@ -4901,59 +4894,7 @@ async function loadHomeRecentScans() {
     return timestamp(b) - timestamp(a);
   });
   allHistoryScans = all;
-  renderHomeScanRecords(all.slice(0, 3));
-}
-
-function renderHomeScanRecords(recent) {
-  const container = document.getElementById('homeRecentScansContainer');
-  if (!container) return;
-  clearDataSkeleton(container);
-  if (!recent || !recent.length) {
-    renderHomeEmptyScans();
-    return;
-  }
-
-  container.innerHTML = recent.map(s => {
-        const lower = (s.disease || '').toLowerCase();
-        let thumbCls = 'blast';
-        if (lower.includes('healthy')) thumbCls = 'healthy';
-        else if (lower.includes('blight') || lower.includes('blb') || lower.includes('brown')) thumbCls = 'blb';
-        const sevCls = isHealthyScanResult(s) ? 'healthy' : (resolvedSeverityLevel(s) || 'unassessed');
-        const sevLabel = scanSeverityLabel(s);
-
-        const rawUrl = s.image_url;
-        const resolvedUrl = resolveClientImageUrl(rawUrl);
-        const thumbContent = resolvedUrl
-          ? '<img src="' + escapeHtml(resolvedUrl) + '" alt="' + escapeHtml(s.disease) + '" onerror="markScanPhotoUnavailable(this);" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;">'
-          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M7 12h10"/></svg>';
-
-        return '<div class="recent-scan-card" onclick="viewHistoryScanDetail(' + (s.id || 0) + ')">' +
-          '<div class="scan-thumb ' + thumbCls + '" style="overflow:hidden;">' +
-          thumbContent +
-          '</div>' +
-          '<div class="scan-info">' +
-          '<div class="disease-name">' + escapeHtml(s.disease) + '</div>' +
-          '<div class="scan-meta">' + escapeHtml((s.local_only ? 'Saved on this device · ' : '') + (s.time || '') + ' · ' + (s.date || '')) + '</div>' +
-          '</div>' +
-          '<span class="severity-badge ' + sevCls + '">' + escapeHtml(sevLabel) + '</span>' +
-          '</div>';
-      }).join('');
-}
-
-function renderHomeEmptyScans() {
-  const container = document.getElementById('homeRecentScansContainer');
-  if (!container) return;
-  clearDataSkeleton(container);
-  container.innerHTML = `
-    <div class="empty-scans-card">
-      <div class="esc-icon">🌱</div>
-      <div class="esc-text">
-        <h4>No recent scans yet</h4>
-        <p>Capture or upload a leaf photo to diagnose rice diseases.</p>
-      </div>
-      <button class="esc-btn" onclick="showScreen('scan')">Scan Leaf</button>
-    </div>
-  `;
+  renderHomeBoard(all);
 }
 
 /* ═══════════ AI CONSULTATION ═══════════ */
@@ -7070,6 +7011,7 @@ let staffBarangayList = [];
 let staffActiveDiseaseFilter = 'all';
 
 async function loadStaffDashboard() {
+  updateBoardDates();
   const tableBody = document.getElementById('staffScansTableBody');
   const cardsContainer = document.getElementById('staffBarangayCardsContainer');
   if (needsDashboardPlaceholder('staff')) {
@@ -7211,13 +7153,8 @@ function filterStaffScans() {
     if (staffActiveDiseaseFilter === 'urgent') return s.severity === 'unassessed' && !(s.disease_name || '').toLowerCase().includes('healthy');
     if (staffActiveDiseaseFilter === 'healthy') return s.severity === 'healthy';
 
-    const dName = (s.disease_name || '').toLowerCase();
-    if (staffActiveDiseaseFilter === 'blb') return dName.includes('bacterial') || dName.includes('blb') || dName.includes('blight');
-    if (staffActiveDiseaseFilter === 'blast') return dName.includes('blast');
-    if (staffActiveDiseaseFilter === 'brown_spot') return dName.includes('brown');
-    if (staffActiveDiseaseFilter === 'tungro') return dName.includes('tungro');
-
-    return true;
+    const lane = BOARD_LANES.find(([key]) => key === staffActiveDiseaseFilter);
+    return !lane || lane[2].test(s.disease_name || '');
   });
 
   renderStaffScansTable(filtered);

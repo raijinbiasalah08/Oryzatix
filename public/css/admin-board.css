@@ -1,10 +1,10 @@
-/* Admin workspace: "Disease Board" design. Light sage ground, white and cream panels, lime for what is selected.
-   Everything is scoped to a signed-in admin; farmer, staff and sign-in screens keep ui-refresh.css. */
+/* Signed-in workspace: "Disease Board" design. Light sage ground, white and cream panels, lime for what is selected.
+   Scoped to signed-in admin, staff and farmer accounts; sign-in screens keep ui-refresh.css. */
 
-/* Admin-only elements that share a page with other roles. */
+/* Hidden until the signed-in styles below place them. */
 .ory-rail, .ory-language, .ory-questions, .ory-attachment, .board-foot, .board-pill-photo, .board-group, .board-scan-tips { display: none; }
 
-body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
+body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   --ab-ground: #dfe8cf;
   --ab-surface: #cbd8b4;
   --ab-surface-2: #bccba2;
@@ -43,7 +43,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   background: var(--ab-ground);
 }
 
-.web-app-shell[data-user-role="admin"]:not(.auth-mode) {
+.web-app-shell.web-app-shell:not(.auth-mode) {
   color: var(--ab-ink);
 
   &, & :is(h1, h2, h3, h4, p, span, strong, em, small, button, input, select, textarea, label, td, th, div, li) { font-family: Sora, system-ui, sans-serif; }
@@ -96,6 +96,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   }
   &:has(#consultation.active) .board-foot { display: none; }
   .board-foot button { border: 0; background: none; color: var(--ab-ink); font-size: 15px; cursor: pointer; }
+  &[data-user-role="admin"] .for-others, &:not([data-user-role="admin"]) .for-admin { display: none; }
   .board-foot .board-foot-link { min-height: 44px; text-decoration: underline; }
 
   /* ── Buttons and page headings shared by every tab ── */
@@ -111,11 +112,14 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     cursor: pointer;
   }
   .board-btn:hover { background: var(--ab-ink-hover); }
-  .admin-add-btn { min-height: 54px; padding: 0 24px; background: var(--ab-lime) !important; color: var(--ab-ink); font-size: 15px; font-weight: 700; box-shadow: none; }
-  .admin-add-btn:hover { background: #e5f79a !important; transform: none; }
+  .board-btn.lime, .admin-add-btn { min-height: 54px; padding: 0 24px; background: var(--ab-lime) !important; color: var(--ab-ink); font-size: 15px; font-weight: 700; box-shadow: none; }
+  .board-btn.lime:hover, .admin-add-btn:hover { background: #e5f79a !important; transform: none; }
   .admin-add-btn svg { display: none; }
   .board-btn.light { background: var(--ab-cream); color: var(--ab-ink); }
   .board-btn.light:hover { background: #fff; }
+  .board-btn.white { min-height: 54px; background: #fff; color: var(--ab-ink); }
+  .board-btn.white:hover { background: var(--ab-hover); }
+  .board-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
   .page-intro, .admin-header-row { margin-bottom: 22px; }
   .page-eyebrow { display: none; }
@@ -123,8 +127,8 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   #admin-diseases .admin-title h2 { font-size: clamp(28px, 2.8vw, 40px); }
   :is(.page-intro, .admin-title) p, #admin-diseases .admin-title p, .board-head p { max-width: 75ch; margin: 8px 0 0; color: var(--ab-soft-ink); font-size: 15px; line-height: 1.5; }
 
-  .admin-tabs-bar, .staff-filter-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; background: none; border: 0; }
-  .admin-tab-btn, .staff-chip {
+  .admin-tabs-bar, .staff-tabs-bar, .staff-filter-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; background: none; border: 0; }
+  .admin-tab-btn, .staff-tab-btn, .staff-chip {
     flex: 0 0 auto;
     min-height: 46px;
     padding: 0 16px;
@@ -136,10 +140,10 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     font-weight: 600;
     box-shadow: none;
   }
-  :is(.admin-tab-btn, .staff-chip):hover { background: var(--ab-hover); color: var(--ab-ink); }
-  :is(.admin-tab-btn, .staff-chip).active, :is(.admin-tab-btn, .staff-chip).active:hover { background: var(--ab-lime); color: var(--ab-ink); }
-  :is(.admin-tab-btn, .staff-chip, .blb-sev-pill, .treatment-tabs button, .ory-language button).active { box-shadow: inset 0 0 0 2px var(--ab-ink) !important; }
-  .tab-count-pill { background: rgba(0, 0, 0, .09) !important; color: inherit !important; }
+  :is(.admin-tab-btn, .staff-tab-btn, .staff-chip):hover { background: var(--ab-hover); color: var(--ab-ink); }
+  :is(.admin-tab-btn, .staff-tab-btn, .staff-chip).active, :is(.admin-tab-btn, .staff-tab-btn, .staff-chip).active:hover { background: var(--ab-lime); color: var(--ab-ink); }
+  :is(.admin-tab-btn, .staff-tab-btn, .staff-chip, .blb-sev-pill, .treatment-tabs button, .ory-language button).active { box-shadow: inset 0 0 0 2px var(--ab-ink) !important; }
+  .tab-count-pill, .staff-tab-count { background: rgba(0, 0, 0, .09) !important; color: inherit !important; }
 
   :is(.admin-search-input, .staff-search-input, .history-search-input, #historyFilterSelect, .dosage-inputs input, .dosage-inputs select) {
     min-height: 46px;
@@ -152,7 +156,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   .staff-filters-row { flex-direction: column; align-items: stretch; gap: 10px; padding: 0; border: 0; background: none; box-shadow: none; }
   .staff-search-input { width: 100%; max-width: none; }
 
-  :is(.admin-table-card, .admin-panel-card, .history-table-wrapper, .scan-box-wrapper, .treat-disease-card, .dosage-calculator-card, .symptoms-card, .severity-meter, .profile-card) {
+  :is(.admin-table-card, .staff-table-card, .admin-panel-card, .history-table-wrapper, .scan-box-wrapper, .treat-disease-card, .dosage-calculator-card, .symptoms-card, .severity-meter, .profile-card) {
     border: 0;
     border-radius: 18px;
     background: var(--ab-cream);
@@ -167,26 +171,27 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   .role-badge { color: var(--ab-muted); }
 
   /* Tables: white rows on a cream panel. */
-  .admin-table { border-collapse: separate; border-spacing: 0 6px; padding: 4px 8px; }
-  .admin-table thead { background: none; }
-  .admin-table th { padding: 8px 12px; border: 0; background: none; color: var(--ab-muted); font-size: 14px; font-weight: 600; text-transform: none; letter-spacing: 0; }
-  .admin-table td { padding: 8px 12px; border: 0; background: #fff; }
-  .admin-table tbody tr:hover td { background: #fbfdf3; }
-  .admin-table td:first-child { border-radius: 12px 0 0 12px; }
-  .admin-table td:last-child { border-radius: 0 12px 12px 0; }
-  .admin-table :is(.action-icon-btn, .scan-count-badge) { min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: #dfe7c8; color: var(--ab-ink) !important; }
-  .admin-table :is(.action-icon-btn, .scan-count-badge):hover { background: #d0dbb1; }
-  .admin-table .action-icon-btn.delete { color: var(--ab-bad) !important; }
+  :is(.admin-table, .staff-data-table) { border-collapse: separate; border-spacing: 0 6px; padding: 4px 8px; }
+  :is(.admin-table, .staff-data-table) thead { background: none; }
+  :is(.admin-table, .staff-data-table) th { padding: 8px 12px; border: 0; background: none; color: var(--ab-muted); font-size: 14px; font-weight: 600; text-transform: none; letter-spacing: 0; }
+  :is(.admin-table, .staff-data-table) td { padding: 8px 12px; border: 0; background: #fff; }
+  :is(.admin-table, .staff-data-table) tbody tr:hover td { background: #fbfdf3; }
+  :is(.admin-table, .staff-data-table) td:first-child { border-radius: 12px 0 0 12px; }
+  :is(.admin-table, .staff-data-table) td:last-child { border-radius: 0 12px 12px 0; }
+  :is(.admin-table, .staff-data-table) :is(.action-icon-btn, .scan-count-badge) { min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: #dfe7c8; color: var(--ab-ink) !important; }
+  :is(.admin-table, .staff-data-table) :is(.action-icon-btn, .scan-count-badge):hover { background: #d0dbb1; }
+  :is(.admin-table, .staff-data-table) .action-icon-btn.delete { color: var(--ab-bad) !important; }
   #admin-scans-logs td:first-child img { width: 84px !important; height: 50px !important; }
   .history-pagination-bar { border: 0; background: none; }
   .page-btn { min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: #dfe7c8; color: var(--ab-ink); }
   .page-btn.active { background: var(--ab-ink); color: #fff; }
-  :is(#admin-dashboard, #admin-users, #admin-diseases, #admin-scans-logs, #admin-reports, #history, #treatment, #scan, #results) { max-width: none; }
+  :is(#staff-dashboard, #admin-dashboard, #admin-users, #admin-diseases, #admin-scans-logs, #admin-reports, #history, #treatment, #scan, #results) { max-width: none; }
 
   /* ── Dashboard ── */
   .board-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px 36px; margin-bottom: 22px; color: var(--ab-ink); }
   .board-head-title { flex: 1 1 340px; }
   .board-stats { display: grid; grid-template-columns: repeat(4, auto); gap: 18px 36px; }
+  .board-stats.three { grid-template-columns: repeat(3, auto); }
   .board-stat strong { display: block; color: var(--ab-ink); min-height: 35px; font-size: 30px; font-weight: 700; line-height: 1.15; }
   #adminDashDetectedDiseases { color: var(--ab-ink); }
   .board-stat :is(span, small) { display: block; color: var(--ab-soft-ink); font-size: 14px; }
@@ -233,6 +238,21 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   .board-spot .wide { grid-column: 1 / -1; }
   .board-spot-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .board-spot-actions .board-btn:first-child { flex: 1 1 170px; }
+
+  /* ── Staff dashboard ── */
+  .staff-tabs-bar { margin-bottom: 14px; }
+  .staff-tab-btn svg { display: none; }
+  .staff-data-table { border-collapse: separate; }
+  .staff-data-table td:nth-child(2) :is(img, div > div) { width: 84px !important; height: 50px !important; border-radius: 8px !important; }
+  .outbreak-intro-box, .barangay-card, .protocol-card { border: 0; border-radius: 18px; background: #fff; box-shadow: none; }
+  .outbreak-intro-icon { background: var(--ab-cream); color: var(--ab-ink); }
+  :is(.outbreak-intro-box, .barangay-card, .protocol-card) :is(h4, p, strong, .b-scans-count) { color: var(--ab-ink); }
+  .b-stat-pill, .b-stat-pill.green { border: 0; background: var(--ab-cream); color: var(--ab-ink); }
+  .b-status-badge { padding: 0; border: 0; background: none !important; font-size: 13px; }
+  .b-status-badge:is(.outbreak, .watch) { color: var(--ab-bad); }
+  .b-status-badge.normal { color: var(--ab-ok); }
+  .protocol-header { border: 0; background: var(--ab-surface) !important; }
+  .protocol-tag { flex: none; max-width: 45%; padding: 0; border: 0; background: none; color: var(--ab-soft-ink); font-size: 12px; text-align: right; text-transform: none; letter-spacing: 0; }
 
   /* ── Scan ── */
   #scan .scan-box-wrapper { width: 100%; max-width: 980px; padding: 20px; }
@@ -360,7 +380,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
 
 /* ── Desktop ── */
 @media (min-width: 1024px) {
-  .web-app-shell[data-user-role="admin"]:not(.auth-mode) {
+  .web-app-shell.web-app-shell:not(.auth-mode) {
     --ab-bar: 78px;
     --ab-gutter: 26px;
 
@@ -387,7 +407,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
       scrollbar-width: none;
       background: none;
     }
-    #sidebarAdminGroup { display: contents !important; }
+    &[data-user-role="admin"] #sidebarAdminGroup { display: contents !important; }
     .web-sidebar .sidebar-nav-btn { flex: none; width: auto; min-height: 46px; padding: 0 clamp(8px, .76vw, 14px); border: 0; font-size: clamp(12.5px, .9vw, 15px); white-space: nowrap; }
     .web-topbar { height: var(--ab-bar); padding: 0 var(--ab-gutter); }
     .topbar-title, .topbar-datetime-widget, .topbar-action-pill-btn { display: none !important; }
@@ -395,7 +415,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     .oryzatix-assistant-shortcut:not(.ory-positioned) { left: auto; right: var(--ab-gutter); bottom: 12px; }
     .oryzatix-assistant-shortcut__intro { left: auto; right: 90%; bottom: 64%; transform-origin: right bottom; }
     .oryzatix-assistant-shortcut__intro::after { left: auto; right: -6px; transform: rotate(-45deg); }
-    .topbar-user-btn { max-width: 190px; }
+    .topbar-user-btn { max-width: 226px; }
 
     #scan.active { display: grid !important; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 0 12px; }
     #scan .page-intro { grid-column: 1 / -1; }
@@ -486,7 +506,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
 }
 
 @media (min-width: 1024px) and (max-width: 1340px) {
-  .web-app-shell[data-user-role="admin"]:not(.auth-mode) {
+  .web-app-shell.web-app-shell:not(.auth-mode) {
     .board-dash { grid-template-columns: minmax(0, 1fr) 320px; }
     .board-lane { grid-template-columns: 52px minmax(0, 1fr) 116px; }
     .board-thumbs { grid-column: 2 / -1; order: 5; }
@@ -497,7 +517,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
 
 /* ── Tablet and phone ── */
 @media (max-width: 1023px) {
-  .web-app-shell[data-user-role="admin"]:not(.auth-mode) {
+  .web-app-shell.web-app-shell:not(.auth-mode) {
     .board-dash { grid-template-columns: minmax(0, 1fr); }
     .board-spot { order: -1; }
     .board-spot-photo { flex: none; height: 220px; }
@@ -506,6 +526,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
     .board-head { gap: 16px 28px; }
     .board-head-title, .board-stats { flex: 1 1 100%; }
     .board-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 20px; }
+    .board-stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .disease-selector-bar { grid-template-columns: repeat(6, 150px); }
     .board-foot { padding: 0 170px 24px 16px; }
     .ory-rail { display: none; }
@@ -513,7 +534,7 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   }
 }
 @media (max-width: 768px) {
-  .web-app-shell[data-user-role="admin"]:not(.auth-mode) {
+  .web-app-shell.web-app-shell:not(.auth-mode) {
     .board-foot { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
     .web-page-content { padding-bottom: 20px; }
     &:has(#consultation.active) .web-page-content { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
@@ -529,10 +550,10 @@ body:has(.web-app-shell[data-user-role="admin"]:not(.auth-mode)) {
   }
 }
 @media (max-width: 600px) {
-  .web-app-shell[data-user-role="admin"]:not(.auth-mode) .board-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .web-app-shell.web-app-shell:not(.auth-mode) .board-stats:not(.three) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media print {
-  .web-app-shell[data-user-role="admin"]:not(.auth-mode) {
+  .web-app-shell.web-app-shell:not(.auth-mode) {
     .web-sidebar, .web-topbar, .board-foot, .admin-tabs-bar, .admin-add-btn { display: none !important; }
     &, .web-main-workspace { background: #fff; }
     .admin-title :is(h2, p) { color: #000 !important; }

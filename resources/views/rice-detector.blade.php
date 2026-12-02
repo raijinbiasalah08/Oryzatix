@@ -713,33 +713,21 @@
 
       <!-- ═══════════ SCREEN 4: HOME / DASHBOARD ═══════════ -->
       <section class="screen{{ $initialScreenId === 'home' ? ' active' : '' }}" id="home">
-        <div class="dashboard-hero-row">
-          <div class="quick-scan-card">
-            <div>
-              <span class="hero-eyebrow">Your rice health companion</span>
-              <h3 id="farmerWelcomeTitle">Welcome back, farmer</h3>
-              <p>Keep a closer eye on your crop. Scan a rice leaf, review your results, and explore care guidance.</p>
-            </div>
-            <div class="hero-actions">
-            <button class="scan-action-btn" onclick="showScreen('scan')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              <span>Scan a leaf</span>
-            </button>
-            <button type="button" class="hero-secondary-btn" onclick="showScreen('treatment')">Treatment Guide <span aria-hidden="true">→</span></button>
-            </div>
+        <div class="board-head">
+          <div class="board-head-title">
+            <h1 id="homeBoardTitle">Rice health overview</h1>
+            <p><span id="farmerWelcomeTitle">Welcome back, farmer</span>. <span class="board-date"></span></p>
           </div>
+          <div class="board-stats three">
+            <div class="board-stat"><strong id="homeStatTotal">0</strong><span data-en="Your scans" data-tl="Mga scan mo">Your scans</span></div>
+            <div class="board-stat"><strong id="homeStatDiseased">0</strong><span data-en="Not healthy" data-tl="May sakit">Not healthy</span></div>
+            <div class="board-stat"><strong id="homeStatHealthy">0</strong><span data-en="Healthy" data-tl="Malusog">Healthy</span></div>
+          </div>
+          <button type="button" class="board-btn lime" onclick="showScreen('scan')" data-en="Scan a leaf" data-tl="Mag-scan ng dahon">Scan a leaf</button>
         </div>
-
-        <div class="section-header">
-          <h3>Recent Diagnosis Scans</h3>
-          <a onclick="showScreen('history');">View All Logs →</a>
-        </div>
-
-        <div class="recent-scans-grid" id="homeRecentScansContainer" aria-busy="true">
-          <span class="sr-only" role="status">Loading recent scans...</span>
-          <div class="recent-scan-card app-skeleton-recent-scan" aria-hidden="true"><span class="app-skeleton-cell-image"></span><span class="app-skeleton-recent-copy"><i class="app-skeleton-bar medium"></i><i class="app-skeleton-bar short"></i></span><i class="app-skeleton-bar app-skeleton-chip"></i></div>
-          <div class="recent-scan-card app-skeleton-recent-scan" aria-hidden="true"><span class="app-skeleton-cell-image"></span><span class="app-skeleton-recent-copy"><i class="app-skeleton-bar wide"></i><i class="app-skeleton-bar short"></i></span><i class="app-skeleton-bar app-skeleton-chip"></i></div>
-          <div class="recent-scan-card app-skeleton-recent-scan" aria-hidden="true"><span class="app-skeleton-cell-image"></span><span class="app-skeleton-recent-copy"><i class="app-skeleton-bar medium"></i><i class="app-skeleton-bar short"></i></span><i class="app-skeleton-bar app-skeleton-chip"></i></div>
+        <div class="board-dash">
+          <div class="board-lanes" id="homeBoardLanes" aria-busy="true"><span class="sr-only" role="status">Loading your scans...</span></div>
+          <section class="board-spot" id="homeBoardSpot" aria-label="Selected scan" aria-live="polite" aria-busy="true"></section>
         </div>
       </section>
 
@@ -1162,70 +1150,23 @@
 
       <!-- ═══════════ SCREEN 10B: STAFF EXTENSION WORKER DASHBOARD ═══════════ -->
       <section class="screen{{ $initialScreenId === 'staff-dashboard' ? ' active' : '' }}" id="staff-dashboard">
-        <div class="dashboard-summary">
-        <div class="staff-header-banner">
-          <div class="staff-banner-content">
-            <div class="staff-badge-pill">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span>Field surveillance</span>
-            </div>
-            <h2 id="staffWelcomeTitle">Welcome back, field officer</h2>
-            <p id="staffWelcomeSubtitle">Monitor field scans, support farmers, and keep your community's rice crops healthy.</p>
+        <div class="board-head">
+          <div class="board-head-title">
+            <h1 id="staffWelcomeTitle">Welcome back, field officer</h1>
+            <p><span id="staffWelcomeSubtitle">Monitor field scans and support rice farmers.</span> <span class="board-date"></span></p>
           </div>
-          <div class="hero-actions">
-          <button type="button" class="scan-action-btn" onclick="showScreen('scan')">Scan a leaf <span aria-hidden="true">→</span></button>
-          <button class="staff-refresh-btn" onclick="loadStaffDashboard()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            <span>Refresh Data</span>
-          </button>
+          <div class="board-stats">
+            <div class="board-stat"><strong id="staffStatTotalScans">0</strong><span>Field scans</span></div>
+            <div class="board-stat"><strong id="staffStatActiveOutbreaks">0</strong><span>Need severity review</span></div>
+            <div class="board-stat"><strong id="staffStatTotalFarmers">0</strong><span>Registered farmers</span></div>
+            <div class="board-stat"><strong id="staffStatHealthyRatio">100%</strong><span>Healthy crop index</span></div>
+          </div>
+          <div class="board-head-actions">
+            <button type="button" class="board-btn white" onclick="loadStaffDashboard()">Refresh data</button>
+            <button type="button" class="board-btn lime" onclick="showScreen('scan')">Scan a leaf</button>
           </div>
         </div>
 
-        <!-- 4 Staff Metric Stat Cards -->
-        <div class="staff-stats-grid">
-          <div class="staff-stat-card">
-            <div class="staff-stat-icon green">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            </div>
-            <div class="staff-stat-data">
-              <div class="stat-value" id="staffStatTotalScans">0</div>
-              <div class="stat-label">Total Field Scans Monitored</div>
-            </div>
-          </div>
-
-          <div class="staff-stat-card">
-            <div class="staff-stat-icon red">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            </div>
-            <div class="staff-stat-data">
-              <div class="stat-value" id="staffStatActiveOutbreaks">0</div>
-              <div class="stat-label">Scans Needing Severity Review</div>
-            </div>
-          </div>
-
-          <div class="staff-stat-card">
-            <div class="staff-stat-icon blue">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <div class="staff-stat-data">
-              <div class="stat-value" id="staffStatTotalFarmers">0</div>
-              <div class="stat-label">Registered Farmers in Area</div>
-            </div>
-          </div>
-
-          <div class="staff-stat-card">
-            <div class="staff-stat-icon teal">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13C8 13 4 9 4 4c5 0 9 4 9 9z"/><path d="M12 8c2-3 5-4 8-4 0 5-4 9-8 9"/></svg>
-            </div>
-            <div class="staff-stat-data">
-              <div class="stat-value" id="staffStatHealthyRatio">100%</div>
-              <div class="stat-label">Healthy Crop Index</div>
-            </div>
-          </div>
-        </div>
-        </div>
-
-        <!-- Staff Tab Navigation Bar -->
         <div class="staff-tabs-bar">
           <button class="staff-tab-btn active" id="staffTabScansBtn" onclick="switchStaffTab('scans')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
@@ -1252,6 +1193,7 @@
               <button class="staff-chip" onclick="filterStaffScansByDisease('blb', this)">BLB</button>
               <button class="staff-chip" onclick="filterStaffScansByDisease('blast', this)">Leaf Blast</button>
               <button class="staff-chip" onclick="filterStaffScansByDisease('brown_spot', this)">Brown Spot</button>
+              <button class="staff-chip" onclick="filterStaffScansByDisease('sheath_blight', this)">Sheath Blight</button>
               <button class="staff-chip" onclick="filterStaffScansByDisease('tungro', this)">Tungro</button>
               <button class="staff-chip" onclick="filterStaffScansByDisease('healthy', this)">Healthy</button>
               <button class="staff-chip warning" onclick="filterStaffScansByDisease('urgent', this)">Urgent Alerts</button>
@@ -1354,7 +1296,7 @@
         <div class="board-head">
           <div class="board-head-title">
             <h1 id="adminBoardTitle">Rice health overview</h1>
-            <p><span id="adminWelcomeTitle">Welcome back, Administrator</span>. <span id="adminBoardDate"></span></p>
+            <p><span id="adminWelcomeTitle">Welcome back, Administrator</span>. <span class="board-date"></span></p>
           </div>
           <div class="board-stats">
             <div class="board-stat"><strong id="adminDashTotalScans">0</strong><span>Total scans</span><small><span id="adminDashTodayScans">0</span> today</small></div>
@@ -1706,8 +1648,10 @@
 
     </div><!-- /.web-page-content -->
     <footer class="board-foot">
-      <button type="button" class="board-foot-link" onclick="showScreen('admin-scans-logs')" data-en="View all detection records" data-tl="Tingnan ang lahat ng tala">View all detection records</button>
-      <button type="button" class="board-foot-link" onclick="showScreen('admin-reports')" data-en="Analytics" data-tl="Analytics">Analytics</button>
+      <button type="button" class="board-foot-link for-others" onclick="showScreen('history')" data-en="View scan history" data-tl="Tingnan ang kasaysayan ng scan">View scan history</button>
+      <button type="button" class="board-foot-link for-others" onclick="showScreen('treatment')" data-en="Treatment Guide" data-tl="Gabay sa Gamutan">Treatment Guide</button>
+      <button type="button" class="board-foot-link for-admin" onclick="showScreen('admin-scans-logs')" data-en="View all detection records" data-tl="Tingnan ang lahat ng tala">View all detection records</button>
+      <button type="button" class="board-foot-link for-admin" onclick="showScreen('admin-reports')" data-en="Analytics" data-tl="Analytics">Analytics</button>
     </footer>
   </main>
 
