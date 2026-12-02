@@ -241,11 +241,6 @@
         <span data-en="Treatment Guide" data-tl="Gabay sa Gamutan">Treatment Guide</span>
       </button>
 
-      <button class="sidebar-nav-btn" onclick="openModal('modalMobileConnect'); closeMobileDrawer();">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-        <span>Connect Mobile / Wi-Fi</span>
-      </button>
-
       <button class="sidebar-nav-btn" id="drawerInstallBtn" onclick="triggerPwaInstall(); closeMobileDrawer();" style="display: none;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span>Install App</span>
@@ -1543,10 +1538,6 @@
             <h2>Detection Records & Logs</h2>
             <p>Full centralized repository of all leaf scans submitted by farmers and extension workers</p>
           </div>
-          <button class="admin-add-btn" onclick="exportAdminScansCsv()" style="background: var(--blue-600);">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Export CSV</span>
-          </button>
         </div>
 
         <!-- Search & Filter Controls -->
