@@ -723,7 +723,6 @@
             <div class="board-stat"><strong id="homeStatDiseased">0</strong><span data-en="Not healthy" data-tl="May sakit">Not healthy</span></div>
             <div class="board-stat"><strong id="homeStatHealthy">0</strong><span data-en="Healthy" data-tl="Malusog">Healthy</span></div>
           </div>
-          <button type="button" class="board-btn lime" onclick="showScreen('scan')" data-en="Scan a leaf" data-tl="Mag-scan ng dahon">Scan a leaf</button>
         </div>
         <div class="board-dash">
           <div class="board-lanes" id="homeBoardLanes" aria-busy="true"><span class="sr-only" role="status">Loading your scans...</span></div>
@@ -1161,10 +1160,7 @@
             <div class="board-stat"><strong id="staffStatTotalFarmers">0</strong><span>Registered farmers</span></div>
             <div class="board-stat"><strong id="staffStatHealthyRatio">100%</strong><span>Healthy crop index</span></div>
           </div>
-          <div class="board-head-actions">
-            <button type="button" class="board-btn white" onclick="loadStaffDashboard()">Refresh data</button>
-            <button type="button" class="board-btn lime" onclick="showScreen('scan')">Scan a leaf</button>
-          </div>
+          <button type="button" class="board-btn white" onclick="loadStaffDashboard()">Refresh data</button>
         </div>
 
         <div class="staff-tabs-bar">

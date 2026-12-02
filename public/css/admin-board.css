@@ -112,14 +112,13 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
     cursor: pointer;
   }
   .board-btn:hover { background: var(--ab-ink-hover); }
-  .board-btn.lime, .admin-add-btn { min-height: 54px; padding: 0 24px; background: var(--ab-lime) !important; color: var(--ab-ink); font-size: 15px; font-weight: 700; box-shadow: none; }
-  .board-btn.lime:hover, .admin-add-btn:hover { background: #e5f79a !important; transform: none; }
+  .admin-add-btn { min-height: 54px; padding: 0 24px; background: var(--ab-lime) !important; color: var(--ab-ink); font-size: 15px; font-weight: 700; box-shadow: none; }
+  .admin-add-btn:hover { background: #e5f79a !important; transform: none; }
   .admin-add-btn svg { display: none; }
   .board-btn.light { background: var(--ab-cream); color: var(--ab-ink); }
   .board-btn.light:hover { background: #fff; }
   .board-btn.white { min-height: 54px; background: #fff; color: var(--ab-ink); }
   .board-btn.white:hover { background: var(--ab-hover); }
-  .board-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
   .page-intro, .admin-header-row { margin-bottom: 22px; }
   .page-eyebrow { display: none; }
