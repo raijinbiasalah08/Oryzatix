@@ -3465,6 +3465,120 @@ const RESULT_TRANSLATIONS = {
   }
 };
 
+// General facts for each disease. They hold at any severity level and contain no doses.
+const DISEASE_OVERVIEW = {
+  blast: {
+    english: {
+      symptoms: 'Diamond-shaped spots with gray or whitish centers and brown to reddish borders. Spots can join and dry out the leaf. The collar, nodes and neck of the panicle can also be infected.',
+      impact: 'Damaged leaves make less food for the grain. Infection at the neck can leave panicles with empty grains. It spreads fast in humid weather, on leaves that stay wet, and with too much nitrogen.',
+      care: [
+        ['Stop extra nitrogen', 'Hold urea for now. Later, split it into small applications using the Leaf Color Chart.'],
+        ['Keep water in the field', 'Do not let the field dry out. Drought stress makes blast worse.'],
+        ['Check the field often', 'Look at nearby plants every few days, especially before the panicles come out.'],
+      ],
+      ask: 'Fungicides with tricyclazole or isoprothiolane.',
+    },
+    tagalog: {
+      symptoms: 'Hugis-diyamanteng batik na abo o maputi ang gitna at kayumanggi o mapula ang gilid. Maaaring magdugtong ang mga batik at matuyo ang dahon. Maaari ring tamaan ang leeg ng dahon, mga buko, at leeg ng uhay.',
+      impact: 'Humihina ang paggawa ng pagkain ng dahon para sa butil. Kapag tinamaan ang leeg ng uhay, maaaring maging ipa ang mga butil. Mabilis itong kumalat kapag mahalumigmig, matagal na basa ang dahon, at sobra ang nitrogen.',
+      care: [
+        ['Itigil muna ang dagdag na nitrogen', 'Huwag munang maglagay ng urea. Sa susunod, hatiin ito sa maliliit na lagay gamit ang Leaf Color Chart.'],
+        ['Panatilihing may tubig ang bukid', 'Huwag hayaang matuyo ang bukid. Lumalala ang blast kapag kulang sa tubig.'],
+        ['Suriin nang madalas ang bukid', 'Tingnan ang mga katabing tanim tuwing ilang araw, lalo na bago lumabas ang uhay.'],
+      ],
+      ask: 'Mga fungicide na may tricyclazole o isoprothiolane.',
+    },
+  },
+  blb: {
+    english: {
+      symptoms: 'Yellow to straw-colored streaks with wavy edges that start at the leaf tip or sides and move down. Young plants may wilt. Milky drops may appear on the leaves in the early morning.',
+      impact: 'Leaves dry early, so plants make less food and the grains fill poorly. Losses are higher when young plants are infected. It spreads through wind-blown rain, irrigation water and wounds on the leaves.',
+      care: [
+        ['Stop extra nitrogen', 'Hold urea for now. Too much nitrogen makes the disease worse.'],
+        ['Drain the field for a few days', 'Let standing water out, and avoid sending it into healthy fields.'],
+        ['Stay out while leaves are wet', 'Walking through wet plants can carry the bacteria to healthy ones.'],
+      ],
+      ask: 'Copper-based products. Sprays may slow the disease but do not cure infected leaves.',
+    },
+    tagalog: {
+      symptoms: 'Dilaw hanggang kulay-dayaming guhit na maalon ang gilid, nagsisimula sa dulo o tabi ng dahon at bumababa. Maaaring malanta ang batang tanim. Maaaring may mala-gatas na patak sa dahon sa madaling-araw.',
+      impact: 'Maagang natutuyo ang dahon kaya kulang ang pagkain ng tanim at hindi napupuno ang butil. Mas malaki ang lugi kapag batang tanim ang tinamaan. Kumakalat ito sa ulang may hangin, tubig-irigasyon, at sugat sa dahon.',
+      care: [
+        ['Itigil muna ang dagdag na nitrogen', 'Huwag munang maglagay ng urea. Lumalala ang sakit kapag sobra ang nitrogen.'],
+        ['Patuyuin ang bukid nang ilang araw', 'Alisin ang nakatayong tubig, at iwasang paagusin ito sa malulusog na bukid.'],
+        ['Huwag pumasok habang basa ang dahon', 'Maaaring madala ang bakterya sa malulusog na tanim kapag dumaan sa basang palay.'],
+      ],
+      ask: 'Mga produktong may tanso (copper). Maaaring pabagalin ng spray ang sakit pero hindi nito ginagamot ang dahong may impeksyon.',
+    },
+  },
+  brown_spot: {
+    english: {
+      symptoms: 'Many small round to oval brown spots on the leaves. Larger spots may have a gray center and a yellow ring. Spots can also appear on the grain husks.',
+      impact: 'Infected seedlings may weaken or die, and grains can be light, spotted and lower in quality. It is more common in poor soil, in fields that dry out, and when infected seed is used.',
+      care: [
+        ['Feed the soil correctly', 'Have the soil tested. Brown spot often points to low potassium, silicon or other nutrients.'],
+        ['Avoid drought stress', 'Water the field before the plants show stress.'],
+        ['Use clean seed next season', 'Plant certified seed, and clear infected straw and weeds after harvest.'],
+      ],
+      ask: 'Fungicides with mancozeb or propiconazole, after the soil problem is checked.',
+    },
+    tagalog: {
+      symptoms: 'Maraming maliliit na bilog hanggang hugis-itlog na kayumangging batik sa dahon. Ang malalaking batik ay maaaring may abong gitna at dilaw na paligid. Maaari ring magkabatik ang balat ng butil.',
+      impact: 'Maaaring humina o mamatay ang punla, at maging magaan, may batik, at mababa ang kalidad ng butil. Mas karaniwan ito sa lupang kulang sa sustansya, sa bukid na natutuyuan, at kapag may sakit ang binhi.',
+      care: [
+        ['Itama ang sustansya ng lupa', 'Ipasuri ang lupa. Madalas na senyales ang brown spot ng kulang na potassium, silicon, o ibang sustansya.'],
+        ['Iwasang matuyuan ang tanim', 'Patubigan ang bukid bago pa magpakita ng pagkauhaw ang palay.'],
+        ['Gumamit ng malinis na binhi sa susunod', 'Magtanim ng sertipikadong binhi, at alisin ang dayami at damong may sakit pagkatapos ng ani.'],
+      ],
+      ask: 'Mga fungicide na may mancozeb o propiconazole, pagkatapos masuri ang problema sa lupa.',
+    },
+  },
+  tungro: {
+    english: {
+      symptoms: 'Leaves turn yellow to orange, starting from the tip. Plants are short and have fewer tillers.',
+      impact: 'Flowering is late, and panicles are small with many empty grains. Losses are highest when plants are infected early. Green leafhoppers carry the virus from plant to plant.',
+      care: [
+        ['Remove infected plants early', 'If only a few hills are affected, pull them out and bury them away from the field.'],
+        ['Check for green leafhoppers', 'Look at the plants and field edges. Controlling the insect limits new infections.'],
+        ['Plant together next season', 'Plant at the same time as your neighbors and choose a tungro-resistant variety.'],
+      ],
+      ask: 'Insecticides for green leafhoppers. No spray cures a plant that already has the virus.',
+    },
+    tagalog: {
+      symptoms: 'Naninilaw hanggang nagiging kahel ang dahon, simula sa dulo. Bansot ang tanim at kakaunti ang suwi.',
+      impact: 'Huli ang pamumulaklak, at maliit ang uhay na maraming ipa. Pinakamalaki ang lugi kapag maagang tinamaan ang tanim. Dala ng berdeng leafhopper ang virus mula sa isang tanim papunta sa iba.',
+      care: [
+        ['Bunutin agad ang may sakit', 'Kung iilang tumpok lang ang apektado, bunutin at ibaon ang mga ito nang malayo sa bukid.'],
+        ['Bantayan ang berdeng leafhopper', 'Tingnan ang mga tanim at gilid ng bukid. Nababawasan ang bagong impeksyon kapag nakokontrol ang insekto.'],
+        ['Magsabay-sabay ng tanim sa susunod', 'Sumabay sa pagtatanim ng mga kapitbahay at pumili ng uring matibay sa tungro.'],
+      ],
+      ask: 'Mga insecticide para sa berdeng leafhopper. Walang spray na gumagamot sa tanim na may virus na.',
+    },
+  },
+  sheath_blight: {
+    english: {
+      symptoms: 'Oval greenish-gray spots on the leaf sheath near the water line. They grow into patches with whitish centers and brown borders, and can climb to the upper leaves.',
+      impact: 'Lower leaves die, stems weaken and may fall over, and grains fill poorly. It spreads in thick plantings, in humid weather and with too much nitrogen.',
+      care: [
+        ['Stop extra nitrogen', 'Hold urea for now. Thick, soft growth helps the fungus spread.'],
+        ['Let air move between plants', 'Remove weeds now, and use wider spacing next season.'],
+        ['Clean up after harvest', 'Remove infected straw and floating debris, where the fungus survives.'],
+      ],
+      ask: 'Fungicides with validamycin or hexaconazole.',
+    },
+    tagalog: {
+      symptoms: 'Hugis-itlog na berdeng-abong batik sa kaluban ng dahon malapit sa tubig. Lumalaki ito at nagiging maputi ang gitna at kayumanggi ang gilid, at maaaring umakyat sa itaas na dahon.',
+      impact: 'Namamatay ang ibabang dahon, humihina at maaaring humiga ang puno, at hindi napupuno ang butil. Kumakalat ito sa masisinsing tanim, mahalumigmig na panahon, at sobrang nitrogen.',
+      care: [
+        ['Itigil muna ang dagdag na nitrogen', 'Huwag munang maglagay ng urea. Nakatutulong sa amag ang makapal at malambot na tubo.'],
+        ['Padaluyin ang hangin sa pagitan ng tanim', 'Alisin ang damo ngayon, at luwagan ang agwat ng tanim sa susunod.'],
+        ['Maglinis pagkatapos ng ani', 'Alisin ang dayaming may sakit at mga lumulutang na dumi kung saan nabubuhay ang amag.'],
+      ],
+      ask: 'Mga fungicide na may validamycin o hexaconazole.',
+    },
+  },
+};
+
 function toggleResultSymptomsTranslation() {
   currentResultLang = currentResultLang === 'english' ? 'tagalog' : 'english';
   if (typeof stopAiSpeech === 'function') {
@@ -3518,7 +3632,12 @@ function renderResultLanguage() {
       const sevKey = resolvedSeverityLevel(scan);
       symp = localized.symptoms[sevKey] || localized.symptoms.moderate || '';
     }
-    symptomsText.textContent = symp || scan.symptoms || '';
+    const overview = isHealthy ? null : DISEASE_OVERVIEW[scan.disease_key]?.[lang];
+    const impactLabel = lang === 'tagalog' ? 'Epekto sa bukid: ' : 'Field impact: ';
+    symptomsText.style.whiteSpace = 'pre-line';
+    symptomsText.textContent = overview
+      ? [overview.symptoms, impactLabel + overview.impact, symp].filter(Boolean).join('\n\n')
+      : symp || scan.symptoms || '';
   }
 
   // Translation button label in Symptoms card footer
@@ -3591,9 +3710,26 @@ function renderResultTreatments(scan, lang) {
   }
 
   if (!scan.disease_key || !canUseSeverityForGuidance(scan)) {
-    container.textContent = lang === 'tagalog'
+    const confirmFirst = lang === 'tagalog'
       ? 'Ipakumpirma sa isang agriculturist ang sakit at antas ng tindi bago pumili ng gamot o dosis.'
       : 'Ask an agriculturist to confirm the disease and severity before choosing a treatment or dose.';
+    const overview = DISEASE_OVERVIEW[scan.disease_key]?.[lang];
+    if (!overview) {
+      container.textContent = confirmFirst;
+      return;
+    }
+    // The level is not confirmed, so show field care and product types, never doses.
+    const item = (title, text) => `
+      <div class="result-care-item">
+        <h5>${escapeHtml(title)}</h5>
+        <p>${escapeHtml(text)}</p>
+      </div>`;
+    container.innerHTML = `
+      <h5 class="result-care-heading">${lang === 'tagalog' ? 'Pangangalaga sa bukid' : 'Field care'}</h5>
+      <div class="result-care-grid">${overview.care.map(([title, text]) => item(title, text)).join('')}</div>
+      <h5 class="result-care-heading">${lang === 'tagalog' ? 'Itanong sa agriculturist' : 'Ask an agriculturist about'}</h5>
+      <div class="result-care-item ask"><p>${escapeHtml(overview.ask)}</p><p>${escapeHtml(confirmFirst)}</p></div>
+    `;
     return;
   }
   const data = getLocalizedTreatmentsData(scan.disease_key, resolvedSeverityLevel(scan), lang);

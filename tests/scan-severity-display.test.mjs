@@ -60,9 +60,16 @@ test('the dashboard and history show plain severity levels and withhold cached s
     for (const [level, label] of [['mild', 'Mild'], ['moderate', 'Moderate'], ['severe', 'Severe']]) {
         assert.equal(page.scanSeverityLabel({ ...scan, severity: level, severity_label: label + ' (experimental estimate)' }), label);
     }
-    page.renderResultTreatments(scan, 'english');
+    for (const disease_key of ['blast', 'blb', 'brown_spot', 'tungro', 'sheath_blight']) {
+        for (const [lang, confirm] of [['english', /confirm the disease and severity/], ['tagalog', /Ipakumpirma sa isang agriculturist/]]) {
+            page.renderResultTreatments({ ...scan, disease_key }, lang);
+            assert.match(treatmentList.innerHTML, confirm);
+            assert.equal(treatmentList.innerHTML.match(/class="result-care-item"/g).length, 3);
+            assert.doesNotMatch(treatmentList.innerHTML, /Previously saved recommendation|\d\s*(g|ml|kg|ppm|%)|dosage|undefined/i);
+        }
+    }
+    page.renderResultTreatments({ ...scan, disease_key: 'unknown' }, 'english');
     assert.match(treatmentList.textContent, /confirm the disease and severity/);
-    assert.equal(treatmentList.innerHTML, undefined);
     assert.equal(page.canUseSeverityForGuidance({ ...saved, severity_source: 'user_assessed' }), true);
     assert.equal(page.scanSeverityLabel(saved), 'Not assessed');
 });

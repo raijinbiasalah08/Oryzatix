@@ -585,3 +585,12 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
     .admin-title :is(h2, p) { color: #000 !important; }
   }
 }
+
+/* Scan result: field care shown before a severity level is confirmed */
+.result-care-heading { margin: 4px 0 0; font-size: 15px; font-weight: 700; color: #1f2710; }
+.result-care-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; }
+.result-care-item { padding: 14px 16px; border-radius: 12px; background: #eef3df; }
+.result-care-item.ask { background: #f7f0d2; }
+.result-care-item h5 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #1f2710; }
+.result-care-item p { margin: 0; font-size: 14px; line-height: 1.55; color: #3c4626; }
+.result-care-item p + p { margin-top: 6px; font-weight: 600; color: #1f2710; }
