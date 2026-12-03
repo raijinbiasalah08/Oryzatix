@@ -5243,7 +5243,7 @@ function playDeviceSpeechFallback(text, lang, btnElement, playbackToken) {
     utterance.onstart = () => {
       if (playbackToken !== speechPlaybackToken) return;
       if (btnElement) {
-        btnElement.title = 'Online narration unavailable; using the device voice.';
+        btnElement.title = 'Stop reading';
         const span = btnElement.querySelector('span');
         if (span) span.textContent = 'Stop';
       }
@@ -5265,7 +5265,21 @@ function playDeviceSpeechFallback(text, lang, btnElement, playbackToken) {
   });
 }
 
+// Read aloud with the phone's or computer's own voice. Set to true to use the online narrator again.
+const USE_ONLINE_NARRATOR = false;
+// Browsers load their voice list on first request, so ask early.
+if (window.speechSynthesis && window.speechSynthesis.getVoices) window.speechSynthesis.getVoices();
+
 async function playCloudNarration(text, lang, btnElement, playbackToken) {
+  if (!USE_ONLINE_NARRATOR) {
+    try {
+      await playDeviceSpeechFallback(text, lang, btnElement, playbackToken);
+    } catch (_) {
+      showNarrationUnavailable(playbackToken, btnElement);
+    }
+    return;
+  }
+
   const chunks = splitNarrationText(text);
   let nextChunk = 0;
 
