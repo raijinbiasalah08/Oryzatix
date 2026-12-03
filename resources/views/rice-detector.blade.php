@@ -944,8 +944,8 @@
         <!-- Disease Severity Level Selector (Active for BLB & Tungro) -->
         <div class="blb-severity-pills-bar" id="blbSeverityPillsBar" style="display: none;">
           <button class="blb-sev-pill" id="blbSevMildBtn" onclick="switchDiseaseSeverity('mild')">Mild</button>
-          <button class="blb-sev-pill" id="blbSevModBtn" onclick="switchDiseaseSeverity('moderate')">Moderate</button>
-          <button class="blb-sev-pill" id="blbSevSevBtn" onclick="switchDiseaseSeverity('severe')">Severe</button>
+          <button class="blb-sev-pill" id="blbSevModerateBtn" onclick="switchDiseaseSeverity('moderate')">Moderate</button>
+          <button class="blb-sev-pill" id="blbSevSevereBtn" onclick="switchDiseaseSeverity('severe')">Severe</button>
         </div>
 
         <div class="treat-disease-card">
