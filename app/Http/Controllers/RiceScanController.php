@@ -66,6 +66,13 @@ class RiceScanController extends Controller
             ];
         }
 
+        if ($reason === 'uncertain_prediction' && ($details['model_reason'] ?? null) === 'outside_supported_diseases') {
+            $message = [
+                'en' => 'This leaf looks like a condition the scanner cannot diagnose yet, such as leaf scald, narrow brown spot, neck blast, or rice hispa damage. Please ask an agriculturist.',
+                'tl' => 'Mukhang may kondisyon ang dahong ito na hindi pa kayang tukuyin ng scanner, gaya ng leaf scald, narrow brown spot, neck blast, o pinsala ng rice hispa. Magtanong sa agriculturist.',
+            ];
+        }
+
         $validation = $details['validation'] ?? null;
         $quality = $details['quality'] ?? null;
         $diagnosis = $details['diagnosis'] ?? null;
@@ -111,6 +118,7 @@ class RiceScanController extends Controller
     {
         $paths = [
             base_path('inference/predict_scan.py'),
+            base_path('inference/models/ensemble.json'),
             base_path('oryzatix_app/assets/models/rice_leaf_validator.tflite'),
             base_path('oryzatix_app/assets/models/mobilenetv2_rice_leaf.tflite'),
             base_path('oryzatix_app/assets/models/class_labels.json'),
@@ -135,11 +143,16 @@ class RiceScanController extends Controller
         $labelsPath = base_path('oryzatix_app/assets/models/class_labels.json');
         $thresholdsPath = base_path('oryzatix_app/assets/models/scan_validation_thresholds.json');
         $python = env('ORYZATIX_PYTHON', PHP_OS_FAMILY === 'Windows' ? 'python' : 'python3');
+        $command = [$python, $scriptPath, $validatorPath, $diseasePath, $labelsPath, $thresholdsPath, $imagePath];
+        $release = config('services.scanner_release');
+        if (is_string($release) && $release !== '') {
+            $command[] = $release;
+        }
 
         $pipes = [];
         try {
             $process = @proc_open(
-                [$python, $scriptPath, $validatorPath, $diseasePath, $labelsPath, $thresholdsPath, $imagePath],
+                $command,
                 [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
                 $pipes,
                 base_path(),
@@ -1292,7 +1305,7 @@ class RiceScanController extends Controller
             if ($scanPrediction['status'] === 'diagnosed') {
                 $selectedDiseaseKey = $scanPrediction['diagnosis']['disease_key'];
                 $confidence = round((float) $scanPrediction['diagnosis']['confidence'] * 100, 1);
-                $matchedBy = 'mobilenet_v2';
+                $matchedBy = $scanPrediction['architecture'] ?? 'mobilenet_v2';
                 $isModelPrediction = true;
             } else {
                 $predictionDetails['diagnosis'] = $scanPrediction['diagnosis'] ?? null;
@@ -1303,7 +1316,8 @@ class RiceScanController extends Controller
             // but only after the separate rice/quality gate has passed. Their
             // disease confidence is unknown, so it must stay null. Folder labels
             // must not turn disagreement between orientations into a diagnosis.
-            if (!$selectedDiseaseKey && ($scanPrediction['reason'] ?? '') !== 'orientation_disagreement') {
+            if (!$selectedDiseaseKey && !isset($scanPrediction['model_version'])
+                && ($scanPrediction['reason'] ?? '') !== 'orientation_disagreement') {
                 $allDatasets = [
                     'blb' => $this->getBlbDatasetMetadata(),
                     'brown_spot' => $this->getBrownSpotDatasetMetadata(),
@@ -1353,16 +1367,6 @@ class RiceScanController extends Controller
         // color heuristics or dataset defaults into a severity measurement.
         $severity = $selectedDiseaseKey === 'healthy' ? 'healthy' : 'unassessed';
         $severityStatus = $selectedDiseaseKey === 'healthy' ? 'not_applicable' : 'unassessed';
-        $severityEstimate = $scanPrediction['severity'] ?? null;
-        if ($isModelPrediction && $selectedDiseaseKey !== 'healthy' && is_array($severityEstimate)
-            && ($severityEstimate['source'] ?? null) === 'model_estimated'
-            && ($severityEstimate['version'] ?? null) === 'severity_experimental_v1'
-            && in_array($severityEstimate['level'] ?? null, ['mild', 'moderate', 'severe'], true)) {
-            $severity = $severityEstimate['level'];
-            $severityStatus = 'model_estimated';
-        }
-
-        // The photo estimate has no expert-reviewed severity calibration.
         // Level-specific guidance becomes available after a manual assessment.
         $treatments = $selectedDiseaseKey === 'healthy'
             ? ($disease['treatments'] ?? ['chemical' => [], 'organic' => []])
@@ -1408,7 +1412,7 @@ class RiceScanController extends Controller
                     'scientific_name' => $disease['scientific'],
                     'confidence' => $confidence !== null ? round($confidence, 2) : null,
                     'severity' => $severity,
-                    'severity_source' => $severityStatus === 'model_estimated' ? 'model_estimated' : null,
+                    'severity_source' => null,
                     'treatment_recommendation' => $treatments,
                 ]);
                 $scanId = $scan->id;
@@ -1449,19 +1453,16 @@ class RiceScanController extends Controller
                 'local_only' => $guestMode,
                 'disease' => $disease['name'],
                 'scientific' => $disease['scientific'],
-                'analysis_source' => $isModelPrediction ? 'mobilenet_v2' : 'reference_match',
+                'analysis_source' => $matchedBy,
+                'model_version' => $scanPrediction['model_version'] ?? null,
                 'confidence' => $confidence !== null ? number_format($confidence, 1) : null,
                 'disease_confidence' => $confidence !== null ? number_format($confidence, 1) : null,
                 'severity' => $severity,
                 'severity_status' => $severityStatus,
-                'severity_message' => match ($severityStatus) {
-                    'model_estimated' => 'Experimental photo estimate. Confirm severity with an agriculturist before choosing treatment.',
-                    'unassessed' => 'Severity level has not been assessed.',
-                    default => null,
-                },
+                'severity_message' => $severityStatus === 'unassessed' ? 'Severity level has not been assessed.' : null,
                 'affected_percentage' => null,
                 'severity_class' => $severity . '-bg',
-                'severity_model_version' => $severityStatus === 'model_estimated' ? 'severity_experimental_v1' : null,
+                'severity_model_version' => null,
                 'image_url' => $imageUrl,
                 'treatments' => $treatments,
                 'management_practices' => $managementPractices,
@@ -1583,13 +1584,12 @@ class RiceScanController extends Controller
         if ($source === 'model_estimated' && $data['severity'] === 'unassessed') {
             return response()->json(['message' => 'A model estimate must contain a severity category.'], 422);
         }
-        $updates = ['severity' => $data['severity'], 'severity_source' => $data['severity'] === 'unassessed' ? null : $source];
-        $query = RiceScan::whereKey($id)->where('user_id', $userId);
-        if ($source === 'model_estimated') {
-            // Check provenance on the write so a late estimate cannot replace a manual assessment.
-            $query->where(fn ($q) => $q->whereNull('severity_source')->orWhere('severity_source', '!=', 'user_assessed'));
+        // Older offline clients can still synchronize. Return the stored assessment
+        // when they submit the retired color-rule estimate.
+        if ($source === 'user_assessed') {
+            $scan->update(['severity' => $data['severity'],
+                'severity_source' => $data['severity'] === 'unassessed' ? null : $source]);
         }
-        $query->update($updates);
         $scan->refresh();
         return response()->json(['success' => true, 'severity' => $scan->severity,
             'severity_status' => $scan->severity === 'unassessed' ? 'unassessed' : $scan->severity_source,

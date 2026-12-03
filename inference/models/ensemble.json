@@ -1,0 +1,17 @@
+{
+  "version": "scanner-ensemble-2026-12-03",
+  "primary_sha256": "d15fbacd1f592985902f0c35cda66ac6c1be8012689758d196c029105e198b52",
+  "models": [
+    {
+      "file": "mobilenetv3_11class.tflite",
+      "sha256": "8671b80dfa4dff59637de88c7a33be324dd4e704fb3f681a0f33653abe1df0fd"
+    },
+    {
+      "file": "efficientnetb2_11class.tflite",
+      "sha256": "6aa32c98d1405dd05365a3dd824cf6236dc13b75dca32467e1224b1770036946"
+    }
+  ],
+  "minimum_confidence": 0.55,
+  "maximum_outside_probability": 0.5,
+  "selection": "Chosen on 397 validation photos unseen by every model; see training/README.md."
+}

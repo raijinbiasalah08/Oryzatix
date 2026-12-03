@@ -2,6 +2,8 @@
 
 return [
 
+    'scanner_release' => env('ORYZATIX_SCANNER_RELEASE'),
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

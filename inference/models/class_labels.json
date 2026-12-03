@@ -1,0 +1,57 @@
+[
+  {
+    "index": 0,
+    "key": "blb",
+    "name": "Bacterial Leaf Blight"
+  },
+  {
+    "index": 1,
+    "key": "brown_spot",
+    "name": "Brown Spot"
+  },
+  {
+    "index": 2,
+    "key": "healthy",
+    "name": "Healthy Rice Leaf"
+  },
+  {
+    "index": 3,
+    "key": "sheath_blight",
+    "name": "Sheath Blight"
+  },
+  {
+    "index": 4,
+    "key": "tungro",
+    "name": "Tungro"
+  },
+  {
+    "index": 5,
+    "key": "blast",
+    "name": "Leaf Blast"
+  },
+  {
+    "index": 6,
+    "key": "not_rice_leaf",
+    "name": "Not a Rice Leaf"
+  },
+  {
+    "index": 7,
+    "key": "leaf_scald",
+    "name": "Leaf scald"
+  },
+  {
+    "index": 8,
+    "key": "narrow_brown_spot",
+    "name": "Narrow Brown Leaf Spot"
+  },
+  {
+    "index": 9,
+    "key": "neck_blast",
+    "name": "Neck_Blast"
+  },
+  {
+    "index": 10,
+    "key": "rice_hispa",
+    "name": "Rice Hispa"
+  }
+]

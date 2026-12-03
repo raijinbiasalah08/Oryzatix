@@ -57,3 +57,15 @@ it('labels experimental estimates in history and uses a later manual assessment 
     expect($manual['severity_label'])->toBe('Mild (manual)')
         ->and($manual['treatments']['level_info']['severity'])->toBe('mild');
 });
+
+it('keeps an unassessed scan unassessed when an old offline client sends a color-rule estimate', function () {
+    $user = User::factory()->create();
+    Sanctum::actingAs($user);
+    $scan = RiceScan::create(['user_id' => $user->id, 'image_path' => 'scans/test.jpg',
+        'disease_name' => 'Leaf Blast', 'confidence' => 99.99, 'severity' => 'unassessed']);
+    $this->patchJson('/api/v1/rice-detector/scan/'.$scan->id.'/severity', [
+        'severity' => 'severe', 'source' => 'model_estimated', 'model_version' => 'severity_experimental_v1',
+    ])->assertOk()->assertJsonPath('severity', 'unassessed')->assertJsonPath('severity_status', 'unassessed')
+        ->assertJsonPath('severity_model_version', null);
+    expect($scan->fresh()->severity_source)->toBeNull();
+});

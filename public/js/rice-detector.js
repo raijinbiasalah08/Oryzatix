@@ -2562,7 +2562,7 @@ async function toggleLiveCamera() {
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     try {
       cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+        video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
       });
       if (video) {
         video.srcObject = cameraStream;
@@ -2594,22 +2594,123 @@ function stopLiveCamera() {
   if (toggleBtn) toggleBtn.classList.remove('active-flash');
 }
 
-function handleCaptureClick() {
+// The preview is cropped to fill the viewfinder. Scan only the part the user can see.
+function visibleVideoArea(video) {
+  const shown = video.getBoundingClientRect();
+  const frame = (document.getElementById('cameraViewfinder') || video).getBoundingClientRect();
+  const scale = Math.max(shown.width / video.videoWidth, shown.height / video.videoHeight);
+  const left = Math.max(shown.left, frame.left);
+  const top = Math.max(shown.top, frame.top);
+  const width = Math.min(shown.right, frame.right) - left;
+  const height = Math.min(shown.bottom, frame.bottom) - top;
+  if (!(scale > 0) || width <= 0 || height <= 0) {
+    return { x: 0, y: 0, width: video.videoWidth, height: video.videoHeight };
+  }
+  const offsetX = (video.videoWidth - shown.width / scale) / 2;
+  const offsetY = (video.videoHeight - shown.height / scale) / 2;
+  return {
+    x: offsetX + (left - shown.left) / scale,
+    y: offsetY + (top - shown.top) / scale,
+    width: width / scale,
+    height: height / scale,
+  };
+}
+
+function canvasSharpness(source) {
+  const size = 224;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(source, 0, 0, size, size);
+  const rgba = ctx.getImageData(0, 0, size, size).data;
+  const gray = new Float32Array(size * size);
+  for (let i = 0; i < gray.length; i++) {
+    gray[i] = 0.299 * rgba[i * 4] + 0.587 * rgba[i * 4 + 1] + 0.114 * rgba[i * 4 + 2];
+  }
+  let sum = 0;
+  let squares = 0;
+  let count = 0;
+  for (let y = 1; y < size - 1; y++) {
+    for (let x = 1; x < size - 1; x++) {
+      const i = y * size + x;
+      const edge = gray[i - size] + gray[i + size] + gray[i - 1] + gray[i + 1] - 4 * gray[i];
+      sum += edge;
+      squares += edge * edge;
+      count++;
+    }
+  }
+  return squares / count - (sum / count) ** 2;
+}
+
+// Hand shake often blurs a single frame, so keep the sharpest of several.
+async function captureSharpestFrame(video) {
+  const area = visibleVideoArea(video);
+  let best = null;
+  let bestScore = -1;
+  for (let i = 0; i < 5; i++) {
+    if (i) await new Promise(resolve => setTimeout(resolve, 100));
+    if (!cameraStream || !video.videoWidth) break;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(area.width);
+    canvas.height = Math.round(area.height);
+    canvas.getContext('2d').drawImage(video, area.x, area.y, area.width, area.height, 0, 0, canvas.width, canvas.height);
+    const score = canvasSharpness(canvas);
+    if (score > bestScore) {
+      best = canvas;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+// Send supported photos untouched. Convert only what the server would refuse:
+// files over 10 MB and formats such as HEIC, when this browser can open them.
+async function prepareScanPhoto(file) {
+  const supported = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
+  if (supported && file.size <= 10 * 1024 * 1024) return file;
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const scale = Math.min(1, 2048 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.naturalWidth * scale);
+    canvas.height = Math.round(image.naturalHeight * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.95));
+    return blob ? new File([blob], 'leaf_' + Date.now() + '.jpg', { type: 'image/jpeg' }) : file;
+  } catch (err) {
+    return file;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+let capturingFrame = false;
+
+async function handleCaptureClick() {
+  if (capturingFrame) return;
   const video = document.getElementById('cameraStream');
   if (cameraStream && video && video.videoWidth) {
-    // Capture snapshot from video
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    capturingFrame = true;
+    let canvas = null;
+    try {
+      canvas = await captureSharpestFrame(video);
+    } finally {
+      capturingFrame = false;
+    }
+    // The user left the camera while frames were being taken.
+    if (!canvas || !cameraStream) return;
     canvas.toBlob(blob => {
       if (blob) {
         const file = new File([blob], 'captured_leaf_' + Date.now() + '.jpg', { type: 'image/jpeg' });
         stopLiveCamera();
         uploadAndAnalyze(file);
       }
-    }, 'image/jpeg', 0.9);
+    }, 'image/jpeg', 0.95);
   } else {
     const fileInput = document.getElementById('fileInput');
     if (fileInput) fileInput.click();
@@ -2670,11 +2771,11 @@ function testSampleLeaf(diseaseKey) {
   }, 'image/jpeg', 0.92);
 }
 
-function handleFileUpload(event) {
+async function handleFileUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
-  uploadAndAnalyze(file);
   event.target.value = '';
+  uploadAndAnalyze(await prepareScanPhoto(file));
 }
 
 async function displayScanResponse(data, file, localFileUrl) {
