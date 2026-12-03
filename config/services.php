@@ -43,7 +43,7 @@ return [
 
     'elevenlabs' => [
         'api_key' => env('ELEVENLABS_API_KEY'),
-        'model' => env('ELEVENLABS_MODEL', 'eleven_flash_v2_5'),
+        'model' => env('ELEVENLABS_MODEL', 'eleven_v4'),
         // Bella: a standard voice that also works on the free plan.
         'voice_english' => env('ELEVENLABS_VOICE_ENGLISH', 'hpp4J3VqNfWAUOO0d1Us'),
         'voice_tagalog' => env('ELEVENLABS_VOICE_TAGALOG', 'hpp4J3VqNfWAUOO0d1Us'),
