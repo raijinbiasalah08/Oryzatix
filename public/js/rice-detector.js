@@ -6027,10 +6027,7 @@ async function openAdminUserScansModal(userId, userName) {
           const imgThumb = resolvedUserThumb
             ? `<img src="${resolvedUserThumb}" alt="Uploaded scan photo" onerror="markScanPhotoUnavailable(this);" style="width:38px; height:38px; border-radius:6px; object-fit:cover; border:1px solid var(--neutral-200);">`
             : `<div aria-label="Uploaded photo unavailable" title="Uploaded photo unavailable" style="width:38px; height:38px; border-radius:6px; background:var(--neutral-100); display:flex; align-items:center; justify-content:center; color:var(--neutral-400);">📷</div>`;
-          const isHealthy = s.severity === 'healthy';
-          const sevBadge = isHealthy
-            ? '<span class="health-status healthy">Healthy Leaf</span>'
-            : '<span class="health-status diseased">Not Healthy Leaf</span>';
+          const sevBadge = recordSeverityBadge(s);
 
           return `
             <tr>
@@ -6747,6 +6744,18 @@ function filterAdminScansLogs() {
   renderAdminScansLogsTable(list);
 }
 
+function recordSeverity(scan) {
+  const level = String(scan.severity || '').toLowerCase();
+  if (level === 'healthy' || /healthy/i.test(scan.disease_name || '')) return { key: 'healthy', label: 'Healthy Leaf' };
+  if (['mild', 'moderate', 'severe'].includes(level)) return { key: level, label: level.charAt(0).toUpperCase() + level.slice(1) };
+  return { key: 'unassessed', label: 'Not assessed' };
+}
+
+function recordSeverityBadge(scan) {
+  const { key, label } = recordSeverity(scan);
+  return `<span class="sev-badge ${key}">${label}</span>`;
+}
+
 function renderAdminScansLogsTable(scans) {
   const tbody = document.getElementById('adminScansLogsTableBody');
   if (!tbody) return;
@@ -6758,10 +6767,7 @@ function renderAdminScansLogsTable(scans) {
   }
 
   tbody.innerHTML = scans.map(s => {
-    const isHealthy = s.severity === 'healthy';
-    const sevBadge = isHealthy
-      ? '<span class="health-status healthy">Healthy Leaf</span>'
-      : '<span class="health-status diseased">Not Healthy Leaf</span>';
+    const sevBadge = recordSeverityBadge(s);
 
     const resolvedScanThumb = resolveClientImageUrl(s.image_url);
     const thumbHtml = resolvedScanThumb
@@ -6806,8 +6812,7 @@ function openAdminScanPreview(scanId) {
 
   const content = document.getElementById('adminScanPreviewContent');
   if (content) {
-    const isHealthy = scan.severity === 'healthy';
-    const sevDisplay = isHealthy ? 'HEALTHY LEAF' : 'NOT HEALTHY LEAF';
+    const sevDisplay = recordSeverity(scan).label;
 
     const resolvedScanPreview = resolveClientImageUrl(scan.image_url);
 
@@ -6820,7 +6825,7 @@ function openAdminScanPreview(scanId) {
         <div><strong>Location:</strong> ${escapeHtml(scan.location)}</div>
         <div><strong>Predicted Result:</strong> <span style="color:var(--brand-green); font-weight:700;">${escapeHtml(scan.disease_name)}</span></div>
         <div><strong>Confidence / Accuracy:</strong> ${formatConfidencePercent(scan.confidence)}</div>
-        <div><strong>Leaf Health:</strong> <span style="font-weight:700;">${sevDisplay}</span></div>
+        <div><strong>Severity Level:</strong> <span style="font-weight:700;">${sevDisplay}</span></div>
         <div><strong>Scan Date:</strong> ${escapeHtml(scan.created_at)}</div>
         ${scan.notes ? `<div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--neutral-200);"><strong>Staff Advisory:</strong> ${escapeHtml(scan.notes)}</div>` : ''}
       </div>
@@ -7082,10 +7087,6 @@ function renderStaffScansTable(scans) {
   }
 
   tbody.innerHTML = scans.map(s => {
-    const sev = s.severity || 'unassessed';
-    const isHealthy = sev === 'healthy' || (s.disease_name || '').toLowerCase().includes('healthy');
-    const sevLabel = isHealthy ? 'Healthy Leaf' : 'Not Healthy Leaf';
-    const statusClass = isHealthy ? 'healthy' : 'unassessed';
     const hasNote = Boolean(s.notes && s.notes.trim());
 
     const resolvedStaffThumb = resolveClientImageUrl(s.image_url);
@@ -7110,7 +7111,7 @@ function renderStaffScansTable(scans) {
           ${hasNote ? `<div style="margin-top:4px; font-size:11px; padding:2px 6px; background:#eff6ff; color:#1d4ed8; border-radius:4px; border:1px solid #bfdbfe; display:inline-block;">💬 Staff Note Added</div>` : ''}
         </td>
         <td>
-          <span class="sev-badge ${statusClass}">${sevLabel}</span>
+          ${recordSeverityBadge(s)}
         </td>
         <td>
           <div style="font-size:12px; font-weight:600; color:var(--neutral-700);">${escapeHtml(s.created_at)}</div>
@@ -7214,9 +7215,7 @@ function openStaffAdvisoryModal(scanId) {
 
   const preview = document.getElementById('staffAdvisoryPreview');
   if (preview) {
-    const sev = (scan.severity || 'unassessed').toLowerCase();
-    const isHealthy = sev === 'healthy' || (scan.disease_name || '').toLowerCase().includes('healthy');
-    const sevDisplay = isHealthy ? 'HEALTHY LEAF' : 'NOT HEALTHY LEAF';
+    const sevDisplay = recordSeverity(scan).label;
 
     const resolvedStaffPreview = resolveClientImageUrl(scan.image_url);
 

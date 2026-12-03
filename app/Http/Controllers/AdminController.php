@@ -632,8 +632,8 @@ class AdminController extends Controller
                 if ($request->severity === 'unassessed') {
                     $query->where('severity', '!=', 'healthy');
                 } elseif (in_array($request->severity, ['mild', 'moderate', 'severe'], true)) {
-                    // Stored legacy categories were never validated as leaf-area severity.
-                    $query->whereRaw('1 = 0');
+                    $query->where('severity', $request->severity)
+                        ->whereIn('severity_source', ['user_assessed', 'model_estimated', 'expert_validated']);
                 } else {
                     $query->where('severity', $request->severity);
                 }
@@ -798,7 +798,7 @@ class AdminController extends Controller
                 '"' . str_replace('"', '""', $s->disease_name) . '"',
                 '"' . str_replace('"', '""', $s->scientific_name ?: 'Oryza sativa') . '"',
                 $s->confidence . '%',
-                $s->severity === 'healthy' ? 'Healthy Leaf' : 'Not Healthy Leaf',
+                ['healthy' => 'Healthy Leaf', 'unassessed' => 'Not assessed'][$s->recordedSeverity()] ?? ucfirst($s->recordedSeverity()),
                 '"' . str_replace('"', '""', $s->notes ?: '') . '"',
                 '"' . ($s->created_at ? $s->created_at->format('Y-m-d H:i:s') : '') . '"',
             ]);
@@ -1005,8 +1005,8 @@ class AdminController extends Controller
             'disease_name' => $scan->disease_name ?: 'Healthy Rice Leaf',
             'scientific_name' => $scan->scientific_name ?: 'Oryza sativa',
             'confidence' => (float) $scan->confidence,
-            'severity' => $scan->severity === 'healthy' ? 'healthy' : 'unassessed',
-            'severity_status' => $scan->severity === 'healthy' ? 'not_applicable' : 'unassessed',
+            'severity' => $scan->recordedSeverity(),
+            'severity_status' => $scan->recordedSeverityStatus(),
             'notes' => $scan->notes ?: '',
             'has_advisory' => !empty($scan->notes),
             'created_at' => $scan->created_at ? $scan->created_at->format('M j, Y g:i A') : 'N/A',

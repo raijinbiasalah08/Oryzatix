@@ -152,8 +152,11 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   .panel-title-group h3 { color: var(--ab-ink); font-size: 20px; font-weight: 700; }
   .panel-title-group svg { display: none; }
   .health-status, .role-badge, .sev-badge { padding: 0; background: none !important; border: 0; font-size: 14px; font-weight: 600; text-transform: none; letter-spacing: 0; }
-  .health-status.diseased, .sev-badge { color: var(--ab-bad); }
+  .health-status.diseased, .sev-badge.severe { color: var(--ab-bad); }
   .health-status.healthy, .sev-badge.healthy { color: var(--ab-ok); }
+  .sev-badge.mild { color: var(--ab-ok); }
+  .sev-badge.moderate { color: #8a5200; }
+  .sev-badge.unassessed { color: var(--ab-muted); }
   .role-badge { color: var(--ab-muted); }
 
   /* Tables: white rows on a cream panel. */
