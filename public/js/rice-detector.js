@@ -6835,11 +6835,14 @@ async function toggleAdminDiseaseStatus(id) {
 /* ═══════════ ADMIN DETECTION RECORDS / LOGS ═══════════ */
 let adminScansLogsList = [];
 let adminActiveScanChip = 'all';
+let adminScansPage = 1;
+const ADMIN_SCANS_PER_PAGE = 10;
 let pendingDeleteScanId = null;
 
 async function loadAdminScansLogs() {
   const tbody = document.getElementById('adminScansLogsTableBody');
   setDataSkeleton(tbody, tableSkeletonMarkup(7, 5, 'Loading all detection records...'));
+  renderAdminScansPagination(0);
 
   try {
     await ensureCsrfCookie();
@@ -6856,7 +6859,7 @@ async function loadAdminScansLogs() {
     .then(data => {
       if (data && data.success && data.data) {
         adminScansLogsList = data.data.scans || [];
-        filterAdminScansLogs();
+        filterAdminScansLogs(adminScansPage);
       } else {
         clearDataSkeleton(tbody);
         if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="empty-table-msg">Failed to load detection logs.</td></tr>';
@@ -6870,23 +6873,27 @@ async function loadAdminScansLogs() {
 
 function filterAdminScansByChip(chipKey, chipEl) {
   adminActiveScanChip = chipKey;
-  document.querySelectorAll('#admin-scans-logs .staff-chip').forEach(c => c.classList.remove('active'));
-  if (chipEl) chipEl.classList.add('active');
+  document.querySelectorAll('#admin-scans-logs .staff-chip').forEach(c => {
+    c.classList.toggle('active', c === chipEl);
+    c.setAttribute('aria-pressed', String(c === chipEl));
+  });
   filterAdminScansLogs();
 }
 
-function filterAdminScansLogs() {
-  const query = (document.getElementById('adminScansSearch')?.value || '').toLowerCase().trim();
-  let list = adminScansLogsList;
+function adminScanMatchesChip(scan, chipKey) {
+  if (chipKey === 'all') return true;
+  if (chipKey === 'healthy') return scan.severity === 'healthy';
+  if (chipKey === 'outbreaks') return scan.severity === 'unassessed' && scan.disease_name !== 'Healthy Rice Leaf';
+  const lane = BOARD_LANES.find(([key]) => key === chipKey);
+  return Boolean(lane && lane[2].test(scan.disease_name || ''));
+}
 
-  if (adminActiveScanChip === 'healthy') {
-    list = list.filter(s => s.severity === 'healthy');
-  } else if (adminActiveScanChip === 'outbreaks') {
-    list = list.filter(s => s.severity === 'unassessed' && s.disease_name !== 'Healthy Rice Leaf');
-  } else if (adminActiveScanChip !== 'all') {
-    const lane = BOARD_LANES.find(([key]) => key === adminActiveScanChip);
-    list = list.filter(s => lane && lane[2].test(s.disease_name || ''));
-  }
+function filterAdminScansLogs(page = 1) {
+  const query = (document.getElementById('adminScansSearch')?.value || '').toLowerCase().trim();
+  document.querySelectorAll('#admin-scans-logs .staff-chip[data-chip]').forEach(chip => {
+    chip.querySelector('strong').textContent = adminScansLogsList.filter(s => adminScanMatchesChip(s, chip.dataset.chip)).length;
+  });
+  let list = adminScansLogsList.filter(s => adminScanMatchesChip(s, adminActiveScanChip));
 
   if (query) {
     list = list.filter(s =>
@@ -6898,7 +6905,46 @@ function filterAdminScansLogs() {
     );
   }
 
-  renderAdminScansLogsTable(list);
+  const totalPages = Math.max(1, Math.ceil(list.length / ADMIN_SCANS_PER_PAGE));
+  adminScansPage = Math.min(Math.max(1, page), totalPages);
+  const start = (adminScansPage - 1) * ADMIN_SCANS_PER_PAGE;
+  renderAdminScansLogsTable(list.slice(start, start + ADMIN_SCANS_PER_PAGE));
+  renderAdminScansPagination(list.length);
+}
+
+function changeAdminScansPage(page) {
+  filterAdminScansLogs(page);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelector('#admin-scans-logs .admin-table-card')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  document.querySelector('#adminScansPaginationControls [aria-current="page"]')?.focus({ preventScroll: true });
+}
+
+function renderAdminScansPagination(total) {
+  const bar = document.getElementById('adminScansPagination');
+  const info = document.getElementById('adminScansPaginationInfo');
+  const controls = document.getElementById('adminScansPaginationControls');
+  if (!bar || !info || !controls) return;
+
+  bar.hidden = !total;
+  if (!total) {
+    info.textContent = '';
+    controls.innerHTML = '';
+    return;
+  }
+
+  const totalPages = Math.ceil(total / ADMIN_SCANS_PER_PAGE);
+  const first = (adminScansPage - 1) * ADMIN_SCANS_PER_PAGE + 1;
+  info.textContent = `Showing ${first}–${Math.min(first + ADMIN_SCANS_PER_PAGE - 1, total)} of ${total} records`;
+  controls.hidden = totalPages === 1;
+
+  // First page, last page, and the pages around the current one.
+  const near = Math.min(Math.max(adminScansPage, 2), totalPages - 1);
+  const pages = [...new Set([1, near - 1, near, near + 1, totalPages])].filter(page => page >= 1 && page <= totalPages).sort((a, b) => a - b);
+  const button = (page, label, text) => `<button type="button" class="page-btn${label ? '' : page === adminScansPage ? ' active' : ''}" onclick="changeAdminScansPage(${page})"
+      aria-label="${label || 'Go to page ' + page}" ${!label && page === adminScansPage ? 'aria-current="page"' : ''} ${page < 1 || page > totalPages ? 'disabled' : ''}>${text}</button>`;
+  controls.innerHTML = button(adminScansPage - 1, 'Previous page', '‹')
+    + pages.map((page, i) => (i && page - pages[i - 1] > 1 ? '<span class="page-ellipsis" aria-hidden="true">…</span>' : '') + button(page, '', page)).join('')
+    + button(adminScansPage + 1, 'Next page', '›');
 }
 
 function recordSeverity(scan) {
@@ -6919,7 +6965,7 @@ function renderAdminScansLogsTable(scans) {
   clearDataSkeleton(tbody);
 
   if (!scans || scans.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" class="empty-table-msg">No detection records match current filter.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-table-msg">No records match your search or filter.</td></tr>';
     return;
   }
 
@@ -6936,7 +6982,7 @@ function renderAdminScansLogsTable(scans) {
         <td style="width: 65px;">${thumbHtml}</td>
         <td>
           <div style="font-weight:700; color:var(--neutral-900); font-size:13.5px;">${escapeHtml(s.farmer_name)}</div>
-          <div style="font-size:11.5px; color:var(--neutral-500); margin-top:1px;">📍 ${escapeHtml(s.location)}</div>
+          <div style="font-size:11.5px; color:var(--neutral-500); margin-top:1px;">${escapeHtml(s.location)}</div>
         </td>
         <td>
           <div style="font-weight:700; color:var(--brand-green); font-size:13.5px;">${escapeHtml(s.disease_name)}</div>
@@ -6950,10 +6996,10 @@ function renderAdminScansLogsTable(scans) {
         </td>
         <td style="text-align: right;">
           <div class="action-btns-group" style="justify-content: flex-end;">
-            <button class="action-icon-btn" onclick="openAdminScanPreview(${s.id})" title="View Details" style="color:var(--brand-green);">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <button type="button" class="action-icon-btn records-view" onclick="openAdminScanPreview(${s.id})" aria-label="View record ${s.id}">
+              View
             </button>
-            <button class="action-icon-btn delete" onclick="handleAdminDeleteScan(${s.id})" title="Delete Record">
+            <button type="button" class="action-icon-btn delete" onclick="handleAdminDeleteScan(${s.id})" title="Delete record" aria-label="Delete record ${s.id}">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
             </button>
           </div>

@@ -198,6 +198,49 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   :is(.admin-table, .staff-data-table) .action-icon-btn.delete { color: var(--ab-bad) !important; }
   #admin-scans-logs td:first-child img { width: 84px !important; height: 50px !important; }
   .history-pagination-bar { border: 0; background: none; }
+
+  /* ── Detection records ── */
+  .records-filters { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .records-filters .staff-filter-chips { display: contents; }
+  .records-filters .staff-search-input { grid-area: 1 / 1 / 2 / 6; min-height: 50px; padding: 0 16px; }
+  .records-filters .staff-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 50px; padding: 0 14px; line-height: 1.25; text-align: left; white-space: normal; }
+  .records-filters .staff-chip strong { font-size: 18px; font-weight: 700; }
+  .records-filters [data-chip="outbreaks"] { grid-area: 1 / 6 / 2 / 8; background: #f7f0d2; }
+  #admin-scans-logs .admin-table-card { scroll-margin-top: 100px; }
+  #admin-scans-logs { padding-bottom: 72px; }
+  .admin-table .action-icon-btn.records-view { width: auto; padding: 0 18px; background: var(--ab-lime); font-size: 14px; font-weight: 600; }
+  .admin-table .action-icon-btn.records-view:hover { background: #c9e25c; }
+  #admin-scans-logs .action-btns-group { gap: 8px; }
+  /* Keep the page buttons clear of the floating Ory button */
+  #adminScansPagination { justify-content: flex-start; gap: 12px 20px; }
+  #adminScansPagination[hidden], #adminScansPaginationControls[hidden] { display: none; }
+  #adminScansPagination .pagination-info { color: var(--ab-ink); }
+  #adminScansPagination .page-ellipsis { padding: 0 4px; color: var(--ab-ink); }
+  @media (max-width: 1100px) {
+    .records-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .records-filters .staff-search-input { grid-area: auto / 1 / auto / -1; }
+    .records-filters [data-chip="outbreaks"] { grid-area: auto; }
+  }
+  @media (max-width: 900px) {
+    /* One card per record: photo, disease and severity, then who, when and the buttons */
+    #admin-scans-logs .admin-table-card { padding: 0; background: none; }
+    #admin-scans-logs .table-responsive { overflow: visible; }
+    #admin-scans-logs .admin-table, #admin-scans-logs .admin-table tbody { display: block; width: 100%; min-width: 0; }
+    #admin-scans-logs .admin-table thead { display: none; }
+    #admin-scans-logs tbody tr { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 4px 14px; margin-bottom: 10px; padding: 14px; border-radius: 16px; background: #fff; }
+    #admin-scans-logs tbody td { display: block; width: auto !important; min-width: 0; padding: 0; background: none !important; overflow-wrap: anywhere; white-space: normal; }
+    #admin-scans-logs tbody td[colspan] { grid-column: 1 / -1; }
+    #admin-scans-logs tbody .app-skeleton-status-row { display: none; }
+    #admin-scans-logs tbody td:nth-child(1):not([colspan]) { grid-area: 1 / 1 / span 2 / auto; }
+    #admin-scans-logs tbody td:nth-child(3) { grid-area: 1 / 2 / auto / 4; }
+    #admin-scans-logs tbody td:nth-child(5) { grid-area: 3 / 1 / auto / 3; margin-top: 6px; }
+    #admin-scans-logs tbody td:nth-child(2) { grid-area: 2 / 2 / auto / 4; }
+    #admin-scans-logs tbody td:nth-child(4) { grid-area: 3 / 3; margin-top: 6px; font-size: 14px; text-align: right; white-space: nowrap; }
+    #admin-scans-logs tbody tr:not([aria-hidden]) td:nth-child(4)::after { content: " confidence"; color: var(--ab-soft-ink); }
+    #admin-scans-logs tbody td:nth-child(6) { grid-area: 4 / 1 / auto / 3; align-self: center; margin-top: 8px; }
+    #admin-scans-logs tbody td:nth-child(7) { grid-area: 4 / 3; margin-top: 8px; }
+    #adminScansPagination { padding: 6px 0 88px; }
+  }
   .page-btn { min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: #dfe7c8; color: var(--ab-ink); }
   .page-btn.active { background: var(--ab-ink); color: #fff; }
   :is(#staff-dashboard, #admin-dashboard, #admin-users, #admin-diseases, #admin-scans-logs, #admin-reports, #history, #treatment, #scan, #results) { max-width: none; }
@@ -607,6 +650,11 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
     #staff-dashboard .staff-chip { min-height: 48px; padding: 4px; font-size: 13px !important; line-height: 1.25; text-align: center; white-space: normal; }
     #staff-dashboard .staff-search-input { font-size: 16px; }
     #staffScansPagination .page-btn { min-width: 40px; }
+    .records-filters { gap: 8px; }
+    .records-filters .staff-search-input { font-size: 16px; }
+    .records-filters .staff-chip { flex-direction: column; justify-content: center; gap: 2px; min-height: 64px; padding: 6px 4px; font-size: 13px !important; text-align: center; }
+    .records-filters .staff-chip strong { order: -1; font-size: 17px; }
+    #adminScansPagination .page-btn { min-width: 42px; }
     #staffScansView { padding-bottom: 88px; }
   }
 }

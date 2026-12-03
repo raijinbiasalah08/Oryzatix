@@ -1511,17 +1511,17 @@
         </div>
 
         <!-- Search & Filter Controls -->
-        <div class="staff-filters-row" style="margin-bottom: 14px;">
-          <input type="text" class="staff-search-input" id="adminScansSearch" placeholder="Search user name, email, disease name, or scientific name..." oninput="filterAdminScansLogs()">
-          <div class="staff-filter-chips">
-            <button class="staff-chip active" onclick="filterAdminScansByChip('all', this)">All Detections</button>
-            <button class="staff-chip" onclick="filterAdminScansByChip('healthy', this)">Healthy</button>
-            <button class="staff-chip" onclick="filterAdminScansByChip('blast', this)">Rice Blast</button>
-            <button class="staff-chip" onclick="filterAdminScansByChip('blb', this)">BLB</button>
-            <button class="staff-chip" onclick="filterAdminScansByChip('brown_spot', this)">Brown Spot</button>
-            <button class="staff-chip" onclick="filterAdminScansByChip('sheath_blight', this)">Sheath Blight</button>
-              <button class="staff-chip" onclick="filterAdminScansByChip('tungro', this)">Tungro</button>
-            <button class="staff-chip warning" onclick="filterAdminScansByChip('outbreaks', this)">Needs Severity Review</button>
+        <div class="staff-filters-row records-filters">
+          <input type="search" class="staff-search-input" id="adminScansSearch" aria-label="Search records" placeholder="Search user, place or disease" oninput="filterAdminScansLogs()">
+          <div class="staff-filter-chips" role="group" aria-label="Filter records">
+            <button type="button" class="staff-chip active" data-chip="all" aria-pressed="true" onclick="filterAdminScansByChip('all', this)"><span>All</span> <strong></strong></button>
+            <button type="button" class="staff-chip" data-chip="healthy" aria-pressed="false" onclick="filterAdminScansByChip('healthy', this)"><span>Healthy</span> <strong></strong></button>
+            <button type="button" class="staff-chip" data-chip="blast" aria-pressed="false" onclick="filterAdminScansByChip('blast', this)"><span>Leaf Blast</span> <strong></strong></button>
+            <button type="button" class="staff-chip" data-chip="blb" aria-pressed="false" onclick="filterAdminScansByChip('blb', this)"><span>Bacterial Blight</span> <strong></strong></button>
+            <button type="button" class="staff-chip" data-chip="brown_spot" aria-pressed="false" onclick="filterAdminScansByChip('brown_spot', this)"><span>Brown Spot</span> <strong></strong></button>
+            <button type="button" class="staff-chip" data-chip="sheath_blight" aria-pressed="false" onclick="filterAdminScansByChip('sheath_blight', this)"><span>Sheath Blight</span> <strong></strong></button>
+            <button type="button" class="staff-chip" data-chip="tungro" aria-pressed="false" onclick="filterAdminScansByChip('tungro', this)"><span>Tungro</span> <strong></strong></button>
+            <button type="button" class="staff-chip" data-chip="outbreaks" aria-pressed="false" onclick="filterAdminScansByChip('outbreaks', this)" title="Not healthy scans without a severity level"><span>Needs review</span> <strong></strong></button>
           </div>
         </div>
 
@@ -1546,6 +1546,10 @@
                 <tr class="app-skeleton-table-row" aria-hidden="true"><td><span class="app-skeleton-cell-image"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td></tr>
               </tbody>
             </table>
+          </div>
+          <div class="history-pagination-bar admin-users-pagination" id="adminScansPagination" hidden>
+            <span class="pagination-info" id="adminScansPaginationInfo" role="status"></span>
+            <nav class="pagination-controls" id="adminScansPaginationControls" aria-label="Detection records pagination"></nav>
           </div>
         </div>
       </section>
