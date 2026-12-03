@@ -550,6 +550,13 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
     .mobile-bottom-nav .mobile-nav-btn { color: var(--ab-soft-ink); }
     .mobile-bottom-nav .mobile-nav-btn.active, .mobile-bottom-nav .mobile-nav-btn.active svg { color: #2f6b0b; }
     #consultation.voice-companion .chat-header-info :is(h3, p) { color: var(--ab-ink) !important; }
+    #consultation.voice-companion .chat-header { flex-wrap: wrap !important; }
+    #consultation.voice-companion .chat-header-info { flex: 1 1 0 !important; min-width: 0; }
+    #consultation.voice-companion .chat-header-actions { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px !important; flex: 1 1 100% !important; }
+    #consultation.voice-companion .ory-language { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    #consultation.voice-companion .chat-header-actions button { width: 100% !important; height: 44px !important; padding: 0 8px !important; justify-content: center !important; gap: 6px !important; border-radius: 12px !important; font-size: 14px !important; }
+    #consultation.voice-companion .chat-header-actions button span { display: inline !important; }
+    @media (max-width: 480px) { #consultation.voice-companion .chat-header-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .history-data-table thead { background: none; }
   }
 }
