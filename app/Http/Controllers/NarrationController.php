@@ -16,6 +16,16 @@ class NarrationController extends Controller
             'language' => ['required', 'in:english,tagalog'],
         ]);
 
+        // ElevenLabs reads first; Azure stays as the backup when it is configured.
+        $audio = $this->elevenLabsAudio(trim($data['text']), $data['language']);
+        if ($audio !== null) {
+            return response($audio, 200, [
+                'Content-Type' => 'audio/mpeg',
+                'Cache-Control' => 'private, no-store',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+        }
+
         $apiKey = trim((string) config('services.azure_speech.key'));
         $region = strtolower(trim((string) config('services.azure_speech.region')));
         if ($apiKey === '' || !preg_match('/^[a-z0-9-]+$/', $region)) {
@@ -82,5 +92,39 @@ class NarrationController extends Controller
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    private function elevenLabsAudio(string $text, string $language): ?string
+    {
+        $apiKey = trim((string) config('services.elevenlabs.api_key'));
+        $voice = trim((string) config("services.elevenlabs.voice_{$language}"));
+        if ($apiKey === '' || !preg_match('/^[A-Za-z0-9]+$/', $voice)) {
+            return null;
+        }
+
+        try {
+            $response = Http::withHeaders(['xi-api-key' => $apiKey])
+                ->accept('audio/mpeg')
+                ->connectTimeout(10)
+                ->timeout(45)
+                ->post("https://api.elevenlabs.io/v1/text-to-speech/{$voice}?output_format=mp3_44100_128", [
+                    'text' => $text,
+                    'model_id' => config('services.elevenlabs.model'),
+                    'language_code' => $language === 'tagalog' ? 'fil' : 'en',
+                ]);
+        } catch (ConnectionException $exception) {
+            Log::warning('ElevenLabs narration request could not connect.', ['exception' => $exception::class]);
+
+            return null;
+        }
+
+        if (!$response->successful() || $response->body() === '') {
+            // 401: key or credits, 402: the voice needs a paid plan, 429: too many requests.
+            Log::warning('ElevenLabs narration request failed.', ['status' => $response->status()]);
+
+            return null;
+        }
+
+        return $response->body();
     }
 }
