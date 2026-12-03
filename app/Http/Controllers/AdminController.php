@@ -632,8 +632,8 @@ class AdminController extends Controller
                 if ($request->severity === 'unassessed') {
                     $query->where('severity', '!=', 'healthy');
                 } elseif (in_array($request->severity, ['mild', 'moderate', 'severe'], true)) {
-                    // Stored legacy categories were never validated as leaf-area severity.
-                    $query->whereRaw('1 = 0');
+                    $query->where('severity', $request->severity)
+                        ->whereIn('severity_source', ['user_assessed', 'model_estimated', 'expert_validated']);
                 } else {
                     $query->where('severity', $request->severity);
                 }
@@ -650,7 +650,7 @@ class AdminController extends Controller
                 });
             }
 
-            $scans = $query->get()->map(fn($s) => $this->formatScan($s));
+            $scans = $query->get()->map(fn($s) => $this->formatScan($s, true));
 
             return response()->json([
                 'success' => true,
@@ -990,9 +990,16 @@ class AdminController extends Controller
         ];
     }
 
-    private function formatScan(RiceScan $scan): array
+    private function formatScan(RiceScan $scan, bool $includeRecordedSeverity = false): array
     {
         $imageUrl = (new \App\Http\Controllers\RiceScanController)->resolveScanImageUrl($scan->image_data ?: $scan->image_path, $scan->disease_name, false);
+        $severityLevel = strtolower(trim((string) $scan->severity));
+        $severitySource = $scan->severity_source;
+        $hasRecordedSeverity = in_array($severityLevel, ['mild', 'moderate', 'severe'], true)
+            && in_array($severitySource, ['user_assessed', 'model_estimated', 'expert_validated'], true);
+        $severity = $scan->severity === 'healthy'
+            ? 'healthy'
+            : ($includeRecordedSeverity && $hasRecordedSeverity ? $severityLevel : 'unassessed');
 
         return [
             'id' => $scan->id,
@@ -1005,8 +1012,10 @@ class AdminController extends Controller
             'disease_name' => $scan->disease_name ?: 'Healthy Rice Leaf',
             'scientific_name' => $scan->scientific_name ?: 'Oryza sativa',
             'confidence' => (float) $scan->confidence,
-            'severity' => $scan->severity === 'healthy' ? 'healthy' : 'unassessed',
-            'severity_status' => $scan->severity === 'healthy' ? 'not_applicable' : 'unassessed',
+            'severity' => $severity,
+            'severity_status' => $scan->severity === 'healthy'
+                ? 'not_applicable'
+                : ($includeRecordedSeverity && $hasRecordedSeverity ? $severitySource : 'unassessed'),
             'notes' => $scan->notes ?: '',
             'has_advisory' => !empty($scan->notes),
             'created_at' => $scan->created_at ? $scan->created_at->format('M j, Y g:i A') : 'N/A',

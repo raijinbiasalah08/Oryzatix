@@ -6875,9 +6875,13 @@ function renderAdminScansLogsTable(scans) {
 
   tbody.innerHTML = scans.map(s => {
     const isHealthy = s.severity === 'healthy';
-    const sevBadge = isHealthy
-      ? '<span class="health-status healthy">Healthy Leaf</span>'
-      : '<span class="health-status diseased">Not Healthy Leaf</span>';
+    const severityLevel = ['mild', 'moderate', 'severe'].includes(String(s.severity || '').toLowerCase())
+      ? String(s.severity).toLowerCase()
+      : null;
+    const sevLabel = isHealthy ? 'Healthy Leaf' : severityLevel
+      ? severityLevel.charAt(0).toUpperCase() + severityLevel.slice(1)
+      : 'Not assessed';
+    const sevBadge = `<span class="sev-badge ${isHealthy ? 'healthy' : (severityLevel || 'unassessed')}">${sevLabel}</span>`;
 
     const resolvedScanThumb = resolveClientImageUrl(s.image_url);
     const thumbHtml = resolvedScanThumb
@@ -6923,7 +6927,12 @@ function openAdminScanPreview(scanId) {
   const content = document.getElementById('adminScanPreviewContent');
   if (content) {
     const isHealthy = scan.severity === 'healthy';
-    const sevDisplay = isHealthy ? 'HEALTHY LEAF' : 'NOT HEALTHY LEAF';
+    const severityLevel = ['mild', 'moderate', 'severe'].includes(String(scan.severity || '').toLowerCase())
+      ? String(scan.severity).toLowerCase()
+      : null;
+    const sevDisplay = isHealthy ? 'Healthy Leaf' : severityLevel
+      ? severityLevel.charAt(0).toUpperCase() + severityLevel.slice(1)
+      : 'Not assessed';
 
     const resolvedScanPreview = resolveClientImageUrl(scan.image_url);
 
@@ -6936,7 +6945,7 @@ function openAdminScanPreview(scanId) {
         <div><strong>Location:</strong> ${escapeHtml(scan.location)}</div>
         <div><strong>Predicted Result:</strong> <span style="color:var(--brand-green); font-weight:700;">${escapeHtml(scan.disease_name)}</span></div>
         <div><strong>Confidence / Accuracy:</strong> ${formatConfidencePercent(scan.confidence)}</div>
-        <div><strong>Leaf Health:</strong> <span style="font-weight:700;">${sevDisplay}</span></div>
+        <div><strong>Severity Level:</strong> <span style="font-weight:700;">${sevDisplay}</span></div>
         <div><strong>Scan Date:</strong> ${escapeHtml(scan.created_at)}</div>
         ${scan.notes ? `<div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--neutral-200);"><strong>Staff Advisory:</strong> ${escapeHtml(scan.notes)}</div>` : ''}
       </div>
