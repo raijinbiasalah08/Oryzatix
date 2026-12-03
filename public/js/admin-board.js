@@ -36,6 +36,7 @@ function setBoardHeader(prefix, summary) {
   const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
   document.getElementById(`${prefix}BoardTitle`).textContent = `Good ${part}${currentUser?.name ? ', ' + currentUser.name : ''}`;
   document.getElementById(`${prefix}BoardSummary`).textContent = summary;
+  document.getElementById(`${prefix}BoardTitle`).closest('.board-head-title').dataset.part = part;
   updateBoardDates();
 }
 

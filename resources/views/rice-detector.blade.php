@@ -715,8 +715,12 @@
       <section class="screen{{ $initialScreenId === 'home' ? ' active' : '' }}" id="home">
         <div class="board-head">
           <div class="board-head-title">
-            <h1 id="homeBoardTitle">Welcome</h1>
-            <p><span class="board-date"></span>. <span id="homeBoardSummary"></span></p>
+            <span class="head-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#1f2710" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><g class="head-sun"><path stroke="#f2b632" stroke-width="3" d="M24 3v4M9 9l3 3M39 9l-3 3M4 23h4M40 23h4"/><circle cx="24" cy="23" r="10" fill="#f2b632"/></g><g class="head-moon"><path fill="#ecd07c" d="M33 26A13 13 0 1 1 22 6a10 10 0 0 0 11 20z"/><path fill="#f2b632" d="M37 6l1.300 3.200L41.500 10.500l-3.200 1.300L37 15l-1.300-3.200-3.200-1.300 3.200-1.300z"/></g><path fill="#56a03a" d="M4 35c7-5 13-5 20-1s13 4 20-1v10H4z"/><path d="M12 43c0-4-1-6-3-8M24 43c0-4 0-6 0-9M36 43c0-4 1-6 3-8"/></svg></span>
+            <div class="head-text">
+              <h1 id="homeBoardTitle">Welcome</h1>
+              <p id="homeBoardSummary"></p>
+            </div>
+            <span class="board-date"></span>
           </div>
           <div class="board-stats three">
             <div class="board-stat"><strong id="homeStatTotal">0</strong><span data-en="Your scans" data-tl="Mga scan mo">Your scans</span></div>
@@ -734,9 +738,11 @@
       <!-- ═══════════ SCREEN 5: DISEASE SCANNER ═══════════ -->
       <section class="screen" id="scan">
         <div class="page-intro">
-          <span class="page-eyebrow">Leaf scanner</span>
-          <h2>A closer look at your crop</h2>
-          <p>Upload a clear photo or use your camera. Keep the leaf in focus with good, even lighting.</p>
+          <span class="head-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#1f2710" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path stroke="#14532d" stroke-width="3" d="M4 13V7a3 3 0 0 1 3-3h6M35 4h6a3 3 0 0 1 3 3v6M4 35v6a3 3 0 0 0 3 3h6"/><g transform="translate(5 4) scale(.72)"><g><path fill="#56a03a" d="M8 40C8 20 20 8 41 7c0 21-12 33-33 33z"/><path d="M8 40L31 17"/></g></g><path stroke="#14532d" stroke-width="5" d="M37 37l7 7"/><circle cx="31" cy="31" r="8.500" fill="#fff" fill-opacity=".82"/><path fill="#f2b632" d="M31 26.500c2 2 2 7 0 9-2-2-2-7 0-9z"/></svg></span>
+          <div class="head-text">
+            <h2>A closer look at your crop</h2>
+            <p>Upload a clear photo or use your camera. Keep the leaf in focus with good, even lighting.</p>
+          </div>
         </div>
         <aside class="board-scan-tips">
           <h3 data-en="For a clear result" data-tl="Para sa malinaw na resulta">For a clear result</h3>
@@ -928,9 +934,11 @@
       <!-- ═══════════ SCREEN 8: TREATMENT GUIDE ═══════════ -->
       <section class="screen" id="treatment">
         <div class="page-intro">
-          <span class="page-eyebrow">Treatment & care</span>
-          <h2>Care for every leaf</h2>
-          <p>Explore disease-specific guidance, cultural practices, and treatment options.</p>
+          <span class="head-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#1f2710" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path fill="#9ccc4f" d="M26 22C26 13 33 8 44 8c0 10-7 15-18 14zM26 22l10-8"/><path fill="#fff" d="M8 20h18a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V23a3 3 0 0 1 3-3z"/><path fill="#56a03a" d="M5 28h24v10H5z"/><path fill="#f2b632" d="M11 12h12v8H11z"/><path fill="#14532d" d="M9 6h13a3 3 0 0 1 3 3v3H9z"/><path stroke="#fff" stroke-width="2.600" d="M17 30v6M14 33h6"/></svg></span>
+          <div class="head-text">
+            <h2>Care for every leaf</h2>
+            <p>Explore disease-specific guidance, cultural practices, and treatment options.</p>
+          </div>
         </div>
         <div class="disease-selector-bar" id="treatmentDiseasePills">
           <button class="disease-pill active" onclick="switchTreatmentDisease('blast')"><img class="board-pill-photo" src="{{ asset('images/diseases/blast.webp') }}" alt="" loading="lazy"><span>Leaf Blast</span></button>
@@ -989,9 +997,11 @@
       <!-- ═══════════ SCREEN 9: SCAN HISTORY ═══════════ -->
       <section class="screen" id="history">
         <div class="page-intro">
-          <span class="page-eyebrow">Your scan records</span>
-          <h2>Follow your crop's health</h2>
-          <p>Review past detections and find the guidance you need for your next step.</p>
+          <span class="head-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#1f2710" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="23" r="18" fill="#fff"/><path stroke="#14532d" stroke-width="2.600" d="M22 12v11l-7 4"/><path d="M22 7v1.500M6.500 23H8M22 39v-1.500"/><path fill="#56a03a" d="M24 44c0-12 7-19 20-19 0 12-7 19-20 19z"/><path d="M24 44l13-12"/></svg></span>
+          <div class="head-text">
+            <h2>Follow your crop's health</h2>
+            <p>Review past detections and find the guidance you need for your next step.</p>
+          </div>
         </div>
         <div class="history-stats">
           <div class="stat-card"><div class="stat-num green" id="statHealthy">0</div><div class="stat-label">Healthy</div></div>
@@ -1152,8 +1162,13 @@
       <section class="screen{{ $initialScreenId === 'staff-dashboard' ? ' active' : '' }}" id="staff-dashboard">
         <div class="board-head">
           <div class="board-head-title">
-            <h1 id="staffBoardTitle">Welcome</h1>
-            <p><span class="board-date"></span>. <span id="staffBoardSummary"></span></p>
+            <span class="head-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#1f2710" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><g class="head-sun"><path stroke="#f2b632" stroke-width="3" d="M24 3v4M9 9l3 3M39 9l-3 3M4 23h4M40 23h4"/><circle cx="24" cy="23" r="10" fill="#f2b632"/></g><g class="head-moon"><path fill="#ecd07c" d="M33 26A13 13 0 1 1 22 6a10 10 0 0 0 11 20z"/><path fill="#f2b632" d="M37 6l1.300 3.200L41.500 10.500l-3.200 1.300L37 15l-1.300-3.200-3.200-1.300 3.200-1.300z"/></g><path fill="#56a03a" d="M4 35c7-5 13-5 20-1s13 4 20-1v10H4z"/><path d="M12 43c0-4-1-6-3-8M24 43c0-4 0-6 0-9M36 43c0-4 1-6 3-8"/></svg></span>
+            <div class="head-text">
+              <h1 id="staffBoardTitle">Welcome</h1>
+              <p id="staffBoardSummary"></p>
+            </div>
+            <span class="board-date"></span>
+            <button type="button" class="board-btn white" onclick="loadStaffDashboard()">Refresh data</button>
           </div>
           <div class="board-stats">
             <div class="board-stat"><strong id="staffStatTotalScans">0</strong><span>Field scans</span></div>
@@ -1161,7 +1176,6 @@
             <div class="board-stat"><strong id="staffStatTotalFarmers">0</strong><span>Registered farmers</span></div>
             <div class="board-stat"><strong id="staffStatHealthyRatio">100%</strong><span>Healthy crop index</span></div>
           </div>
-          <button type="button" class="board-btn white" onclick="loadStaffDashboard()">Refresh data</button>
         </div>
         <div class="board-dash">
           <section class="board-spot" id="staffBoardSpot" aria-label="Selected scan" aria-live="polite" aria-busy="true"></section>
@@ -1301,8 +1315,12 @@
       <section class="screen{{ $initialScreenId === 'admin-dashboard' ? ' active' : '' }}" id="admin-dashboard">
         <div class="board-head">
           <div class="board-head-title">
-            <h1 id="adminBoardTitle">Welcome</h1>
-            <p><span class="board-date"></span>. <span id="adminBoardSummary"></span></p>
+            <span class="head-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#1f2710" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><g class="head-sun"><path stroke="#f2b632" stroke-width="3" d="M24 3v4M9 9l3 3M39 9l-3 3M4 23h4M40 23h4"/><circle cx="24" cy="23" r="10" fill="#f2b632"/></g><g class="head-moon"><path fill="#ecd07c" d="M33 26A13 13 0 1 1 22 6a10 10 0 0 0 11 20z"/><path fill="#f2b632" d="M37 6l1.300 3.200L41.500 10.500l-3.200 1.300L37 15l-1.300-3.200-3.200-1.300 3.200-1.300z"/></g><path fill="#56a03a" d="M4 35c7-5 13-5 20-1s13 4 20-1v10H4z"/><path d="M12 43c0-4-1-6-3-8M24 43c0-4 0-6 0-9M36 43c0-4 1-6 3-8"/></svg></span>
+            <div class="head-text">
+              <h1 id="adminBoardTitle">Welcome</h1>
+              <p id="adminBoardSummary"></p>
+            </div>
+            <span class="board-date"></span>
           </div>
           <div class="board-stats">
             <div class="board-stat"><strong id="adminDashTotalScans">0</strong><span>Total scans</span><small><span id="adminDashTodayScans">0</span> today</small></div>
@@ -1322,6 +1340,7 @@
       <!-- ═══════════ SCREEN 11: USER MANAGEMENT ═══════════ -->
       <section class="screen" id="admin-users">
         <div class="admin-header-row">
+          <span class="head-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#1f2710" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path fill="#9ccc4f" d="M25 43c0-8 4-12 9-12s10 4 10 12z"/><circle cx="34" cy="23" r="6" fill="#d99a66"/><path fill="#f2b632" d="M23.500 21L34 11l10.500 10c-6 2-15 2-21 0z"/><path fill="#56a03a" d="M4 44c0-9 5-14 12-14s12 5 12 14z"/><circle cx="16" cy="21" r="7.500" fill="#d99a66"/><path fill="#ecd07c" d="M2.500 18L16 5l13.500 13c-8 3-19 3-27 0z"/></svg></span>
           <div class="admin-title">
             <h2>User Management</h2>
             <p>Manage registered Farmers, Agricultural Extension Staff, and Administrator accounts</p>
@@ -1427,6 +1446,7 @@
       <!-- ═══════════ SCREEN 11B: DISEASE MANAGEMENT ═══════════ -->
       <section class="screen" id="admin-diseases">
         <div class="admin-header-row">
+          <span class="head-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#1f2710" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><g><path fill="#56a03a" d="M8 40C8 20 20 8 41 7c0 21-12 33-33 33z"/><path d="M8 40L31 17"/></g><g fill="#f2b632" stroke="#8a3b12"><ellipse cx="20" cy="20" rx="3.200" ry="4.600" transform="rotate(45 20 20)"/><ellipse cx="31" cy="26" rx="2.600" ry="3.800" transform="rotate(45 31 26)"/><circle cx="18" cy="35" r="2"/><circle cx="33" cy="12" r="2"/></g></svg></span>
           <div class="admin-title">
             <h2>Disease Management</h2>
             <p>Add, edit, or configure rice disease information, symptoms, causes, prevention, and treatment protocols</p>
@@ -1483,6 +1503,7 @@
       <!-- ═══════════ SCREEN 11C: DETECTION RECORDS / DETECTION LOGS ═══════════ -->
       <section class="screen" id="admin-scans-logs">
         <div class="admin-header-row">
+          <span class="head-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#1f2710" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="30" height="36" rx="4" fill="#f2b632"/><rect x="11" y="13" width="22" height="27" rx="2" fill="#fff"/><rect x="15" y="4" width="14" height="9" rx="3" fill="#14532d"/><path stroke="#14532d" stroke-width="2.400" d="M15 20h13M15 26h8"/><path fill="#56a03a" d="M24 43c0-11 7-17 20-17 0 11-7 17-20 17z"/><path d="M24 43l12-10"/></svg></span>
           <div class="admin-title">
             <h2>Detection Records & Logs</h2>
             <p>Full centralized repository of all leaf scans submitted by farmers and extension workers</p>
@@ -1532,6 +1553,7 @@
       <!-- ═══════════ SCREEN 11D: REPORTS & ANALYTICS ═══════════ -->
       <section class="screen" id="admin-reports">
         <div class="admin-header-row">
+          <span class="head-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#1f2710" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="28" width="9" height="15" rx="2" fill="#9ccc4f"/><rect x="19" y="20" width="9" height="23" rx="2" fill="#f2b632"/><rect x="32" y="11" width="9" height="32" rx="2" fill="#56a03a"/><path stroke-width="2.600" d="M3 44h42"/><path stroke="#14532d" stroke-width="2.600" d="M5 19L17 9l7 4L35 4"/></svg></span>
           <div class="admin-title">
             <h2>Reports & Analytics</h2>
             <p>Statistical summaries, disease frequency, timeline trends, and exportable agronomic reports</p>
