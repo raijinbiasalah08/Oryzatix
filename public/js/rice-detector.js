@@ -6392,7 +6392,6 @@ async function confirmAdminDeleteUser() {
 
 /* ═══════════ ADMIN DISEASE MANAGEMENT ═══════════ */
 let adminDiseasesList = [];
-let activeDiseaseFilter = 'all';
 let pendingDeleteDiseaseId = null;
 
 function adminDiseaseSkeletonMarkup() {
@@ -6430,15 +6429,6 @@ async function loadAdminDiseases() {
     }
 
     adminDiseasesList = data.data.diseases || [];
-    const countAll = document.getElementById('adminDiseasesCountAll');
-    if (countAll) countAll.textContent = adminDiseasesList.length;
-
-    const activeCount = adminDiseasesList.filter(d => d.status === 'active' || d.is_active).length;
-    const inactiveCount = adminDiseasesList.length - activeCount;
-    const tabActive = document.getElementById('adminTabDiseaseActive');
-    if (tabActive) tabActive.innerHTML = `<span>Active (${activeCount})</span>`;
-    const tabInactive = document.getElementById('adminTabDiseaseInactive');
-    if (tabInactive) tabInactive.innerHTML = `<span>Inactive (${inactiveCount})</span>`;
     renderAdminDiseasesGrid();
   } catch (error) {
     if (container) {
@@ -6449,30 +6439,16 @@ async function loadAdminDiseases() {
   }
 }
 
-function filterAdminDiseases(status, btnEl) {
-  activeDiseaseFilter = status;
-  document.querySelectorAll('#admin-diseases .admin-tab-btn').forEach(b => b.classList.remove('active'));
-  if (btnEl) btnEl.classList.add('active');
-  renderAdminDiseasesGrid();
-}
-
 function renderAdminDiseasesGrid() {
   const container = document.getElementById('adminDiseasesGrid');
   if (!container) return;
 
-  let list = adminDiseasesList;
-  if (activeDiseaseFilter === 'active') {
-    list = list.filter(d => d.status === 'active' || d.is_active);
-  } else if (activeDiseaseFilter === 'inactive') {
-    list = list.filter(d => d.status !== 'active' && !d.is_active);
-  }
-
-  if (list.length === 0) {
+  if (adminDiseasesList.length === 0) {
     container.innerHTML = '<div class="empty-table-msg" style="grid-column: 1 / -1; padding: 40px 20px; text-align: center; color: var(--neutral-500); background: #fff; border-radius: 12px; border: 1px dashed var(--neutral-300);">No disease records match this filter. Click <strong>"Add Disease Info"</strong> to add a new disease.</div>';
     return;
   }
 
-  container.innerHTML = list.map(d => {
+  container.innerHTML = adminDiseasesList.map(d => {
     const isActive = d.status === 'active' || d.is_active;
     const imgHtml = d.image_url
       ? `<img src="${d.image_url}" alt="${escapeHtml(d.name)}" style="width:100%; height:160px; object-fit:cover; border-radius:10px 10px 0 0; cursor:pointer;" onclick="openAdminViewDiseaseModal(${d.id})">`
@@ -6489,9 +6465,6 @@ function renderAdminDiseasesGrid() {
               <h3 style="margin:0; font-size:18px; font-weight:800; color:var(--neutral-900);">${escapeHtml(d.name)}</h3>
               <div style="font-size:13.5px; font-style:italic; color:var(--neutral-500); margin-top:3px;">${escapeHtml(d.scientific_name || '')}</div>
             </div>
-            <span class="badge-pill" style="${isActive ? 'background:var(--green-100); color:var(--brand-green); font-weight:700;' : 'background:var(--neutral-100); color:var(--neutral-500);'}">
-              ${isActive ? 'Active' : 'Inactive'}
-            </span>
           </div>
 
           <p style="font-size:14.5px; color:var(--neutral-600); line-height:1.55; margin:9px 0; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;">
@@ -6532,7 +6505,6 @@ function openAdminViewDiseaseModal(id) {
   if (titleEl) titleEl.textContent = d.name;
   if (sciEl) sciEl.textContent = d.scientific_name ? `Scientific: ${d.scientific_name}` : 'Rice Pathogen';
 
-  const isActive = d.status === 'active' || d.is_active;
   const imgHtml = d.image_url
     ? `<img src="${d.image_url}" alt="${escapeHtml(d.name)}" style="width:100%; max-height:220px; object-fit:cover; border-radius:10px; margin-bottom:14px; border:1px solid var(--neutral-200);">`
     : '';
@@ -6566,9 +6538,6 @@ function openAdminViewDiseaseModal(id) {
       ${imgHtml}
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <span style="font-size:12px; color:var(--neutral-500);"><strong>Code:</strong> <code>${escapeHtml(d.code || 'N/A')}</code></span>
-        <span class="badge-pill" style="${isActive ? 'background:var(--green-100); color:var(--brand-green);' : 'background:var(--neutral-100); color:var(--neutral-500);'} font-weight:700;">
-          ${isActive ? 'Status: Active' : 'Status: Inactive'}
-        </span>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:12px;">
@@ -6620,7 +6589,6 @@ async function handleAdminAddDisease(e) {
   const causes = document.getElementById('adminAddDiseaseCauses').value.trim();
   const prevention = document.getElementById('adminAddDiseasePrevention').value.trim();
   const treatment = document.getElementById('adminAddDiseaseTreatment').value.trim();
-  const status = document.getElementById('adminAddDiseaseStatus').value;
   const imgInput = document.getElementById('adminAddDiseaseImage');
 
   const btn = document.getElementById('adminAddDiseaseBtn');
@@ -6640,8 +6608,7 @@ async function handleAdminAddDisease(e) {
   formData.append('prevention', prevention);
   formData.append('recommended_treatment', treatment);
   formData.append('treatment', treatment);
-  formData.append('status', status === '1' || status === 'active' ? 'active' : 'inactive');
-  formData.append('is_active', status === '1' || status === 'active' ? '1' : '0');
+  formData.append('status', 'active');
   if (imgInput && imgInput.files[0]) {
     formData.append('image', imgInput.files[0]);
   }
@@ -6691,9 +6658,6 @@ function openAdminEditDiseaseModalById(id) {
   document.getElementById('adminEditDiseasePrevention').value = d.prevention || '';
   document.getElementById('adminEditDiseaseTreatment').value = d.recommended_treatment || d.treatment || '';
 
-  const isActive = d.status === 'active' || d.is_active;
-  document.getElementById('adminEditDiseaseStatus').value = isActive ? '1' : '0';
-
   const err = document.getElementById('adminEditDiseaseError');
   const ok = document.getElementById('adminEditDiseaseSuccess');
   if (err) err.classList.remove('show');
@@ -6712,7 +6676,6 @@ async function handleAdminEditDisease(e) {
   const causes = document.getElementById('adminEditDiseaseCauses').value.trim();
   const prevention = document.getElementById('adminEditDiseasePrevention').value.trim();
   const treatment = document.getElementById('adminEditDiseaseTreatment').value.trim();
-  const status = document.getElementById('adminEditDiseaseStatus').value;
   const imgInput = document.getElementById('adminEditDiseaseImage');
 
   const btn = document.getElementById('adminEditDiseaseBtn');
@@ -6732,8 +6695,6 @@ async function handleAdminEditDisease(e) {
   formData.append('prevention', prevention);
   formData.append('recommended_treatment', treatment);
   formData.append('treatment', treatment);
-  formData.append('status', status === '1' || status === 'active' ? 'active' : 'inactive');
-  formData.append('is_active', status === '1' || status === 'active' ? '1' : '0');
   if (imgInput && imgInput.files[0]) {
     formData.append('image', imgInput.files[0]);
   }

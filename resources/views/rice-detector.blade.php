@@ -378,14 +378,6 @@
                 </div>
               </button>
 
-              <button type="button" class="dropdown-item" onclick="openModal('modalAbout'); toggleTopbarUserDropdown();">
-                <div class="item-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
-                <div class="item-text">
-                  <span class="item-title" data-en="About Oryzatix" data-tl="Tungkol sa Oryzatix">About Oryzatix System</span>
-                  <span class="item-desc" data-en="DA-PhilRice v2.0 AI Platform" data-tl="DA-PhilRice v2.0 AI Platform">DA-PhilRice v2.0 AI Platform</span>
-                </div>
-              </button>
-
               <button type="button" class="dropdown-item" onclick="openModal('modalMobileConnect'); toggleTopbarUserDropdown();">
                 <div class="item-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
                 <div class="item-text">
@@ -1457,19 +1449,6 @@
           </button>
         </div>
 
-        <!-- Disease Filter Tabs -->
-        <div class="admin-tabs-bar">
-          <button class="admin-tab-btn active" id="adminTabDiseaseAll" onclick="filterAdminDiseases('all', this)">
-            <span>All Diseases (<span id="adminDiseasesCountAll">6</span>)</span>
-          </button>
-          <button class="admin-tab-btn" id="adminTabDiseaseActive" onclick="filterAdminDiseases('active', this)">
-            <span>Active</span>
-          </button>
-          <button class="admin-tab-btn" id="adminTabDiseaseInactive" onclick="filterAdminDiseases('inactive', this)">
-            <span>Inactive</span>
-          </button>
-        </div>
-
         <!-- Disease Cards Grid Container -->
         <div class="admin-diseases-grid" id="adminDiseasesGrid" aria-busy="true">
           <span class="sr-only" role="status">Loading disease records...</span>
@@ -1662,12 +1641,6 @@
           <div class="profile-menu-item" onclick="openModal('modalHelpSupport')">
             <div class="pm-icon amber-bg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
             <span class="pm-text">Photography & Lighting Tips</span>
-            <span class="pm-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
-          </div>
-
-          <div class="profile-menu-item" onclick="openModal('modalAbout')">
-            <div class="pm-icon green-bg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
-            <span class="pm-text">About Oryzatix System</span>
             <span class="pm-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
           </div>
 
@@ -2221,19 +2194,6 @@
   </div>
 </div>
 
-<div class="modal-backdrop" id="modalAbout">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h3>About Oryzatix System</h3>
-      <button class="modal-close-btn" onclick="closeModal('modalAbout')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-    </div>
-    <div style="font-size:13.5px; line-height:1.6; color:#4b5563;">
-      <p><strong>ORYZATIX</strong> classifies supported rice leaf diseases. Severity levels remain unassessed until a validated assessment is available.</p>
-      <p>Developed by: John Paul College · Department of Information Technology</p>
-    </div>
-  </div>
-</div>
-
 <div class="modal-backdrop" id="modalNotifications">
   <div class="modal-box notifications-modal-box" role="dialog" aria-modal="true" aria-labelledby="notificationsModalTitle">
     <div class="modal-header">
@@ -2334,13 +2294,6 @@
         <label><span>Recommended Management & Treatment</span></label>
         <textarea id="adminAddDiseaseTreatment" rows="3" class="form-input-styled" placeholder="Chemical bactericides/fungicides, biocontrol, water drainage..." required></textarea>
       </div>
-      <div class="form-group">
-        <label><span>Status</span></label>
-        <select id="adminAddDiseaseStatus" class="form-input-styled">
-          <option value="1">Active (Visible in Library & Detection)</option>
-          <option value="0">Inactive (Draft / Hidden)</option>
-        </select>
-      </div>
       <div style="display: flex; gap: 10px; margin-top: 14px;">
         <button type="button" class="btn-modal-cancel" onclick="closeModal('modalAdminAddDisease')">Cancel</button>
         <button type="submit" class="auth-btn" id="adminAddDiseaseBtn" style="margin-top: 0; flex: 1;">Save Disease Info</button>
@@ -2399,13 +2352,6 @@
       <div class="form-group">
         <label><span>Recommended Management & Treatment</span></label>
         <textarea id="adminEditDiseaseTreatment" rows="3" class="form-input-styled" required></textarea>
-      </div>
-      <div class="form-group">
-        <label><span>Status</span></label>
-        <select id="adminEditDiseaseStatus" class="form-input-styled">
-          <option value="1">Active</option>
-          <option value="0">Inactive</option>
-        </select>
       </div>
       <div style="display: flex; gap: 10px; margin-top: 14px;">
         <button type="button" class="btn-modal-cancel" onclick="closeModal('modalAdminEditDisease')">Cancel</button>
