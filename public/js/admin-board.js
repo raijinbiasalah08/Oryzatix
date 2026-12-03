@@ -31,8 +31,15 @@ function updateBoardDates() {
   });
 }
 
-function renderBoard(prefix, totals, emptyTitle) {
+function setBoardHeader(prefix, summary) {
+  const hour = new Date().getHours();
+  const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
+  document.getElementById(`${prefix}BoardTitle`).textContent = `Good ${part}${currentUser?.name ? ', ' + currentUser.name : ''}`;
+  document.getElementById(`${prefix}BoardSummary`).textContent = summary;
   updateBoardDates();
+}
+
+function renderBoard(prefix, totals, emptySummary) {
   const lanes = BOARD_LANES
     .map(([key, label, pattern]) => {
       const scans = boardScans.filter(scan => key === 'healthy' ? boardScanIsHealthy(scan) : !boardScanIsHealthy(scan) && pattern.test(scan.disease_name || ''));
@@ -42,10 +49,12 @@ function renderBoard(prefix, totals, emptyTitle) {
   const max = Math.max(1, ...lanes.map(lane => lane.total));
   const leader = lanes[0];
   const tied = lanes.filter(lane => lane.key !== 'healthy' && lane.total === leader.total).length > 1;
+  const scanCount = `${leader.total} ${leader.total === 1 ? 'scan' : 'scans'}`;
 
-  document.getElementById(`${prefix}BoardTitle`).textContent = !leader.total
-    ? (boardScans.length ? 'No disease detected yet' : emptyTitle)
-    : tied ? 'Scans sorted by disease' : `${leader.label} leads`;
+  setBoardHeader(prefix, !leader.total
+    ? (boardScans.length ? 'No disease detected yet.' : emptySummary)
+    : tied ? `Several diseases are tied at ${scanCount} each.`
+      : `${leader.label} is the most detected disease, with ${scanCount}.`);
 
   const container = document.getElementById(`${prefix}BoardLanes`);
   clearDataSkeleton(container);
@@ -79,7 +88,7 @@ function renderBoard(prefix, totals, emptyTitle) {
 
 function renderAdminBoard(data) {
   boardScans = data.recent_scans || [];
-  renderBoard('admin', data.disease_distribution || {}, 'No disease detected yet');
+  renderBoard('admin', data.disease_distribution || {}, 'No scans yet.');
 }
 
 /* Field scans from every farmer. Keeps the open scan selected after advice is saved or data is refreshed. */
@@ -88,7 +97,7 @@ function renderStaffBoard(data) {
   const openId = Number(document.querySelector('#staffBoardRecent .board-thumb[aria-pressed="true"]')?.dataset.scanId);
   boardScans = data.recent_scans || [];
   const totals = Object.fromEntries(Object.entries(data.disease_counts || {}).map(([key, count]) => [key, { count }]));
-  renderBoard('staff', totals, 'No field scans yet');
+  renderBoard('staff', totals, 'No field scans yet.');
   if (openId) selectBoardScan(openId);
 }
 
@@ -110,7 +119,7 @@ function renderHomeBoard(records) {
   setLoadedText(document.getElementById('homeStatTotal'), boardScans.length);
   setLoadedText(document.getElementById('homeStatDiseased'), boardScans.length - healthy);
   setLoadedText(document.getElementById('homeStatHealthy'), healthy);
-  renderBoard('home', null, 'No scans yet');
+  renderBoard('home', null, 'Scan your first leaf to get started.');
 }
 
 function selectBoardScan(scanId, reveal = false) {
@@ -159,7 +168,7 @@ function selectBoardScan(scanId, reveal = false) {
 
 function renderBoardMessage(prefix, message) {
   boardScans = [];
-  document.getElementById(`${prefix}BoardTitle`).textContent = 'Rice health overview';
+  setBoardHeader(prefix, '');
   document.getElementById(`${prefix}BoardRecent`).innerHTML = '';
   [`${prefix}BoardLanes`, `${prefix}BoardSpot`].forEach((id, index) => {
     const element = document.getElementById(id);

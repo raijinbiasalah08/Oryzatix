@@ -1572,21 +1572,6 @@ function applyUserToUI() {
     mobDiseaseInfoBtn.setAttribute('onclick', `showScreen('${diseaseInfoScreen}');`);
   }
 
-  const adminWelcomeTitle = document.getElementById('adminWelcomeTitle');
-  if (adminWelcomeTitle && u.name) {
-    adminWelcomeTitle.textContent = 'Welcome back, ' + u.name;
-  }
-  const staffWelcomeTitle = document.getElementById('staffWelcomeTitle');
-  if (staffWelcomeTitle && u.name) {
-    staffWelcomeTitle.textContent = 'Welcome back, ' + u.name;
-  }
-  const staffWelcomeSubtitle = document.getElementById('staffWelcomeSubtitle');
-  if (staffWelcomeSubtitle && u.location) {
-    staffWelcomeSubtitle.textContent = 'Monitor field scans and support rice farmers in ' + u.location + '.';
-  }
-  const farmerWelcomeTitle = document.getElementById('farmerWelcomeTitle');
-  if (farmerWelcomeTitle) farmerWelcomeTitle.textContent = 'Welcome back, ' + (u.name || 'farmer');
-
   refreshNotificationIndicator();
 }
 

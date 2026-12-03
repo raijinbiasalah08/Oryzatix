@@ -715,8 +715,8 @@
       <section class="screen{{ $initialScreenId === 'home' ? ' active' : '' }}" id="home">
         <div class="board-head">
           <div class="board-head-title">
-            <h1 id="homeBoardTitle">Rice health overview</h1>
-            <p><span id="farmerWelcomeTitle">Welcome back, farmer</span>. <span class="board-date"></span></p>
+            <h1 id="homeBoardTitle">Welcome</h1>
+            <p><span class="board-date"></span>. <span id="homeBoardSummary"></span></p>
           </div>
           <div class="board-stats three">
             <div class="board-stat"><strong id="homeStatTotal">0</strong><span data-en="Your scans" data-tl="Mga scan mo">Your scans</span></div>
@@ -1152,8 +1152,8 @@
       <section class="screen{{ $initialScreenId === 'staff-dashboard' ? ' active' : '' }}" id="staff-dashboard">
         <div class="board-head">
           <div class="board-head-title">
-            <h1 id="staffBoardTitle">Rice health overview</h1>
-            <p><span id="staffWelcomeTitle">Welcome back, field officer</span>. <span class="board-date"></span></p>
+            <h1 id="staffBoardTitle">Welcome</h1>
+            <p><span class="board-date"></span>. <span id="staffBoardSummary"></span></p>
           </div>
           <div class="board-stats">
             <div class="board-stat"><strong id="staffStatTotalScans">0</strong><span>Field scans</span></div>
@@ -1297,8 +1297,8 @@
       <section class="screen{{ $initialScreenId === 'admin-dashboard' ? ' active' : '' }}" id="admin-dashboard">
         <div class="board-head">
           <div class="board-head-title">
-            <h1 id="adminBoardTitle">Rice health overview</h1>
-            <p><span id="adminWelcomeTitle">Welcome back, Administrator</span>. <span class="board-date"></span></p>
+            <h1 id="adminBoardTitle">Welcome</h1>
+            <p><span class="board-date"></span>. <span id="adminBoardSummary"></span></p>
           </div>
           <div class="board-stats">
             <div class="board-stat"><strong id="adminDashTotalScans">0</strong><span>Total scans</span><small><span id="adminDashTodayScans">0</span> today</small></div>
