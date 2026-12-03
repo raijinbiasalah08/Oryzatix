@@ -605,6 +605,29 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
     .web-main-workspace::after { height: calc(152px + env(safe-area-inset-bottom, 0px)); }
     .web-page-content { padding-bottom: 20px; }
     &:has(#consultation.active) .web-page-content { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    /* Chat: pinned between the top bar and the bottom menu, so browser bars can never push the message box under the menu */
+    &:not(.mobile-keyboard-open):has(#consultation.active) {
+      .web-main-workspace { min-height: 0; }
+      .web-topbar { position: fixed; inset: 0 0 auto; }
+      .web-page-content {
+        position: fixed;
+        inset: calc(var(--topbar-height) + env(safe-area-inset-top, 0px)) 0 calc(64px + env(safe-area-inset-bottom, 0px));
+        max-width: none;
+        padding: 8px 12px 14px !important;
+        overflow: hidden;
+      }
+      #consultation.voice-companion { height: 100% !important; min-height: 0 !important; margin: 0; }
+      #consultation.voice-companion > :is(.chat-header, .chat-input-bar) { flex: none; }
+      #consultation.voice-companion .chat-messages { flex: 1 1 0; min-height: 0; }
+    }
+    /* Short screens: the four chat buttons share one row, leaving more room for messages */
+    @media (max-height: 680px) {
+      #consultation.voice-companion .chat-header-actions { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; }
+      #consultation.voice-companion .ory-language { gap: 6px; }
+      #consultation.voice-companion .chat-header-actions.chat-header-actions button { padding: 0 1px !important; font-size: 12.5px !important; letter-spacing: -.02em; line-height: 1.2; }
+      #consultation.voice-companion .chat-header-actions button span { white-space: normal !important; }
+      #consultation.voice-companion .chat-header-actions button svg { display: none; }
+    }
     .history-stats { gap: 24px; }
     .board-spot { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .board-spot-photo { min-height: 210px; }
