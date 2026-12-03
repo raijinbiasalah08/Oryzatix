@@ -593,10 +593,6 @@ function showScreen(id, { freshScan = false } = {}) {
   if (id !== 'loading' && document.getElementById('loading').classList.contains('active')) {
     pendingScan?.abort();
     pendingScan = null;
-    const preview = document.getElementById('scanPhotoPreview');
-    preview.onload = null;
-    preview.removeAttribute('src');
-    preview.hidden = true;
   }
   if (id === 'consultation' || AUTH_SCREENS.includes(id)) hideOryAssistantGreeting();
 
@@ -2749,12 +2745,6 @@ async function uploadAndAnalyze(file) {
   const request = new AbortController();
   pendingScan = request;
   const localFileUrl = URL.createObjectURL(file);
-  const preview = document.getElementById('scanPhotoPreview');
-  preview.hidden = true;
-  preview.onload = () => {
-    if (pendingScan === request) preview.hidden = false;
-  };
-  preview.src = localFileUrl;
   showScreen('loading');
 
   const formData = new FormData();

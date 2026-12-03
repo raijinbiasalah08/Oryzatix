@@ -776,9 +776,6 @@
 
       <!-- ═══════════ SCREEN 6: LOADING / ANALYZING ═══════════ -->
       <section class="screen" id="loading">
-        <div class="scan-preview-frame">
-          <img id="scanPhotoPreview" alt="Selected leaf photo" hidden>
-        </div>
         <div class="scan-animation">
           <video id="scanAnimation" src="{{ asset('images/scanning-leaf.mp4') }}" poster="{{ asset('images/scanning-leaf.jpg') }}" width="960" height="408" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
           <h2 class="scan-analysis-status" role="status">
