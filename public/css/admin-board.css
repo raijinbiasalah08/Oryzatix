@@ -558,6 +558,13 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
     #consultation.voice-companion .chat-header-actions button span { display: inline !important; }
     @media (max-width: 480px) { #consultation.voice-companion .chat-header-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .history-data-table thead { background: none; }
+    /* Staff tabs in one row, scan filters in an even grid */
+    .staff-tabs-bar { flex-wrap: nowrap; gap: 4px; padding: 4px; border-radius: 16px; background: #fff; }
+    .staff-tabs-bar .tab-long { display: none; }
+    .staff-tab-btn { flex: 1 1 auto; min-width: 0; justify-content: center; gap: 6px; padding: 0 8px; }
+    #staff-dashboard .staff-filter-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    #staff-dashboard .staff-chip { min-height: 48px; padding: 4px; font-size: 13px !important; line-height: 1.25; text-align: center; white-space: normal; }
+    #staff-dashboard .staff-search-input { font-size: 16px; }
   }
 }
 @media (max-width: 600px) {

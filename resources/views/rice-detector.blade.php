@@ -1172,24 +1172,24 @@
         <div class="staff-tabs-bar">
           <button class="staff-tab-btn active" id="staffTabScansBtn" onclick="switchStaffTab('scans')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-            <span>Farmer Field Scans</span>
+            <span><span class="tab-long">Farmer Field </span>Scans</span>
             <span class="staff-tab-count" id="staffScansCountBadge">0</span>
           </button>
           <button class="staff-tab-btn" id="staffTabOutbreakBtn" onclick="switchStaffTab('outbreak')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-            <span>Barangay Outbreak Surveillance</span>
+            <span><span class="tab-long">Barangay </span>Outbreak<span class="tab-long"> Surveillance</span></span>
             <span class="staff-tab-count" id="staffLocationCountBadge">0</span>
           </button>
           <button class="staff-tab-btn" id="staffTabProtocolsBtn" onclick="switchStaffTab('protocols')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-            <span>Agronomist Action Protocols</span>
+            <span><span class="tab-long">Agronomist Action </span>Protocols</span>
           </button>
         </div>
 
         <!-- TAB 1: FARMER FIELD SCANS TABLE -->
         <div id="staffScansView">
           <div class="staff-filters-row">
-            <input type="text" class="staff-search-input" id="staffScansSearch" placeholder="Search farmer name, barangay, or disease..." oninput="filterStaffScans()">
+            <input type="text" class="staff-search-input" id="staffScansSearch" aria-label="Search scans by farmer name, barangay, or disease" placeholder="Farmer, barangay, or disease" oninput="filterStaffScans()">
             <div class="staff-filter-chips">
               <button class="staff-chip active" onclick="filterStaffScansByDisease('all', this)">All Scans</button>
               <button class="staff-chip" onclick="filterStaffScansByDisease('blb', this)">BLB</button>
