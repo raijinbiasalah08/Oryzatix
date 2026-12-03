@@ -242,6 +242,11 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   .board-spot .board-advice { max-height: 7.5em; overflow-y: auto; font-size: 15px; font-weight: 400; line-height: 1.5; }
   .staff-tab-btn svg { display: none; }
   .staff-data-table { border-collapse: separate; }
+  #staffScansView .staff-table-card { scroll-margin-top: 100px; }
+  /* Keep the page buttons clear of the floating Ory button */
+  #staffScansPagination { justify-content: flex-start; gap: 12px 20px; }
+  #staffScansPagination .pagination-info { color: var(--ab-ink); }
+  #staffScansPaginationControls[hidden] { display: none; }
   .staff-data-table td:nth-child(2) :is(img, div > div) { width: 84px !important; height: 50px !important; border-radius: 8px !important; }
   .outbreak-intro-box, .barangay-card, .protocol-card { border: 0; border-radius: 18px; background: #fff; box-shadow: none; }
   .outbreak-intro-icon { background: var(--ab-cream); color: var(--ab-ink); }
@@ -565,6 +570,8 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
     #staff-dashboard .staff-filter-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
     #staff-dashboard .staff-chip { min-height: 48px; padding: 4px; font-size: 13px !important; line-height: 1.25; text-align: center; white-space: normal; }
     #staff-dashboard .staff-search-input { font-size: 16px; }
+    #staffScansPagination .page-btn { min-width: 40px; }
+    #staffScansView { padding-bottom: 88px; }
   }
 }
 @media (max-width: 600px) {

@@ -7006,6 +7006,8 @@ function renderAdminReportTimelineChart(timeline) {
 let staffScansList = [];
 let staffBarangayList = [];
 let staffActiveDiseaseFilter = 'all';
+let staffScansPage = 1;
+const STAFF_SCANS_PER_PAGE = 10;
 
 async function loadStaffDashboard() {
   updateBoardDates();
@@ -7052,7 +7054,7 @@ async function loadStaffDashboard() {
         if (badgeLoc) badgeLoc.textContent = staffBarangayList.length;
 
         renderStaffBoard(d);
-        renderStaffScansTable(staffScansList);
+        filterStaffScans(staffScansPage);
         renderBarangayCards(staffBarangayList);
       } else {
         ['staffStatTotalScans', 'staffStatActiveOutbreaks', 'staffStatTotalFarmers', 'staffStatHealthyRatio'].forEach(id => setLoadedText(document.getElementById(id), '—'));
@@ -7060,6 +7062,7 @@ async function loadStaffDashboard() {
         clearDataSkeleton(tableBody);
         clearDataSkeleton(cardsContainer);
         if (tableBody) tableBody.innerHTML = '<tr><td colspan="6" class="empty-table-msg">Unable to load staff data. Extension access required.</td></tr>';
+        renderStaffScansPagination(0);
         if (cardsContainer) cardsContainer.innerHTML = '<div class="empty-table-msg">Unable to load barangay surveillance data.</div>';
       }
     })
@@ -7069,6 +7072,7 @@ async function loadStaffDashboard() {
       clearDataSkeleton(tableBody);
       clearDataSkeleton(cardsContainer);
       if (tableBody) tableBody.innerHTML = '<tr><td colspan="6" class="empty-table-msg">Network error while fetching extension data.</td></tr>';
+      renderStaffScansPagination(0);
       if (cardsContainer) cardsContainer.innerHTML = '<div class="empty-table-msg">Network error while loading barangay surveillance data.</div>';
     });
 }
@@ -7135,7 +7139,45 @@ function renderStaffScansTable(scans) {
   }).join('');
 }
 
-function filterStaffScans() {
+function changeStaffScansPage(page) {
+  filterStaffScans(page);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelector('#staffScansView .staff-table-card')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  document.querySelector('#staffScansPaginationControls [aria-current="page"]')?.focus({ preventScroll: true });
+}
+
+function renderStaffScansPagination(total) {
+  const bar = document.getElementById('staffScansPagination');
+  const info = document.getElementById('staffScansPaginationInfo');
+  const controls = document.getElementById('staffScansPaginationControls');
+  if (!bar || !info || !controls) return;
+
+  bar.hidden = !total;
+  if (!total) {
+    info.textContent = '';
+    controls.innerHTML = '';
+    return;
+  }
+
+  // The server sends at most 50 scans, so every page number fits.
+  const totalPages = Math.ceil(total / STAFF_SCANS_PER_PAGE);
+  const first = (staffScansPage - 1) * STAFF_SCANS_PER_PAGE + 1;
+  const last = Math.min(staffScansPage * STAFF_SCANS_PER_PAGE, total);
+  info.textContent = `Showing ${first}–${last} of ${total} scans`;
+  controls.hidden = totalPages === 1;
+
+  const pages = Array.from({ length: totalPages }, (_, i) => i + 1).map(page => `
+    <button type="button" class="page-btn${page === staffScansPage ? ' active' : ''}" onclick="changeStaffScansPage(${page})"
+      aria-label="Go to page ${page}" ${page === staffScansPage ? 'aria-current="page"' : ''}>${page}</button>`).join('');
+  controls.innerHTML = `
+    <button type="button" class="page-btn" onclick="changeStaffScansPage(${staffScansPage - 1})"
+      aria-label="Previous page" ${staffScansPage === 1 ? 'disabled' : ''}>‹</button>
+    ${pages}
+    <button type="button" class="page-btn" onclick="changeStaffScansPage(${staffScansPage + 1})"
+      aria-label="Next page" ${staffScansPage === totalPages ? 'disabled' : ''}>›</button>`;
+}
+
+function filterStaffScans(page = 1) {
   const query = (document.getElementById('staffScansSearch') || {}).value || '';
   const q = query.toLowerCase().trim();
 
@@ -7155,7 +7197,11 @@ function filterStaffScans() {
     return !lane || lane[2].test(s.disease_name || '');
   });
 
-  renderStaffScansTable(filtered);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / STAFF_SCANS_PER_PAGE));
+  staffScansPage = Math.min(Math.max(1, page), totalPages);
+  const start = (staffScansPage - 1) * STAFF_SCANS_PER_PAGE;
+  renderStaffScansTable(filtered.slice(start, start + STAFF_SCANS_PER_PAGE));
+  renderStaffScansPagination(filtered.length);
 }
 
 function filterStaffScansByDisease(diseaseKey, chipEl) {

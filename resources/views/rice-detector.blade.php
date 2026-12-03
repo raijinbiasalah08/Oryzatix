@@ -1223,6 +1223,10 @@
                 </tbody>
               </table>
             </div>
+            <div class="history-pagination-bar admin-users-pagination" id="staffScansPagination" hidden>
+              <span class="pagination-info" id="staffScansPaginationInfo" role="status"></span>
+              <nav class="pagination-controls" id="staffScansPaginationControls" aria-label="Field scans pagination"></nav>
+            </div>
           </div>
         </div>
 
