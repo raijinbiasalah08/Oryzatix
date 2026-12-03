@@ -31,11 +31,13 @@ if __name__ == '__main__':
     labels = check_assets(directory)
     if args.load_models:
         import numpy as np
-        from predict_scan import run_model
+        from predict_scan import ENSEMBLE, load_ensemble, run_model
         pixels = np.zeros((1, 224, 224, 3), dtype=np.float32)
         for name, shape in [('rice_leaf_validator.tflite', (1, 1)),
                             ('mobilenetv2_rice_leaf.tflite', (1, len(labels))),
                             ('severity_experimental_v1.tflite', (1, 224, 224, 3))]:
             run_model(directory / name, pixels, shape)
+        primary = (directory / 'mobilenetv2_rice_leaf.tflite').read_bytes()
+        load_ensemble(ENSEMBLE, primary, sorted(labels, key=lambda row: row['index']))['classify_views'](pixels, 1)
     print('Scanner model and calibration checks passed.' +
           (' Runtime inference checks passed.' if args.load_models else ''))

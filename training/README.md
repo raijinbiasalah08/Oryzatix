@@ -1,5 +1,20 @@
 # Train and run the Oryzatix scan models
 
+## Three-model server scanner, December 3, 2026
+
+The server averages the MobileNetV2 classifier with the MobileNetV3Large and EfficientNetB2 benchmark models in `inference/models`. The two extra models also know leaf scald, narrow brown spot, neck blast and rice hispa. A photo is withheld when they give at least 0.5 probability to anything outside the six supported results, or when the averaged winner is below 0.55. Underexposed photos are brightened first, because the blur score drops with brightness. `ensemble.json` pins every model by SHA-256. Re-select the policy after replacing any model.
+
+The policy was chosen on 397 validation photos with no known link to the MobileNetV2 training data, then run once on the matching test photos:
+
+| Test photos | Before | After |
+|---|---|---|
+| 113 supported: correct / wrong | 98 / 1 | 100 / 4 |
+| 113 supported, darkened to 55%: correct / wrong | 46 / 2 | 99 / 3 |
+| 83 unsupported conditions: wrongly diagnosed | 52 | 1 |
+| 21 other scenes and plants: wrongly diagnosed | 0 | 0 |
+
+Darkening was synthetic, and no new field photos were collected. The Flutter on-device scanner and `offline-scanner.js` still use MobileNetV2 alone.
+
 ## Automatic severity preparation
 
 The current disease classifier does not predict affected leaf area. The separate

@@ -66,6 +66,13 @@ class RiceScanController extends Controller
             ];
         }
 
+        if ($reason === 'uncertain_prediction' && ($details['model_reason'] ?? null) === 'outside_supported_diseases') {
+            $message = [
+                'en' => 'This leaf looks like a condition the scanner cannot diagnose yet, such as leaf scald, narrow brown spot, neck blast, or rice hispa damage. Please ask an agriculturist.',
+                'tl' => 'Mukhang may kondisyon ang dahong ito na hindi pa kayang tukuyin ng scanner, gaya ng leaf scald, narrow brown spot, neck blast, o pinsala ng rice hispa. Magtanong sa agriculturist.',
+            ];
+        }
+
         $validation = $details['validation'] ?? null;
         $quality = $details['quality'] ?? null;
         $diagnosis = $details['diagnosis'] ?? null;
@@ -111,6 +118,7 @@ class RiceScanController extends Controller
     {
         $paths = [
             base_path('inference/predict_scan.py'),
+            base_path('inference/models/ensemble.json'),
             base_path('oryzatix_app/assets/models/rice_leaf_validator.tflite'),
             base_path('oryzatix_app/assets/models/mobilenetv2_rice_leaf.tflite'),
             base_path('oryzatix_app/assets/models/class_labels.json'),
@@ -135,11 +143,16 @@ class RiceScanController extends Controller
         $labelsPath = base_path('oryzatix_app/assets/models/class_labels.json');
         $thresholdsPath = base_path('oryzatix_app/assets/models/scan_validation_thresholds.json');
         $python = env('ORYZATIX_PYTHON', PHP_OS_FAMILY === 'Windows' ? 'python' : 'python3');
+        $command = [$python, $scriptPath, $validatorPath, $diseasePath, $labelsPath, $thresholdsPath, $imagePath];
+        $release = config('services.scanner_release');
+        if (is_string($release) && $release !== '') {
+            $command[] = $release;
+        }
 
         $pipes = [];
         try {
             $process = @proc_open(
-                [$python, $scriptPath, $validatorPath, $diseasePath, $labelsPath, $thresholdsPath, $imagePath],
+                $command,
                 [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
                 $pipes,
                 base_path(),
@@ -1292,7 +1305,7 @@ class RiceScanController extends Controller
             if ($scanPrediction['status'] === 'diagnosed') {
                 $selectedDiseaseKey = $scanPrediction['diagnosis']['disease_key'];
                 $confidence = round((float) $scanPrediction['diagnosis']['confidence'] * 100, 1);
-                $matchedBy = 'mobilenet_v2';
+                $matchedBy = $scanPrediction['architecture'] ?? 'mobilenet_v2';
                 $isModelPrediction = true;
             } else {
                 $predictionDetails['diagnosis'] = $scanPrediction['diagnosis'] ?? null;
@@ -1303,7 +1316,8 @@ class RiceScanController extends Controller
             // but only after the separate rice/quality gate has passed. Their
             // disease confidence is unknown, so it must stay null. Folder labels
             // must not turn disagreement between orientations into a diagnosis.
-            if (!$selectedDiseaseKey && ($scanPrediction['reason'] ?? '') !== 'orientation_disagreement') {
+            if (!$selectedDiseaseKey && !isset($scanPrediction['model_version'])
+                && ($scanPrediction['reason'] ?? '') !== 'orientation_disagreement') {
                 $allDatasets = [
                     'blb' => $this->getBlbDatasetMetadata(),
                     'brown_spot' => $this->getBrownSpotDatasetMetadata(),
@@ -1449,7 +1463,8 @@ class RiceScanController extends Controller
                 'local_only' => $guestMode,
                 'disease' => $disease['name'],
                 'scientific' => $disease['scientific'],
-                'analysis_source' => $isModelPrediction ? 'mobilenet_v2' : 'reference_match',
+                'analysis_source' => $matchedBy,
+                'model_version' => $scanPrediction['model_version'] ?? null,
                 'confidence' => $confidence !== null ? number_format($confidence, 1) : null,
                 'disease_confidence' => $confidence !== null ? number_format($confidence, 1) : null,
                 'severity' => $severity,
