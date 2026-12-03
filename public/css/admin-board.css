@@ -202,10 +202,9 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   /* ── Detection records ── */
   .records-filters { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
   .records-filters .staff-filter-chips { display: contents; }
-  .records-filters .staff-search-input { grid-area: 1 / 1 / 2 / 6; min-height: 50px; padding: 0 16px; }
+  .records-filters .staff-search-input { grid-column: 1 / -1; min-height: 50px; padding: 0 16px; }
   .records-filters .staff-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 50px; padding: 0 14px; line-height: 1.25; text-align: left; white-space: normal; }
   .records-filters .staff-chip strong { font-size: 18px; font-weight: 700; }
-  .records-filters [data-chip="outbreaks"] { grid-area: 1 / 6 / 2 / 8; background: #f7f0d2; }
   #admin-scans-logs .admin-table-card { scroll-margin-top: 100px; }
   #admin-scans-logs { padding-bottom: 72px; }
   .admin-table .action-icon-btn.records-view { width: auto; padding: 0 18px; background: var(--ab-lime); font-size: 14px; font-weight: 600; }
@@ -218,8 +217,7 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   #adminScansPagination .page-ellipsis { padding: 0 4px; color: var(--ab-ink); }
   @media (max-width: 1100px) {
     .records-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .records-filters .staff-search-input { grid-area: auto / 1 / auto / -1; }
-    .records-filters [data-chip="outbreaks"] { grid-area: auto; }
+    .records-filters [data-chip="all"] { grid-column: span 2; }
   }
   @media (max-width: 900px) {
     /* One card per record: photo, disease and severity, then who, when and the buttons */

@@ -1484,7 +1484,6 @@
             <button type="button" class="staff-chip" data-chip="brown_spot" aria-pressed="false" onclick="filterAdminScansByChip('brown_spot', this)"><span>Brown Spot</span> <strong></strong></button>
             <button type="button" class="staff-chip" data-chip="sheath_blight" aria-pressed="false" onclick="filterAdminScansByChip('sheath_blight', this)"><span>Sheath Blight</span> <strong></strong></button>
             <button type="button" class="staff-chip" data-chip="tungro" aria-pressed="false" onclick="filterAdminScansByChip('tungro', this)"><span>Tungro</span> <strong></strong></button>
-            <button type="button" class="staff-chip" data-chip="outbreaks" aria-pressed="false" onclick="filterAdminScansByChip('outbreaks', this)" title="Not healthy scans without a severity level"><span>Needs review</span> <strong></strong></button>
           </div>
         </div>
 

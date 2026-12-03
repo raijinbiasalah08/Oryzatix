@@ -6854,7 +6854,6 @@ function filterAdminScansByChip(chipKey, chipEl) {
 function adminScanMatchesChip(scan, chipKey) {
   if (chipKey === 'all') return true;
   if (chipKey === 'healthy') return scan.severity === 'healthy';
-  if (chipKey === 'outbreaks') return scan.severity === 'unassessed' && scan.disease_name !== 'Healthy Rice Leaf';
   const lane = BOARD_LANES.find(([key]) => key === chipKey);
   return Boolean(lane && lane[2].test(scan.disease_name || ''));
 }
