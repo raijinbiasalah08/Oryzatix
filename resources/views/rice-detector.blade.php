@@ -720,13 +720,14 @@
           </div>
           <div class="board-stats three">
             <div class="board-stat"><strong id="homeStatTotal">0</strong><span data-en="Your scans" data-tl="Mga scan mo">Your scans</span></div>
-            <div class="board-stat"><strong id="homeStatDiseased">0</strong><span data-en="Not healthy" data-tl="May sakit">Not healthy</span></div>
+            <div class="board-stat alert"><strong id="homeStatDiseased">0</strong><span data-en="Not healthy" data-tl="May sakit">Not healthy</span></div>
             <div class="board-stat"><strong id="homeStatHealthy">0</strong><span data-en="Healthy" data-tl="Malusog">Healthy</span></div>
           </div>
         </div>
         <div class="board-dash">
-          <div class="board-lanes" id="homeBoardLanes" aria-busy="true"><span class="sr-only" role="status">Loading your scans...</span></div>
           <section class="board-spot" id="homeBoardSpot" aria-label="Selected scan" aria-live="polite" aria-busy="true"></section>
+          <div class="board-lanes" id="homeBoardLanes" aria-busy="true"><span class="sr-only" role="status">Loading your scans...</span></div>
+          <section class="board-recent" id="homeBoardRecent" aria-label="Recent scans"></section>
         </div>
       </section>
 
@@ -1156,7 +1157,7 @@
           </div>
           <div class="board-stats">
             <div class="board-stat"><strong id="staffStatTotalScans">0</strong><span>Field scans</span></div>
-            <div class="board-stat"><strong id="staffStatActiveOutbreaks">0</strong><span>Need severity review</span></div>
+            <div class="board-stat alert"><strong id="staffStatActiveOutbreaks">0</strong><span>Need severity review</span></div>
             <div class="board-stat"><strong id="staffStatTotalFarmers">0</strong><span>Registered farmers</span></div>
             <div class="board-stat"><strong id="staffStatHealthyRatio">100%</strong><span>Healthy crop index</span></div>
           </div>
@@ -1296,15 +1297,16 @@
           </div>
           <div class="board-stats">
             <div class="board-stat"><strong id="adminDashTotalScans">0</strong><span>Total scans</span><small><span id="adminDashTodayScans">0</span> today</small></div>
-            <div class="board-stat"><strong id="adminDashDetectedDiseases">0</strong><span>Not healthy</span><small id="adminDashOutbreakPercent"></small></div>
+            <div class="board-stat alert"><strong id="adminDashDetectedDiseases">0</strong><span>Not healthy</span><small id="adminDashOutbreakPercent"></small></div>
             <div class="board-stat"><strong id="adminDashHealthyLeaves">0</strong><span>Healthy</span><small id="adminDashHealthyRatio"></small></div>
             <div class="board-stat"><strong id="adminDashTotalUsers">0</strong><span>Users</span><small id="adminDashUserBreakdown"></small></div>
           </div>
         </div>
         <p class="dashboard-status" id="adminOverviewStatus" role="status" hidden></p>
         <div class="board-dash">
-          <div class="board-lanes" id="adminBoardLanes" aria-busy="true"><span class="sr-only" role="status">Loading your dashboard...</span></div>
           <section class="board-spot" id="adminBoardSpot" aria-label="Selected scan" aria-live="polite" aria-busy="true"></section>
+          <div class="board-lanes" id="adminBoardLanes" aria-busy="true"><span class="sr-only" role="status">Loading your dashboard...</span></div>
+          <section class="board-recent" id="adminBoardRecent" aria-label="Recent scans"></section>
         </div>
       </section>
 

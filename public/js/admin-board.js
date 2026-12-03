@@ -47,20 +47,23 @@ function renderBoard(prefix, totals, emptyTitle) {
 
   const container = document.getElementById(`${prefix}BoardLanes`);
   clearDataSkeleton(container);
-  container.innerHTML = lanes.map(lane => `
+  container.innerHTML = '<h2 class="board-panel-title">Scans by disease</h2>' + lanes.map(lane => `
     <section class="board-lane">
       <strong class="board-count">${lane.total}</strong>
       <div>
-        <h2>${lane.label}</h2>
+        <h3>${lane.label}</h3>
         <div class="board-meter${lane.key === 'healthy' ? ' healthy' : ''}" aria-hidden="true"><i style="width:${lane.total / max * 100}%"></i></div>
       </div>
-      <div class="board-thumbs">${lane.scans.slice(0, 4).map(scan => `
-        <button type="button" class="board-thumb" data-scan-id="${Number(scan.id)}" aria-pressed="false"
-          aria-label="Show ${escapeHtml(scan.disease_name)} scan, ${escapeHtml(scan.created_at)}" onclick="selectBoardScan(${Number(scan.id)})">
-          ${boardPhoto(scan)}<span>${escapeHtml(boardShortDate(scan))}</span>
-        </button>`).join('') || `<span class="board-muted">${lane.total ? 'No scans in the latest 10' : 'No scans yet'}</span>`}</div>
       <button type="button" class="board-btn" onclick="selectAndShowTreatment('${lane.key}')" aria-label="Open ${lane.label} guide">${lane.key === 'healthy' ? 'Care guide' : 'Treatment'}</button>
     </section>`).join('');
+
+  document.getElementById(`${prefix}BoardRecent`).innerHTML = boardScans.length ? `
+    <h2 class="board-panel-title">Recent scans</h2>
+    <div class="board-thumbs">${boardScans.slice(0, 10).map(scan => `
+      <button type="button" class="board-thumb" data-scan-id="${Number(scan.id)}" aria-pressed="false" onclick="selectBoardScan(${Number(scan.id)}, true)">
+        ${boardPhoto(scan)}
+        <span><strong>${escapeHtml(scan.disease_name)}</strong>${escapeHtml(boardShortDate(scan))}, ${formatConfidencePercent(scan.confidence)}</span>
+      </button>`).join('')}</div>` : '';
 
   if (boardScans.length) {
     selectBoardScan(boardScans[0].id);
@@ -98,7 +101,7 @@ function renderHomeBoard(records) {
   renderBoard('home', null, 'No scans yet');
 }
 
-function selectBoardScan(scanId) {
+function selectBoardScan(scanId, reveal = false) {
   const scan = boardScans.find(item => item.id === scanId);
   const admin = isAdminUser();
   const spot = document.getElementById(admin ? 'adminBoardSpot' : 'homeBoardSpot');
@@ -106,31 +109,40 @@ function selectBoardScan(scanId) {
   document.querySelectorAll('.board-thumb').forEach(button => {
     button.setAttribute('aria-pressed', String(Number(button.dataset.scanId) === scanId));
   });
+  const healthy = boardScanIsHealthy(scan);
+  const lane = BOARD_LANES.find(([key, , pattern]) => healthy ? key === 'healthy' : pattern.test(scan.disease_name || ''));
   clearDataSkeleton(spot);
   spot.innerHTML = `
     <div class="board-spot-photo">${boardPhoto(scan)}</div>
+    <div class="board-spot-info">
     <div>
-      ${scan === boardScans[0] ? '<span class="board-label">Latest scan</span>' : ''}
+      <span class="board-label">${scan === boardScans[0] ? 'Latest scan: ' : ''}${healthy ? 'healthy leaf' : 'not healthy leaf'}</span>
       <h2>${escapeHtml(scan.disease_name)}</h2>
       <em>${escapeHtml(scan.scientific_name)}</em>
     </div>
+    <div class="board-spot-actions">
+      ${lane ? `<button type="button" class="board-btn" onclick="selectAndShowTreatment('${lane[0]}')">${healthy ? 'Care guide' : 'See treatment'}</button>` : ''}
+      <button type="button" class="board-btn light" onclick="askOryAboutScan(${Number(scan.id)})">Ask Ory about this</button>
+      <button type="button" class="board-btn light" onclick="${admin ? 'openAdminScanPreview' : 'viewHistoryScanDetail'}(${Number(scan.id)})">View details</button>
+    </div>
     <dl>
-      <div><dt>Status</dt><dd>${boardScanIsHealthy(scan) ? 'Healthy leaf' : 'Not healthy leaf'}</dd></div>
       <div><dt>Confidence</dt><dd>${formatConfidencePercent(scan.confidence)}</dd></div>
       ${admin ? `<div><dt>Scanned by</dt><dd>${escapeHtml(scan.farmer_name)}</dd></div>
       <div><dt>Location</dt><dd>${escapeHtml(scan.location)}</dd></div>` : `<div><dt>Severity</dt><dd>${escapeHtml(scan.severity_text)}</dd></div>
       ${scan.local_only ? '<div><dt>Saved</dt><dd>On this device</dd></div>' : ''}`}
       <div class="wide"><dt>Date</dt><dd>${escapeHtml(scan.created_at)}</dd></div>
     </dl>
-    <div class="board-spot-actions">
-      <button type="button" class="board-btn" onclick="askOryAboutScan(${Number(scan.id)})">Ask Ory about this</button>
-      <button type="button" class="board-btn light" onclick="${admin ? 'openAdminScanPreview' : 'viewHistoryScanDetail'}(${Number(scan.id)})">View details</button>
     </div>`;
+  if (reveal) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    spot.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+  }
 }
 
 function renderAdminBoardMessage(message) {
   boardScans = [];
   document.getElementById('adminBoardTitle').textContent = 'Rice health overview';
+  document.getElementById('adminBoardRecent').innerHTML = '';
   ['adminBoardLanes', 'adminBoardSpot'].forEach((id, index) => {
     const element = document.getElementById(id);
     clearDataSkeleton(element);
