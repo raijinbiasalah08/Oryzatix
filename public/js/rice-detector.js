@@ -614,6 +614,16 @@ function showScreen(id, { freshScan = false } = {}) {
     el.style.removeProperty('display');
   }
 
+  // Fetch the scanning animation ahead of the upload, and play it only while a scan runs.
+  const scanAnimation = document.getElementById('scanAnimation');
+  if (scanAnimation && id === 'scan') scanAnimation.preload = 'auto';
+  if (scanAnimation && id === 'loading' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    scanAnimation.currentTime = 0;
+    scanAnimation.play().catch(() => { });
+  } else {
+    scanAnimation?.pause();
+  }
+
   const isAuth = AUTH_SCREENS.includes(id);
   setAuthMode(isAuth);
   setActiveSidebar(id);

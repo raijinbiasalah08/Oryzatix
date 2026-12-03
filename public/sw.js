@@ -1,5 +1,5 @@
 // Refresh the app shell and precache the shared visual system.
-const CACHE_NAME = 'oryzatix-pwa-v54';
+const CACHE_NAME = 'oryzatix-pwa-v55';
 const PRECACHE_ASSETS = [
     './manifest.json',
     './css/rice-detector.css',
@@ -36,6 +36,9 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
 
     if (url.pathname.includes('/models/') || url.pathname.includes('/litert/')) return;
+
+    // Browsers request video in ranges, which the cache cannot store.
+    if (url.pathname.endsWith('.mp4')) return;
 
     // Bypass dynamic APIs, auth tokens, Google OAuth, and storage uploads
     if (

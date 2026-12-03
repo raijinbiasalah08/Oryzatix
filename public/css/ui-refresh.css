@@ -587,9 +587,9 @@ button:disabled { cursor: not-allowed; }
 
 .scan-preview-frame {
   width: 100%;
-  height: clamp(160px, 40vh, 340px);
+  height: clamp(140px, 28vh, 340px);
   flex: none;
-  margin: 0 auto 20px;
+  margin: 0 auto 16px;
   background: var(--neutral-50);
 }
 #scanPhotoPreview {
@@ -598,14 +598,39 @@ button:disabled { cursor: not-allowed; }
   object-fit: contain;
 }
 #scanPhotoPreview:not([hidden]) { display: block; }
+@media (max-width: 768px) { #loading { margin-block: 12px; padding: 16px; } }
+/* Dark panel that continues the video's own background below its crop */
+.scan-animation { position: relative; overflow: hidden; border-radius: 14px; background: #030a05; }
+.scan-animation video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 408;
+  -webkit-mask-image: linear-gradient(#000 80%, transparent);
+  mask-image: linear-gradient(#000 80%, transparent);
+}
+.scan-animation::before, .scan-animation::after {
+  content: '';
+  position: absolute;
+  bottom: 14px;
+  width: 16px;
+  height: 16px;
+  border: solid #d5dbd2;
+}
+.scan-animation::before { left: 4%; border-width: 0 0 1px 1px; }
+.scan-animation::after { right: 4%; border-width: 0 1px 1px 0; }
 #loading .scan-analysis-status {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
+  gap: 16px;
   margin: 0;
+  padding: 10px 9% 34px;
+  color: #fff;
+  font-size: 18px;
+  white-space: nowrap;
 }
-.scan-analysis-leaf { width: 26px; height: 26px; color: var(--brand-green); }
+.scan-analysis-status i { position: relative; flex: 1; height: 2px; overflow: hidden; background: rgba(255, 255, 255, .25); }
+.scan-analysis-status i::after { content: ''; position: absolute; inset: 0 65% 0 0; background: #fff; }
 .severity-meter::before {
   width: var(--level-width, 0%);
   background: var(--level-color, transparent);
@@ -617,10 +642,7 @@ button:disabled { cursor: not-allowed; }
 .severity-meter[data-severity='severe'] { --level-width: 100%; --level-color: #ef5350; }
 
 @keyframes scan-photo-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes scan-leaf-sway {
-  from { transform: rotate(-8deg); }
-  to { transform: rotate(5deg); }
-}
+@keyframes scan-progress { to { transform: translateX(186%); } }
 @keyframes severity-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes workspace-enter {
   from { opacity: 0; transform: translateY(8px); }
@@ -630,10 +652,7 @@ button:disabled { cursor: not-allowed; }
   .screen.active { animation: workspace-enter 200ms var(--ui-ease); }
   #loading.screen.active { animation: none; }
   #loading.active #scanPhotoPreview { animation: scan-photo-in 180ms var(--ui-ease); }
-  #loading.active .scan-analysis-leaf {
-    transform-origin: 20% 85%;
-    animation: scan-leaf-sway 850ms ease-in-out infinite alternate;
-  }
+  #loading.active .scan-analysis-status i::after { animation: scan-progress 1.6s ease-in-out infinite alternate; }
   #results.new-scan-result .severity-meter:not([data-severity='unassessed'])::before {
     animation: severity-fill 220ms var(--ui-ease);
   }

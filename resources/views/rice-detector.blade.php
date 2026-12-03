@@ -779,12 +779,13 @@
         <div class="scan-preview-frame">
           <img id="scanPhotoPreview" alt="Selected leaf photo" hidden>
         </div>
-        <h2 class="scan-analysis-status" role="status">
-          <svg class="scan-analysis-leaf" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 20C3 13 8 6 21 3c-2 10-7 16-15 16M3 22 17 8"/>
-          </svg>
-          <span data-en="Analyzing leaf…" data-tl="Sinusuri ang dahon…">Analyzing leaf…</span>
-        </h2>
+        <div class="scan-animation">
+          <video id="scanAnimation" src="{{ asset('images/scanning-leaf.mp4') }}" poster="{{ asset('images/scanning-leaf.jpg') }}" width="960" height="408" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+          <h2 class="scan-analysis-status" role="status">
+            <span data-en="Scanning leaf…" data-tl="Sinusuri ang dahon…">Scanning leaf…</span>
+            <i aria-hidden="true"></i>
+          </h2>
+        </div>
       </section>
 
       <!-- ═══════════ SCREEN 7: DETECTION RESULTS ═══════════ -->
