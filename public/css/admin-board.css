@@ -2,7 +2,7 @@
    Scoped to signed-in admin, staff and farmer accounts; sign-in screens keep ui-refresh.css. */
 
 /* Hidden until the signed-in styles below place them. */
-.ory-rail, .ory-language, .ory-questions, .ory-attachment, .board-foot, .board-pill-photo, .board-group, .board-scan-tips { display: none; }
+.ory-rail, .ory-language, .ory-questions, .ory-attachment, .board-pill-photo, .board-group, .board-scan-tips { display: none; }
 
 body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   --ab-ground: #dfe8cf;
@@ -75,29 +75,16 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   .sidebar-nav-btn svg { display: none; }
   .sidebar-nav-btn:hover { background: var(--ab-surface); }
   .sidebar-nav-btn.active { background: var(--ab-lime); color: var(--ab-ink); }
-  .sidebar-nav-btn:focus-visible, .board-foot button:focus-visible { outline-color: var(--ab-ink) !important; }
+  .sidebar-nav-btn:focus-visible { outline-color: var(--ab-ink) !important; }
   .sidebar-nav-btn:focus-visible { outline-offset: -3px !important; }
-  /* Floating Ory keeps his animations and drag support; the footer below leaves his corner free. */
+  /* Floating Ory keeps his animations and drag support; the space below leaves his corner free. */
   .oryzatix-assistant-shortcut__intro { border-color: #c3cdaa; color: var(--ab-ink); font-size: 14px; font-weight: 600; }
   .oryzatix-assistant-shortcut__intro::after { border-color: #c3cdaa; }
   .oryzatix-assistant-shortcut:focus-visible { outline-color: var(--ab-ink) !important; }
 
-  .board-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    max-width: 1700px;
-    margin: 0 auto;
-    min-height: 136px;
-    padding: 0 200px 22px 26px;
-    color: var(--ab-ink);
-  }
-  &:has(#consultation.active) .board-foot { display: none; }
-  .board-foot button { border: 0; background: none; color: var(--ab-ink); font-size: 15px; cursor: pointer; }
-  &:not([data-user-role="admin"]) .for-admin { display: none; }
-  .board-foot .board-foot-link { min-height: 44px; text-decoration: underline; }
+  /* Room at the end of the page so Ory does not sit on the last controls. */
+  .web-main-workspace::after { content: ''; flex: none; height: 136px; }
+  &:has(#consultation.active) .web-main-workspace::after { display: none; }
 
   /* ── Buttons and page headings shared by every tab ── */
   .board-btn, .admin-add-btn {
@@ -532,14 +519,13 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
     .board-recent { order: 1; }
     .board-lanes { order: 2; }
     .disease-selector-bar { grid-template-columns: repeat(6, 150px); }
-    .board-foot { padding: 0 170px 24px 16px; }
     .ory-rail { display: none; }
     .board-scan-tips { order: 1; margin-top: 12px; }
   }
 }
 @media (max-width: 768px) {
   .web-app-shell.web-app-shell:not(.auth-mode) {
-    .board-foot { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+    .web-main-workspace::after { height: calc(152px + env(safe-area-inset-bottom, 0px)); }
     .web-page-content { padding-bottom: 20px; }
     &:has(#consultation.active) .web-page-content { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
     .history-stats { gap: 24px; }
@@ -569,8 +555,9 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
 }
 @media print {
   .web-app-shell.web-app-shell:not(.auth-mode) {
-    .web-sidebar, .web-topbar, .board-foot, .admin-tabs-bar, .admin-add-btn { display: none !important; }
+    .web-sidebar, .web-topbar, .admin-tabs-bar, .admin-add-btn { display: none !important; }
     &, .web-main-workspace { background: #fff; }
+    .web-main-workspace::after { display: none; }
     .admin-title :is(h2, p) { color: #000 !important; }
   }
 }

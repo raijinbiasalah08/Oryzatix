@@ -1650,10 +1650,6 @@
       </section>
 
     </div><!-- /.web-page-content -->
-    <footer class="board-foot">
-      <button type="button" class="board-foot-link for-admin" onclick="showScreen('admin-scans-logs')" data-en="View all detection records" data-tl="Tingnan ang lahat ng tala">View all detection records</button>
-      <button type="button" class="board-foot-link for-admin" onclick="showScreen('admin-reports')" data-en="Analytics" data-tl="Analytics">Analytics</button>
-    </footer>
   </main>
 
   <!-- ═══════════ MOBILE BOTTOM NAVIGATION ═══════════ -->
