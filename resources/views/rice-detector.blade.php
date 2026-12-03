@@ -1152,8 +1152,8 @@
       <section class="screen{{ $initialScreenId === 'staff-dashboard' ? ' active' : '' }}" id="staff-dashboard">
         <div class="board-head">
           <div class="board-head-title">
-            <h1 id="staffWelcomeTitle">Welcome back, field officer</h1>
-            <p><span id="staffWelcomeSubtitle">Monitor field scans and support rice farmers.</span> <span class="board-date"></span></p>
+            <h1 id="staffBoardTitle">Rice health overview</h1>
+            <p><span id="staffWelcomeTitle">Welcome back, field officer</span>. <span class="board-date"></span></p>
           </div>
           <div class="board-stats">
             <div class="board-stat"><strong id="staffStatTotalScans">0</strong><span>Field scans</span></div>
@@ -1162,6 +1162,11 @@
             <div class="board-stat"><strong id="staffStatHealthyRatio">100%</strong><span>Healthy crop index</span></div>
           </div>
           <button type="button" class="board-btn white" onclick="loadStaffDashboard()">Refresh data</button>
+        </div>
+        <div class="board-dash">
+          <section class="board-spot" id="staffBoardSpot" aria-label="Selected scan" aria-live="polite" aria-busy="true"></section>
+          <div class="board-lanes" id="staffBoardLanes" aria-busy="true"><span class="sr-only" role="status">Loading field scans...</span></div>
+          <section class="board-recent" id="staffBoardRecent" aria-label="Recent scans"></section>
         </div>
 
         <div class="staff-tabs-bar">

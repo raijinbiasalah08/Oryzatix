@@ -223,7 +223,7 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   .board-spot-info { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 12px 10px 8px 0; }
   .board-spot h2 { margin: 4px 0; font-size: clamp(26px, 2.5vw, 38px); font-weight: 700; line-height: 1.08; letter-spacing: -.035em; overflow-wrap: anywhere; }
   .board-spot em { color: var(--ab-soft-ink); font-size: 15px; }
-  .board-label { color: var(--ab-bad); font-size: 15px; font-weight: 600; }
+  .board-label { display: block; color: var(--ab-bad); font-size: 15px; font-weight: 600; }
   .board-label::first-letter { text-transform: uppercase; }
   .board-spot-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .board-spot-actions .board-btn { min-height: 50px; padding: 0 10px; font-size: 15px; }
@@ -247,7 +247,9 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   .board-muted, .board-empty { color: var(--ab-muted); font-size: 14px; }
 
   /* ── Staff dashboard ── */
-  .staff-tabs-bar { margin-bottom: 14px; }
+  .staff-tabs-bar { margin: 24px 0 14px; }
+  .board-spot .wide:has(.board-advice) { grid-column: 1 / -1; }
+  .board-spot .board-advice { max-height: 7.5em; overflow-y: auto; font-size: 15px; font-weight: 400; line-height: 1.5; }
   .staff-tab-btn svg { display: none; }
   .staff-data-table { border-collapse: separate; }
   .staff-data-table td:nth-child(2) :is(img, div > div) { width: 84px !important; height: 50px !important; border-radius: 8px !important; }

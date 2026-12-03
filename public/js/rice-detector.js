@@ -5721,7 +5721,7 @@ const ADMIN_DASHBOARD_VALUES = ['adminDashTotalUsers', 'adminDashTotalScans', 'a
 function showAdminDashboardError(message) {
   setAdminOverviewStatus(message);
   ADMIN_DASHBOARD_VALUES.forEach(id => setLoadedText(document.getElementById(id), '—'));
-  renderAdminBoardMessage('The disease board is unavailable right now.');
+  renderBoardMessage('admin', 'The disease board is unavailable right now.');
 }
 
 async function loadAdminDashboard() {
@@ -7016,6 +7016,8 @@ async function loadStaffDashboard() {
   const cardsContainer = document.getElementById('staffBarangayCardsContainer');
   if (needsDashboardPlaceholder('staff')) {
     ['staffStatTotalScans', 'staffStatActiveOutbreaks', 'staffStatTotalFarmers', 'staffStatHealthyRatio'].forEach(id => setTextSkeleton(document.getElementById(id), '48px', 'Loading field totals...'));
+    setDataSkeleton(document.getElementById('staffBoardLanes'), activitySkeletonMarkup(6, 'Loading field scans...'));
+    setDataSkeleton(document.getElementById('staffBoardSpot'), activitySkeletonMarkup(1, 'Loading latest scan...'));
     setDataSkeleton(tableBody, tableSkeletonMarkup(6, 5, 'Loading field surveillance records...', false));
     setDataSkeleton(cardsContainer, barangaySkeletonMarkup(3, 'Loading barangay surveillance data...'));
   }
@@ -7052,10 +7054,12 @@ async function loadStaffDashboard() {
         const badgeLoc = document.getElementById('staffLocationCountBadge');
         if (badgeLoc) badgeLoc.textContent = staffBarangayList.length;
 
+        renderStaffBoard(d);
         renderStaffScansTable(staffScansList);
         renderBarangayCards(staffBarangayList);
       } else {
         ['staffStatTotalScans', 'staffStatActiveOutbreaks', 'staffStatTotalFarmers', 'staffStatHealthyRatio'].forEach(id => setLoadedText(document.getElementById(id), '—'));
+        renderBoardMessage('staff', 'Field scans are unavailable right now.');
         clearDataSkeleton(tableBody);
         clearDataSkeleton(cardsContainer);
         if (tableBody) tableBody.innerHTML = '<tr><td colspan="6" class="empty-table-msg">Unable to load staff data. Extension access required.</td></tr>';
@@ -7064,6 +7068,7 @@ async function loadStaffDashboard() {
     })
     .catch(() => {
       ['staffStatTotalScans', 'staffStatActiveOutbreaks', 'staffStatTotalFarmers', 'staffStatHealthyRatio'].forEach(id => setLoadedText(document.getElementById(id), '—'));
+      renderBoardMessage('staff', 'Field scans are unavailable right now. Check your connection and try again.');
       clearDataSkeleton(tableBody);
       clearDataSkeleton(cardsContainer);
       if (tableBody) tableBody.innerHTML = '<tr><td colspan="6" class="empty-table-msg">Network error while fetching extension data.</td></tr>';

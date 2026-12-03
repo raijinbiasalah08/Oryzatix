@@ -22,7 +22,9 @@ function boardPhoto(scan) {
     : '<span class="board-no-photo">No photo</span>';
 }
 
-/* ── Dashboards. `prefix` is "admin" or "home". ── */
+/* ── Dashboards. `prefix` is "admin", "staff" or "home" (farmers and guests). ── */
+const boardPrefix = () => ({ admin: 'admin', agri_worker: 'staff' })[currentUser?.role] || 'home';
+
 function updateBoardDates() {
   document.querySelectorAll('.board-date').forEach(element => {
     element.textContent = new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
@@ -80,9 +82,19 @@ function renderAdminBoard(data) {
   renderBoard('admin', data.disease_distribution || {}, 'No disease detected yet');
 }
 
+/* Field scans from every farmer. Keeps the open scan selected after advice is saved or data is refreshed. */
+function renderStaffBoard(data) {
+  if (boardPrefix() !== 'staff') return;
+  const openId = Number(document.querySelector('#staffBoardRecent .board-thumb[aria-pressed="true"]')?.dataset.scanId);
+  boardScans = data.recent_scans || [];
+  const totals = Object.fromEntries(Object.entries(data.disease_counts || {}).map(([key, count]) => [key, { count }]));
+  renderBoard('staff', totals, 'No field scans yet');
+  if (openId) selectBoardScan(openId);
+}
+
 /* A person's own scan records use different field names from the admin overview. */
 function renderHomeBoard(records) {
-  if (isAdminUser()) return;
+  if (boardPrefix() !== 'home') return;
   boardScans = records.map(record => ({
     id: Number(record.id) || 0,
     image_url: record.image_url,
@@ -103,13 +115,18 @@ function renderHomeBoard(records) {
 
 function selectBoardScan(scanId, reveal = false) {
   const scan = boardScans.find(item => item.id === scanId);
-  const admin = isAdminUser();
-  const spot = document.getElementById(admin ? 'adminBoardSpot' : 'homeBoardSpot');
+  const prefix = boardPrefix();
+  const spot = document.getElementById(`${prefix}BoardSpot`);
   if (!scan || !spot) return;
   document.querySelectorAll('.board-thumb').forEach(button => {
     button.setAttribute('aria-pressed', String(Number(button.dataset.scanId) === scanId));
   });
   const healthy = boardScanIsHealthy(scan);
+  const details = {
+    admin: ['openAdminScanPreview', 'View details'],
+    staff: ['openStaffAdvisoryModal', scan.notes ? 'Edit advice' : 'Add advice'],
+    home: ['viewHistoryScanDetail', 'View details'],
+  }[prefix];
   const lane = BOARD_LANES.find(([key, , pattern]) => healthy ? key === 'healthy' : pattern.test(scan.disease_name || ''));
   clearDataSkeleton(spot);
   spot.innerHTML = `
@@ -123,14 +140,15 @@ function selectBoardScan(scanId, reveal = false) {
     <div class="board-spot-actions">
       ${lane ? `<button type="button" class="board-btn" onclick="selectAndShowTreatment('${lane[0]}')">${healthy ? 'Care guide' : 'See treatment'}</button>` : ''}
       <button type="button" class="board-btn light" onclick="askOryAboutScan(${Number(scan.id)})">Ask Ory about this</button>
-      <button type="button" class="board-btn light" onclick="${admin ? 'openAdminScanPreview' : 'viewHistoryScanDetail'}(${Number(scan.id)})">View details</button>
+      <button type="button" class="board-btn light" onclick="${details[0]}(${Number(scan.id)})">${details[1]}</button>
     </div>
     <dl>
       <div><dt>Confidence</dt><dd>${formatConfidencePercent(scan.confidence)}</dd></div>
-      ${admin ? `<div><dt>Scanned by</dt><dd>${escapeHtml(scan.farmer_name)}</dd></div>
+      ${prefix !== 'home' ? `<div><dt>Scanned by</dt><dd>${escapeHtml(scan.farmer_name)}</dd></div>
       <div><dt>Location</dt><dd>${escapeHtml(scan.location)}</dd></div>` : `<div><dt>Severity</dt><dd>${escapeHtml(scan.severity_text)}</dd></div>
       ${scan.local_only ? '<div><dt>Saved</dt><dd>On this device</dd></div>' : ''}`}
       <div class="wide"><dt>Date</dt><dd>${escapeHtml(scan.created_at)}</dd></div>
+      ${prefix === 'staff' && scan.notes ? `<div class="wide"><dt>Staff advice</dt><dd class="board-advice">${escapeHtml(scan.notes)}</dd></div>` : ''}
     </dl>
     </div>`;
   if (reveal) {
@@ -139,11 +157,11 @@ function selectBoardScan(scanId, reveal = false) {
   }
 }
 
-function renderAdminBoardMessage(message) {
+function renderBoardMessage(prefix, message) {
   boardScans = [];
-  document.getElementById('adminBoardTitle').textContent = 'Rice health overview';
-  document.getElementById('adminBoardRecent').innerHTML = '';
-  ['adminBoardLanes', 'adminBoardSpot'].forEach((id, index) => {
+  document.getElementById(`${prefix}BoardTitle`).textContent = 'Rice health overview';
+  document.getElementById(`${prefix}BoardRecent`).innerHTML = '';
+  [`${prefix}BoardLanes`, `${prefix}BoardSpot`].forEach((id, index) => {
     const element = document.getElementById(id);
     clearDataSkeleton(element);
     element.innerHTML = index ? '<h2>No scan to show</h2>' : `<p class="board-empty">${escapeHtml(message)}</p>`;
