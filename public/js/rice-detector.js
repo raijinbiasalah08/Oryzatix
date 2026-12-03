@@ -324,6 +324,13 @@ function setAuthToken(token) {
   } catch (e) { }
 }
 
+// The narrator key lives on Vercel, so deployed pages read aloud through their own origin.
+function narrationUrl() {
+  return (window.location.hostname || '').toLowerCase().endsWith('.vercel.app')
+    ? window.location.origin + '/api/v1/consultation/narrate'
+    : apiUrl('/consultation/narrate');
+}
+
 function authHeaders(extra = {}) {
   const token = getAuthToken();
   const headers = {
@@ -5148,7 +5155,7 @@ async function playNarrationClip(text, lang, btnElement, playbackToken) {
   let cancelPlayback = null;
 
   try {
-    const response = await fetch(apiUrl('/consultation/narrate'), {
+    const response = await fetch(narrationUrl(), {
       method: 'POST',
       credentials: 'include',
       headers: authHeaders({
