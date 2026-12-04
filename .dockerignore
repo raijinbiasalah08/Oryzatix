@@ -19,3 +19,6 @@ Tungro
 temp_docx_extract
 public/downloads/*
 *.log
+.venv-training
+.venv-benchmark
+outputs/benchmark-*

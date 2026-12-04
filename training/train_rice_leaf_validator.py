@@ -9,7 +9,6 @@ import hashlib
 import json
 import os
 import random
-import shutil
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -21,7 +20,6 @@ from PIL import Image, ImageFilter, ImageOps, UnidentifiedImageError
 
 PROJECT_ROOT = Path(__file__).absolute().parents[1]
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "storage" / "app" / "models"
-ASSET_DIR = PROJECT_ROOT / "oryzatix_app" / "assets" / "models"
 IMAGE_SIZE = 224
 SEED = 29
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -568,10 +566,6 @@ def finalize_validation(tf: Any, output_dir: Path, split_rows: list[dict[str, An
     }
     threshold_path = output_dir / "scan_validation_thresholds.json"
     threshold_path.write_text(json.dumps(thresholds, indent=2) + "\n", encoding="utf-8")
-    if output_dir.absolute() == DEFAULT_OUTPUT_DIR.absolute():
-        ASSET_DIR.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(validator_path, ASSET_DIR / validator_path.name)
-        shutil.copy2(threshold_path, ASSET_DIR / threshold_path.name)
     print("Rice-leaf validation metrics:", json.dumps(rice_metrics, sort_keys=True))
     print("Blur validation metrics:", json.dumps(blur_metrics, sort_keys=True))
     print("Binary held-out test:", json.dumps(test_metrics, sort_keys=True))

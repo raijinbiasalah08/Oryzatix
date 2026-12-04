@@ -66,6 +66,10 @@ def load_manifest(path):
         digest = hashlib.sha256(str(image.size).encode() + image.tobytes()).hexdigest()
         if digest in seen:
             raise ValueError(f'Record {number}: duplicate decoded image.')
+        if row.get('decoded_sha256') and digest != row['decoded_sha256']:
+            raise ValueError(f'Record {number}: source image differs from the reviewed manifest.')
+        if str(row['disease']).strip().lower() == 'healthy' and np.any(np.asarray(mask) == 2):
+            raise ValueError(f'Record {number}: review healthy label with symptomatic mask pixels.')
         seen.add(digest)
         if split == 'train':
             training_classes.update(np.unique(np.asarray(mask)).tolist())
@@ -86,10 +90,6 @@ def resized_pair(row):
 def area_percent(mask):
     leaf = np.count_nonzero(mask > 0)
     return 100.0 * np.count_nonzero(mask == 2) / leaf if leaf else None
-
-
-def band(area):
-    return 'mild' if area <= 25 else 'moderate' if area <= 60 else 'severe'
 
 
 def build_model(tf, weights='imagenet'):
@@ -136,72 +136,54 @@ def evaluate_tflite(tf, model_path, rows):
     interpreter.allocate_tensors()
     inp, out = interpreter.get_input_details()[0], interpreter.get_output_details()[0]
     tissue_confusion = np.zeros((3, 3), dtype=np.int64)
-    level_confusion = np.zeros((3, 3), dtype=np.int64)
-    levels = ('mild', 'moderate', 'severe')
-    level_ids = {level: index for index, level in enumerate(levels)}
-    level_records, disease_counts = [], {}
-    test_segmentation_images = 0
+    records = []
     for row in rows:
         if row['split'] != 'test':
             continue
-        test_segmentation_images += 1
-        image, truth = resized_pair(row)
+        source, mask = read_pair(row)
+        image = np.asarray(source.resize((SIZE, SIZE), Image.Resampling.BILINEAR), dtype=np.float32)
         interpreter.set_tensor(inp['index'], image[None])
         interpreter.invoke()
         probabilities = interpreter.get_tensor(out['index'])[0]
-        if probabilities.shape != (SIZE, SIZE, 3) or not np.isfinite(probabilities).all():
-            raise ValueError('Invalid exported model output.')
-        predicted = probabilities.argmax(axis=-1)
+        if (probabilities.shape != (SIZE, SIZE, 3) or not np.isfinite(probabilities).all()
+                or np.min(probabilities) < 0 or np.max(probabilities) > 1
+                or not np.allclose(probabilities.sum(axis=-1), 1, rtol=0, atol=.02)):
+            raise ValueError('Invalid exported segmentation probabilities.')
+        # Preserve the expert's full-resolution denominator and small lesions.
+        labels = Image.fromarray(probabilities.argmax(axis=-1).astype(np.uint8))
+        predicted = np.asarray(labels.resize(mask.size, Image.Resampling.NEAREST))
+        truth = np.asarray(mask, dtype=np.uint8)
         tissue_confusion += np.bincount((truth * 3 + predicted).ravel(), minlength=9).reshape(3, 3)
-        if str(row['disease']).strip().lower() == 'healthy':
-            continue
         reference_area, predicted_area = area_percent(truth), area_percent(predicted)
-        reference_level = band(reference_area) if reference_area is not None else None
-        predicted_level = band(predicted_area) if predicted_area is not None else None
-        agrees = reference_level is not None and predicted_level is not None and reference_level == predicted_level
-        level_records.append({'image': row['image'], 'disease': row['disease'],
-                              'reference_level': reference_level, 'predicted_level': predicted_level,
-                              'level_agrees': agrees})
-        counts = disease_counts.setdefault(row['disease'], {'correct': 0, 'total': 0, 'scorable': 0})
-        counts['total'] += 1
-        counts['correct'] += int(agrees)
-        if reference_level is not None and predicted_level is not None:
-            counts['scorable'] += 1
-            level_confusion[level_ids[reference_level], level_ids[predicted_level]] += 1
+        error = predicted_area - reference_area if predicted_area is not None else None
+        records.append({'image': row['image'], 'group_id': row['group_id'], 'disease': row['disease'],
+                        'reference_visible_affected_percent': reference_area,
+                        'predicted_visible_affected_percent': predicted_area,
+                        'error_percentage_points': error})
+
+    def summarize(selected):
+        errors = [r['error_percentage_points'] for r in selected if r['error_percentage_points'] is not None]
+        return {'test_images': len(selected), 'scorable_images': len(errors),
+                'no_predicted_leaf': len(selected) - len(errors),
+                'mean_absolute_error_percentage_points': float(np.mean(np.abs(errors))) if errors else None,
+                'mean_signed_error_percentage_points': float(np.mean(errors)) if errors else None}
 
     intersection = np.diag(tissue_confusion)
     union = tissue_confusion.sum(0) + tissue_confusion.sum(1) - intersection
-    for counts in disease_counts.values():
-        counts['level_agreement'] = counts['correct'] / counts['total'] if counts['total'] else None
-    level_metrics = {}
-    f1_values = []
-    for index, level in enumerate(levels):
-        tp = int(level_confusion[index, index])
-        precision = tp / int(level_confusion[:, index].sum()) if level_confusion[:, index].sum() else 0.0
-        recall = tp / int(level_confusion[index, :].sum()) if level_confusion[index, :].sum() else 0.0
-        f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
-        level_metrics[level] = {'precision': precision, 'recall': recall, 'f1': f1,
-                                'support': int(level_confusion[index].sum())}
-        f1_values.append(f1)
-    scored = int(level_confusion.sum())
-    agreement = sum(record['level_agrees'] is True for record in level_records)
+    leaf_union = tissue_confusion.sum() - tissue_confusion[0, 0]
     return {
         'status': 'candidate_not_approved_for_deployment',
-        'severity_test_images': len(level_records),
-        'segmentation_test_images': test_segmentation_images,
-        'scorable_severity_test_images': scored,
-        'unscorable_severity_test_images': len(level_records) - scored,
-        'severity_level_order': list(levels),
-        'severity_level_agreement_all_diseased_test_images': agreement / len(level_records) if level_records else None,
-        'severity_level_accuracy_on_scorable_images': float(np.trace(level_confusion) / scored) if scored else None,
-        'severity_macro_f1_on_scorable_images': float(np.mean(f1_values)) if scored else None,
-        'severity_confusion_rows_true_columns_predicted': level_confusion.tolist(),
-        'per_severity': level_metrics,
-        'per_disease': disease_counts,
+        'area_definition': '100 * visible symptomatic leaf pixels / total visible leaf pixels',
+        'disease_severity_grading': 'unassessed_pending_disease_specific_criteria',
+        'area_error_on_scorable_images': summarize(records),
+        'per_disease': {key: summarize([r for r in records if r['disease'] == key])
+                        for key in sorted({r['disease'] for r in records})},
+        'leaf_iou': float(tissue_confusion[1:, 1:].sum() / leaf_union) if leaf_union else None,
         'tissue_class_iou': [float(i / u) if u else None for i, u in zip(intersection, union)],
+        'tissue_confusion_true_by_predicted': tissue_confusion.tolist(),
         'tissue_class_order': ['background', 'unaffected_leaf', 'affected_leaf'],
         'model_sha256': hashlib.sha256(model_path.read_bytes()).hexdigest(),
-        'records': level_records,
+        'records': records,
     }
 
 

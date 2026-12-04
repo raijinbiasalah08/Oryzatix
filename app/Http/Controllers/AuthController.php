@@ -369,7 +369,8 @@ class AuthController extends Controller
             $response->setLastModified($user->updated_at);
         }
 
-        return $response->isNotModified($request);
+        $response->isNotModified($request);
+        return $response;
     }
 
     public function updateProfile(Request $request): JsonResponse

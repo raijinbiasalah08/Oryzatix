@@ -5,11 +5,12 @@ import hashlib
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import MagicMock
 
 import numpy as np
 from PIL import Image
 
-from train import area_percent, band, load_manifest
+from train import SIZE, area_percent, evaluate_tflite, load_manifest
 from prepare_batch import prepare
 
 
@@ -64,10 +65,37 @@ class SeverityDataTests(unittest.TestCase):
     def test_background_excluded_from_denominator(self):
         self.assertEqual(area_percent(np.array([[0, 0, 1, 2]])), 50)
         self.assertIsNone(area_percent(np.zeros((2, 2))))
-        self.assertEqual(band(25), 'mild')
-        self.assertEqual(band(25.01), 'moderate')
-        self.assertEqual(band(60), 'moderate')
-        self.assertEqual(band(60.01), 'severe')
+        self.assertEqual(area_percent(np.array([[0, 1, 1]])), 0)
+        self.assertEqual(area_percent(np.array([[0, 2, 2]])), 100)
+
+    def test_healthy_label_with_symptoms_requires_review(self):
+        self.rows[0]['disease'] = 'healthy'
+        with self.assertRaisesRegex(ValueError, 'healthy label'):
+            self.load()
+
+    def test_changed_image_invalidates_prior_mask_review(self):
+        self.rows[0]['decoded_sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'source image differs'):
+            self.load()
+
+    def test_export_evaluation_counts_visible_tissue_and_unscorable_predictions(self):
+        rows = self.load()
+        model_path = self.root / 'fixture.tflite'
+        model_path.write_bytes(b'fixture')
+        tf = MagicMock()
+        interpreter = tf.lite.Interpreter.return_value
+        interpreter.get_input_details.return_value = [{'index': 0}]
+        interpreter.get_output_details.return_value = [{'index': 1}]
+        with Image.open(rows[-1]['mask']) as mask:
+            resized = np.asarray(mask.resize((SIZE, SIZE), Image.Resampling.NEAREST))
+        for tissue, error, no_leaf in ((resized, 0.0, 0), (np.zeros_like(resized), None, 1)):
+            with self.subTest(no_leaf=no_leaf):
+                interpreter.get_tensor.return_value = np.eye(3, dtype=np.float32)[tissue][None]
+                report = evaluate_tflite(tf, model_path, rows)
+                self.assertEqual(report['records'][0]['reference_visible_affected_percent'], 25.0)
+                self.assertEqual(report['per_disease']['blast']['no_predicted_leaf'], no_leaf)
+                self.assertEqual(report['per_disease']['blast']['mean_absolute_error_percentage_points'], error)
+                self.assertEqual(report['leaf_iou'], 0.0 if no_leaf else 1.0)
 
     def test_batch_preserves_splits_and_requires_real_review(self):
         source = self.root / 'disease.csv'

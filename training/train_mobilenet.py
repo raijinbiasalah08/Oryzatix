@@ -394,13 +394,6 @@ def train(args: argparse.Namespace) -> None:
     shutil.copy2(candidate_checkpoint_path, args.output_dir / "best_mobilenetv2.keras")
     candidate_checkpoint_path.unlink()
 
-    if args.output_dir.absolute() == DEFAULT_OUTPUT_DIR.absolute():
-        app_model_dir = PROJECT_ROOT / "oryzatix_app" / "assets" / "models"
-        app_model_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(tflite_path, app_model_dir / tflite_path.name)
-        shutil.copy2(args.output_dir / "class_labels.json", app_model_dir / "class_labels.json")
-        print(f"Synced TensorFlow Lite model and labels to {app_model_dir}")
-
     print(f"Keras model: {final_model_path}")
     print(f"TensorFlow Lite model: {tflite_path}")
     print(f"Test accuracy: {metrics['test_accuracy']:.2%}")

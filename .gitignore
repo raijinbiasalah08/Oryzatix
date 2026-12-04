@@ -15,6 +15,9 @@
 /node_modules
 /.vercel
 /.venv-training
+/.venv-benchmark
+/outputs/benchmark-cache/
+__pycache__/
 /public/build
 /public/hot
 /public/litert

@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Log;
 
 class NarrationController extends Controller
 {
+    /** Short code for why ElevenLabs did not read, such as quota_exceeded. */
+    private ?string $elevenLabsReason = null;
+
     public function synthesize(Request $request)
     {
         $data = $request->validate([
@@ -32,6 +35,7 @@ class NarrationController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'The online narrator is not configured.',
+                'reason' => $this->elevenLabsReason,
             ], 503);
         }
 
@@ -44,6 +48,7 @@ class NarrationController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'The online narrator is not configured.',
+                'reason' => $this->elevenLabsReason,
             ], 503);
         }
 
@@ -99,6 +104,8 @@ class NarrationController extends Controller
         $apiKey = trim((string) config('services.elevenlabs.api_key'));
         $voice = trim((string) config("services.elevenlabs.voice_{$language}"));
         if ($apiKey === '' || !preg_match('/^[A-Za-z0-9]+$/', $voice)) {
+            $this->elevenLabsReason = 'no_key';
+
             return null;
         }
 
@@ -114,13 +121,17 @@ class NarrationController extends Controller
                 ]);
         } catch (ConnectionException $exception) {
             Log::warning('ElevenLabs narration request could not connect.', ['exception' => $exception::class]);
+            $this->elevenLabsReason = 'no_connection';
 
             return null;
         }
 
         if (!$response->successful() || $response->body() === '') {
             // 401: key or credits, 402: the voice needs a paid plan, 429: too many requests.
-            Log::warning('ElevenLabs narration request failed.', ['status' => $response->status()]);
+            $detail = $response->json('detail.status') ?? $response->json('detail.code');
+            $code = is_string($detail) && preg_match('/^[a-z_]{1,60}$/', $detail) ? $detail : 'unknown';
+            $this->elevenLabsReason = $response->status() . ' ' . $code;
+            Log::warning('ElevenLabs narration request failed.', ['reason' => $this->elevenLabsReason]);
 
             return null;
         }
