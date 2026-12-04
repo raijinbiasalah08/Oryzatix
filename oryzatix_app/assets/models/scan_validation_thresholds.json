@@ -2,19 +2,19 @@
   "schema_version": 1,
   "validator": "MobileNetV2 binary rice-leaf versus non-rice-image classifier",
   "rice_leaf": {
-    "threshold": 0.7783398926258087,
-    "threshold_policy": "midpoint between highest non-rice and lowest rice validation scores, including the held-out laptop keyboard challenge image",
-    "validation_rice_images": 601,
-    "validation_non_rice_images": 477,
-    "validation_true_positive": 601,
+    "threshold": 0.9,
+    "threshold_policy": "fixed 0.9: above every non-rice validation score and below every rice validation score, set high to leave margin for outdoor plant scenes; the 2026-12-04 banana/taro garden false positive scores 0.248",
+    "validation_rice_images": 710,
+    "validation_non_rice_images": 1084,
+    "validation_true_positive": 710,
     "validation_false_positive": 0,
     "validation_false_negative": 0,
-    "validation_true_negative": 477,
+    "validation_true_negative": 1084,
     "validation_rice_recall": 1.0,
     "validation_non_rice_specificity": 1.0,
-    "max_non_rice_validation_score": 0.590340256690979,
-    "min_rice_validation_score": 0.9663395285606384,
-    "validation_score_gap": 0.3759992718696594,
+    "max_non_rice_validation_score": 0.0012868536869063973,
+    "min_rice_validation_score": 0.9822660684585571,
+    "validation_score_gap": 0.9809792147716507,
     "separable_validation_scores": true,
     "operating_point_available": true,
     "calibration_split": "validation"
@@ -51,29 +51,30 @@
   },
   "binary_test": {
     "overall": {
-      "test_images": 1076,
-      "true_rice_images": 601,
-      "true_non_rice_images": 475,
+      "test_images": 1792,
+      "true_rice_images": 710,
+      "true_non_rice_images": 1082,
       "rice_recall": 1.0,
       "non_rice_specificity": 1.0,
       "non_rice_false_accepts": 0
     },
     "by_category": {
       "other_plant": {
-        "images": 475,
+        "images": 1082,
         "true_rice": 0,
         "accepted_as_rice": 0,
-        "rejected_or_inconclusive": 475,
+        "rejected_or_inconclusive": 1082,
         "false_rice_accepts": 0
       },
       "rice_leaf": {
-        "images": 601,
-        "true_rice": 601,
-        "accepted_as_rice": 601,
+        "images": 710,
+        "true_rice": 710,
+        "accepted_as_rice": 710,
         "rejected_or_inconclusive": 0,
         "false_rice_accepts": 0
       }
-    }
+    },
+    "threshold": 0.9
   },
   "hard_negative_validation": {
     "images": 2,
@@ -91,42 +92,29 @@
     },
     "note": "The held-out laptop keyboard is one independent object validation example. More varied object photos are needed to establish broad object rejection."
   },
-  "hard_negative_training_fit": {
-    "images": 2,
-    "rejected_by_trained_model": 2,
-    "false_rice_accepts": 0,
-    "by_category": {
-      "people": {
-        "images": 1,
-        "false_rice_accepts": 0
-      },
-      "objects": {
-        "images": 1,
-        "false_rice_accepts": 0
-      }
-    },
-    "note": "Training-fit diagnostic only; these examples are not an independent evaluation set."
-  },
   "data_counts": {
-    "rice_leaf": 4005,
-    "not_rice_leaf": 3168,
+    "rice_leaf": 4733,
+    "not_rice_leaf": 7218,
     "people": 2,
     "objects": 2,
-    "other_plant": 3164,
+    "other_plant": 7214,
     "ambiguous_exact_duplicates_excluded": 0
   },
   "split_counts": {
     "train": {
-      "rice_leaf": 2803,
-      "not_rice_leaf": 2216
+      "rice_leaf": 3313,
+      "not_rice_leaf": 5052
     },
     "validation": {
-      "rice_leaf": 601,
-      "not_rice_leaf": 477
+      "rice_leaf": 710,
+      "not_rice_leaf": 1084
     },
     "test": {
-      "rice_leaf": 601,
-      "not_rice_leaf": 475
+      "rice_leaf": 710,
+      "not_rice_leaf": 1082
     }
+  },
+  "data_sources": {
+    "deepweeds": "4,050 field photos (450 per class, seed 29) from DeepWeeds, CC BY 4.0, Olsen et al., Scientific Reports 9:2058 (2019)"
   }
 }
