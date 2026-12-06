@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import json
 import hashlib
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -276,9 +277,24 @@ def one_scan_at_a_time():
     except ImportError:  # Windows development machines
         yield
         return
-    with open(Path(tempfile.gettempdir()) / 'oryzatix-scan.lock', 'w') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    path = Path(tempfile.gettempdir()) / 'oryzatix-scan.lock'
+    try:
+        # Readable and writable by every account (the web server and start-up jobs differ).
+        descriptor = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
+    except OSError:
+        descriptor = None  # the lock only saves memory; a scan must never fail because of it
+    if descriptor is None:
         yield
+        return
+    try:
+        try:
+            os.fchmod(descriptor, 0o666)
+        except OSError:
+            pass  # another account created it; it already has the permissions it needs or we lock anyway
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(descriptor)
 
 
 def main() -> int:

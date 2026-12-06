@@ -38,7 +38,8 @@ php artisan view:cache || true
 
 # Give scans saved before severity percentages existed the same photo estimate.
 # Runs in the background so start-up is not delayed; finished scans are skipped next time.
-(sleep 30; php artisan scans:estimate-severity || true) >> /var/www/html/storage/logs/severity-backfill.log 2>&1 &
+# Run it as the web server's account so the files it creates stay usable by scans.
+(sleep 30; runuser -u www-data -- env ORYZATIX_PYTHON="${ORYZATIX_PYTHON:-/opt/oryzatix-ml/bin/python}" php artisan scans:estimate-severity || true) >> /var/www/html/storage/logs/severity-backfill.log 2>&1 &
 
 echo "[Oryzatix] Starting Apache web server on port ${PORT}..."
 "${ORYZATIX_PYTHON:-/opt/oryzatix-ml/bin/python}" /var/www/html/inference/check_scanner.py
