@@ -1742,7 +1742,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span>Account Role Category</span>
         </label>
-        <select id="adminNewRole" class="form-input-styled" required>
+        <select id="adminNewRole" class="form-input-styled" required onchange="syncAdminNewPhoneRequirement()">
           <option value="farmer">Registered Farmer</option>
           <option value="agri_worker">Agricultural Extension Worker / Staff</option>
           <option value="admin">Administrator / Researcher</option>
@@ -1758,9 +1758,10 @@
       <div class="form-group">
         <label>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
-          <span>Phone Number</span>
+          <span id="adminNewPhoneLabel">Phone Number <small>(optional)</small></span>
         </label>
-        <input type="tel" id="adminNewPhone" class="form-input-styled" placeholder="e.g. 0917 123 4567" autocomplete="tel" inputmode="tel" maxlength="30">
+        <input type="tel" id="adminNewPhone" class="form-input-styled" placeholder="e.g. 0917 123 4567" autocomplete="tel" inputmode="tel" maxlength="30" pattern="[0-9+\(\)\-\s]{7,30}" title="Use 7 or more digits, for example 0917 123 4567" aria-describedby="adminNewPhoneHint">
+        <small id="adminNewPhoneHint" style="display: block; margin-top: 4px; font-size: 11.5px; color: var(--neutral-500);" hidden>Farmers see this number on the Extension Staff page.</small>
       </div>
       <div class="form-group">
         <label>

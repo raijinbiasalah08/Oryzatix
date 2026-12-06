@@ -226,8 +226,10 @@ class AdminController extends Controller
             'password' => 'required|string|min:6',
             'role' => 'required|in:farmer,agri_worker,admin',
             'location' => 'nullable|string|max:255',
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s]{7,30}$/'],
+            // Farmers reach extension staff by phone, so staff accounts need one.
+            'phone' => ['nullable', 'required_if:role,agri_worker', 'string', 'max:30', 'regex:/^[0-9+()\-\s]{7,30}$/'],
         ], [
+            'phone.required_if' => 'Enter a phone number for extension staff accounts.',
             'email.regex' => 'Tanging valid na Gmail address (@gmail.com) ang pinapayagan.',
             'email.unique' => 'Ang Gmail address na ito ay rehistrado na.',
         ]);

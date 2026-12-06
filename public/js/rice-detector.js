@@ -8326,3 +8326,15 @@ function renderStaffDirectory() {
     ? matches.map(staffDirectoryCard).join('')
     : `<p class="staff-dir-empty">${staffDirectoryList.length ? 'No extension staff match your search.' : 'No extension staff accounts yet.'}</p>`;
 }
+
+/* Staff accounts need a phone number so farmers can call them. */
+function syncAdminNewPhoneRequirement() {
+  const isStaff = document.getElementById('adminNewRole')?.value === 'agri_worker';
+  const input = document.getElementById('adminNewPhone');
+  const label = document.getElementById('adminNewPhoneLabel');
+  const hint = document.getElementById('adminNewPhoneHint');
+  if (input) input.required = isStaff;
+  if (label) label.innerHTML = isStaff ? 'Phone Number <small>(required for staff)</small>' : 'Phone Number <small>(optional)</small>';
+  if (hint) hint.hidden = !isStaff;
+}
+document.getElementById('adminAddUserForm')?.addEventListener('reset', () => setTimeout(syncAdminNewPhoneRequirement));
