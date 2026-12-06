@@ -2137,29 +2137,22 @@
   </div>
 </div>
 
-<!-- Centered Logout Confirmation Modal -->
-<div class="modal-backdrop" id="modalLogoutConfirm">
-  <div class="modal-box logout-modal-box">
-    <div class="logout-modal-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-        <polyline points="16 17 21 12 16 7"/>
-        <line x1="21" y1="12" x2="9" y2="12"/>
-      </svg>
-    </div>
-    <h3 class="logout-modal-title" data-en="Sign Out from Oryzatix?" data-tl="Mag-sign Out sa Oryzatix?">Sign Out from Oryzatix?</h3>
-    <p class="logout-modal-desc" data-en="Are you sure you want to end your current session? You can sign back in anytime with your credentials." data-tl="Sigurado ka ba na nais mong mag-sign out? Maaari kang mag-sign in muli anumang oras gamit ang iyong account.">Are you sure you want to end your current session? You can sign back in anytime with your credentials.</p>
-    <div class="logout-modal-actions">
-      <button type="button" class="logout-btn-cancel" onclick="closeModal('modalLogoutConfirm')">
-        <span data-en="Cancel" data-tl="Kanselahin">Cancel</span>
-      </button>
-      <button type="button" class="logout-btn-confirm" id="confirmLogoutBtn" onclick="confirmLogoutAction()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-        </svg>
-        <span data-en="Yes, Sign Out" data-tl="Oo, Mag-sign Out">Yes, Sign Out</span>
-      </button>
-    </div>
+<!-- Sign-out confirmation: "Midnight field" account sheet -->
+<div class="modal-backdrop signout-backdrop" id="modalLogoutConfirm">
+  <div class="modal-box signout-card" role="dialog" aria-modal="true" aria-labelledby="signoutTitle" aria-describedby="signoutEmail">
+    <div class="signout-avatar-ring"><span class="signout-avatar" id="signoutAvatar">JD</span></div>
+    <h3 class="signout-title" id="signoutTitle">Sign out?</h3>
+    <p class="signout-email" id="signoutEmail"></p>
+    <dl class="signout-session">
+      <div><dt data-en="Device" data-tl="Device">Device</dt><dd id="signoutDevice">This browser</dd></div>
+      <div><dt data-en="Scans saved" data-tl="Naka-save na scan">Scans saved</dt><dd id="signoutScans">…</dd></div>
+    </dl>
+    <button type="button" class="signout-confirm" id="confirmLogoutBtn" onclick="confirmLogoutAction()">
+      <span data-en="Sign out" data-tl="Mag-sign out">Sign out</span>
+    </button>
+    <button type="button" class="signout-stay" id="signoutStayBtn" onclick="closeModal('modalLogoutConfirm')">
+      <span data-en="Stay signed in" data-tl="Manatiling naka-sign in">Stay signed in</span>
+    </button>
   </div>
 </div>
 

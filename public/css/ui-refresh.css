@@ -1542,3 +1542,32 @@ button:disabled { cursor: not-allowed; }
   }
   .overview-panels .health-distribution { grid-template-columns: minmax(95px, .8fr) minmax(0, 1.2fr); gap: 12px; }
 }
+
+/* Sign-out dialog: "Midnight field" account sheet */
+#modalLogoutConfirm.signout-backdrop { background: rgba(12, 20, 8, 0.62); backdrop-filter: blur(8px); }
+#modalLogoutConfirm .signout-card {
+  max-width: 360px !important; padding: 28px 24px 18px !important; border-radius: 26px !important;
+  background: #14200d radial-gradient(120% 70% at 50% 0%, #22341a 0%, #14200d 62%);
+  border: 1px solid #2c3a1f; color: #eef4dc; text-align: center;
+  box-shadow: 0 30px 70px rgba(5, 10, 3, 0.55), inset 0 1px 0 rgba(216, 239, 115, 0.08);
+  animation: signoutRise 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes signoutRise { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+.signout-avatar-ring { width: 76px; height: 76px; margin: 0 auto 14px; padding: 4px; border-radius: 50%; border: 2px solid #d8ef73; box-shadow: 0 0 0 6px rgba(216, 239, 115, 0.08); }
+.signout-avatar { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; background: #3d6a10; color: #fff; font-size: 22px; font-weight: 700; }
+.signout-title { margin: 0; font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 700; color: #f4f8e6; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.signout-email { margin: 4px 0 18px; color: #a9b892; font-size: 13.5px; overflow-wrap: anywhere; }
+.signout-email:empty { display: none; }
+.signout-session { margin: 0 0 20px; padding: 6px 0; border-block: 1px solid #2c3a1f; font-size: 13.5px; }
+.signout-session > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 2px; }
+.signout-session dt { color: #a9b892; }
+.signout-session dd { margin: 0; color: #eef4dc; font-weight: 600; text-align: right; }
+.signout-confirm, .signout-stay { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border: 0; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.15s ease, transform 0.15s ease; }
+.signout-confirm { background: #d8ef73; color: #14200d; }
+.signout-confirm:hover { background: #e4f59a; }
+.signout-confirm:active { transform: scale(0.98); }
+.signout-confirm:disabled { cursor: wait; opacity: 0.8; }
+.signout-stay { margin-top: 6px; background: transparent; color: #d8ef73; }
+.signout-stay:hover { background: rgba(216, 239, 115, 0.08); }
+.signout-confirm:focus-visible, .signout-stay:focus-visible { outline: 2px solid #d8ef73; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { #modalLogoutConfirm .signout-card { animation: none; } }

@@ -911,6 +911,9 @@ function openModal(modalId) {
     if (modalId === 'modalMobileConnect') {
       renderMobileConnectQr();
     }
+    if (modalId === 'modalLogoutConfirm') {
+      prepareSignoutDialog();
+    }
     if (modalId === 'modalEditProfile' && currentUser) {
       selectedProfilePhotoFile = null;
       removeProfilePhotoFlag = false;
@@ -2587,7 +2590,7 @@ async function confirmLogoutAction() {
   const btn = document.getElementById('confirmLogoutBtn');
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = '<span class="loading-spinner-sm"></span> Signing Out...';
+    btn.innerHTML = '<span class="loading-spinner-sm"></span> Signing out…';
   }
 
   const wasGuest = isGuestMode();
@@ -2616,7 +2619,7 @@ async function confirmLogoutAction() {
       closeModal('modalLogoutConfirm');
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Yes, Sign Out</span>';
+        btn.innerHTML = `<span>${signoutInTagalog() ? 'Mag-sign out' : 'Sign out'}</span>`;
       }
       showScreen('login');
   };
@@ -8338,3 +8341,70 @@ function syncAdminNewPhoneRequirement() {
   if (hint) hint.hidden = !isStaff;
 }
 document.getElementById('adminAddUserForm')?.addEventListener('reset', () => setTimeout(syncAdminNewPhoneRequirement));
+
+
+function signoutInTagalog() {
+  return (document.getElementById('uiLanguage')?.value || localStorage.getItem('oryzatix_ui_lang')) === 'tagalog';
+}
+
+/* ── Sign-out dialog: who is signing out, on which device, and what stays saved ── */
+function signoutDeviceLabel() {
+  const ua = navigator.userAgent || '';
+  const platform = /Android/i.test(ua) ? 'Android'
+    : /iPhone|iPad|iPod/i.test(ua) ? 'iPhone / iPad'
+    : /Windows/i.test(ua) ? 'Windows'
+    : /Mac OS X|Macintosh/i.test(ua) ? 'Mac'
+    : /Linux/i.test(ua) ? 'Linux' : '';
+  const tl = signoutInTagalog();
+  return (tl ? 'Ang browser na ito' : 'This browser') + (platform ? ` · ${platform}` : '');
+}
+
+async function prepareSignoutDialog() {
+  const tl = signoutInTagalog();
+  const user = currentUser || {};
+  const guest = isGuestMode();
+  const name = guest ? (tl ? 'Bisita' : 'Guest') : (user.name || '');
+  const firstName = name.split(' ')[0];
+  const initials = (name || 'O').split(' ').map(part => part[0]).join('').slice(0, 2).toUpperCase();
+  const title = document.getElementById('signoutTitle');
+  const email = document.getElementById('signoutEmail');
+  const avatar = document.getElementById('signoutAvatar');
+  const scans = document.getElementById('signoutScans');
+  const device = document.getElementById('signoutDevice');
+  if (title) title.textContent = tl ? `Mag-sign out${firstName ? ', ' + firstName : ''}?` : `Sign out${firstName ? ', ' + firstName : ''}?`;
+  if (email) email.textContent = guest ? (tl ? 'Guest mode' : 'Guest mode') : (user.email || '');
+  if (avatar) {
+    if (!guest && user.avatar_url) setUserAvatarImage(avatar, user.avatar_url, initials);
+    else avatar.textContent = initials;
+  }
+  if (device) device.textContent = signoutDeviceLabel();
+  setTimeout(() => document.getElementById('signoutStayBtn')?.focus(), 50);
+
+  if (!scans) return;
+  scans.textContent = '…';
+  const say = count => {
+    if (guest) return tl ? `${count} sa device na ito lang` : `${count}, on this device only`;
+    if (!count) return tl ? 'Wala pa' : 'None yet';
+    return tl ? `${count}, naka-sync lahat` : `${count}, all synced`;
+  };
+  try {
+    if (guest) {
+      scans.textContent = say((await readGuestScanRecords()).length);
+      return;
+    }
+    const response = await fetch(apiUrl('/dashboard/stats'), { credentials: 'include', headers: authHeaders() });
+    const data = await response.json();
+    if (!response.ok || !data?.success) throw new Error('unavailable');
+    scans.textContent = say(Number(data.stats?.total_scans) || 0);
+  } catch (_) {
+    scans.textContent = tl ? 'Naka-save sa iyong account' : 'Saved to your account';
+  }
+}
+
+// Enter confirms while the sign-out dialog is open (Escape already closes it).
+window.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || !document.getElementById('modalLogoutConfirm')?.classList.contains('show')) return;
+  if (document.activeElement?.id === 'signoutStayBtn') return;
+  event.preventDefault();
+  confirmLogoutAction();
+});
