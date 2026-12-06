@@ -14,8 +14,12 @@ it('runs a real keyboard image through the guest upload scanner', function () {
 it('returns the deployed disease label and the experimental severity for a guest photo', function () {
     $image = new UploadedFile(public_path('images/diseases/sheath_blight.jpg'),
         'rice.jpg', 'image/jpeg', null, true);
-    $this->post('/api/v1/rice-detector/upload', ['guest_mode' => '1', 'image' => $image],
-        ['Accept' => 'application/json'])->assertOk()
+    $response = $this->post('/api/v1/rice-detector/upload', ['guest_mode' => '1', 'image' => $image],
+        ['Accept' => 'application/json']);
+    $percentage = $response->json('scan.severity_percentage');
+    $band = ['mild' => [0, 25], 'moderate' => [25, 60], 'severe' => [60, 100]][$response->json('scan.severity')];
+    expect($percentage)->toBeFloat()->toBeGreaterThanOrEqual($band[0])->toBeLessThanOrEqual($band[1]);
+    $response->assertOk()
         ->assertJsonPath('recognized', true)->assertJsonPath('rice_leaf_validated', true)
         ->assertJsonPath('saved', false)->assertJsonPath('scan.disease_key', 'sheath_blight')
         ->assertJsonPath('scan.analysis_source', 'mobilenet_v2')

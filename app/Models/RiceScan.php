@@ -21,6 +21,7 @@ class RiceScan extends Model
         'confidence',
         'severity',
         'severity_source',
+        'severity_percentage',
         'notes',
         'treatment_recommendation',
     ];
@@ -29,6 +30,7 @@ class RiceScan extends Model
     {
         return [
             'confidence' => 'decimal:2',
+            'severity_percentage' => 'float',
             'treatment_recommendation' => 'array',
         ];
     }

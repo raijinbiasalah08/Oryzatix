@@ -1375,6 +1375,9 @@ class RiceScanController extends Controller
             $severity = $severityEstimate['level'];
             $severityStatus = 'model_estimated';
         }
+        $severityPercentage = $severityStatus === 'model_estimated'
+            ? $this->estimatedSeverityPercentage($severityEstimate['percentage'] ?? null, $severity)
+            : null;
 
         // The photo estimate has no expert-reviewed severity calibration.
         // Level-specific guidance becomes available after a manual assessment.
@@ -1423,6 +1426,7 @@ class RiceScanController extends Controller
                     'confidence' => $confidence !== null ? round($confidence, 2) : null,
                     'severity' => $severity,
                     'severity_source' => $severityStatus === 'model_estimated' ? 'model_estimated' : null,
+                    'severity_percentage' => $severityPercentage,
                     'treatment_recommendation' => $treatments,
                 ]);
                 $scanId = $scan->id;
@@ -1475,6 +1479,7 @@ class RiceScanController extends Controller
                     default => null,
                 },
                 'affected_percentage' => null,
+                'severity_percentage' => $severityPercentage,
                 'severity_class' => $severity . '-bg',
                 'severity_model_version' => $severityStatus === 'model_estimated' ? 'severity_experimental_v1' : null,
                 'image_url' => $imageUrl,
@@ -1563,6 +1568,9 @@ class RiceScanController extends Controller
                         },
                         'severity_model_version' => $estimated ? 'severity_experimental_v1' : null,
                         'affected_percentage' => null,
+                        'severity_percentage' => $estimated
+                            ? $this->estimatedSeverityPercentage($scan->severity_percentage, $scan->severity)
+                            : null,
                         'severity_class' => $severityClass,
                         'image_url' => $scanImageUrl,
                         'treatments' => $scanTreatments,
@@ -1589,6 +1597,7 @@ class RiceScanController extends Controller
             'severity' => 'required|in:mild,moderate,severe,unassessed',
             'source' => 'sometimes|in:user_assessed,model_estimated',
             'model_version' => 'required_if:source,model_estimated|in:severity_experimental_v1',
+            'percentage' => 'sometimes|nullable|numeric|between:0,100',
         ]);
         $scan = RiceScan::where('user_id', $userId)->findOrFail($id);
         if ($this->diseaseKeyFromName($scan->disease_name) === 'healthy' || (!$scan->disease_name && $scan->severity === 'healthy')) {
@@ -1598,7 +1607,11 @@ class RiceScanController extends Controller
         if ($source === 'model_estimated' && $data['severity'] === 'unassessed') {
             return response()->json(['message' => 'A model estimate must contain a severity category.'], 422);
         }
-        $updates = ['severity' => $data['severity'], 'severity_source' => $data['severity'] === 'unassessed' ? null : $source];
+        $updates = ['severity' => $data['severity'], 'severity_source' => $data['severity'] === 'unassessed' ? null : $source,
+            // A manual level replaces the photo estimate, so its percentage no longer applies.
+            'severity_percentage' => $source === 'model_estimated'
+                ? $this->estimatedSeverityPercentage($data['percentage'] ?? null, $data['severity'])
+                : null];
         $query = RiceScan::whereKey($id)->where('user_id', $userId);
         if ($source === 'model_estimated') {
             // Check provenance on the write so a late estimate cannot replace a manual assessment.
@@ -1608,7 +1621,26 @@ class RiceScanController extends Controller
         $scan->refresh();
         return response()->json(['success' => true, 'severity' => $scan->severity,
             'severity_status' => $scan->severity === 'unassessed' ? 'unassessed' : $scan->severity_source,
-            'severity_model_version' => $scan->severity_source === 'model_estimated' ? 'severity_experimental_v1' : null]);
+            'severity_model_version' => $scan->severity_source === 'model_estimated' ? 'severity_experimental_v1' : null,
+            'severity_percentage' => $scan->severity_source === 'model_estimated'
+                ? $this->estimatedSeverityPercentage($scan->severity_percentage, $scan->severity)
+                : null]);
+    }
+
+    /** A model's affected-leaf percentage, kept only when it lies inside the level it reported. */
+    private function estimatedSeverityPercentage(mixed $value, ?string $level): ?float
+    {
+        if (!is_numeric($value)) {
+            return null;
+        }
+        $percentage = round((float) $value, 1);
+        $bands = ['mild' => [0, 25], 'moderate' => [25, 60], 'severe' => [60, 100]];
+        if (!isset($bands[$level])) {
+            return null;
+        }
+        [$low, $high] = $bands[$level];
+        // Inclusive bounds: rounding to one decimal can put a value just past a level on its boundary.
+        return $percentage >= $low && $percentage <= $high ? $percentage : null;
     }
 
     public function destroy($id): JsonResponse
@@ -1813,6 +1845,9 @@ class RiceScanController extends Controller
                 'confidence' => $scan->confidence !== null ? number_format((float) $scan->confidence, 1) : null,
                 'severity' => $scan->severity === 'healthy' ? 'healthy' : (in_array($scan->severity_source, ['user_assessed', 'model_estimated'], true) ? $scan->severity : 'unassessed'),
                 'severity_status' => $scan->severity === 'healthy' ? 'not_applicable' : (in_array($scan->severity_source, ['user_assessed', 'model_estimated'], true) ? $scan->severity_source : 'unassessed'),
+                'severity_percentage' => $scan->severity_source === 'model_estimated'
+                    ? $this->estimatedSeverityPercentage($scan->severity_percentage, $scan->severity)
+                    : null,
                 'time' => $scan->created_at->format('g:i A'),
                 'date' => $scan->created_at->format('M j, Y'),
                 'image_url' => $imageUrl,

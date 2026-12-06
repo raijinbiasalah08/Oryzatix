@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { severityFromProbabilities, SEVERITY_HASH } from '../resources/js/severity-estimate.js';
+import { severityFromProbabilities, severityMeasureFromProbabilities, SEVERITY_HASH } from '../resources/js/severity-estimate.js';
 
 function pixels(affected, channelFirst = false, leaf = 1000) {
     const size = 224 * 224;
@@ -18,6 +18,12 @@ test('severity boundaries exclude background in both tensor layouts', () => {
         for (const [affected, expected] of [[250, 'mild'], [251, 'moderate'], [600, 'moderate'], [601, 'severe']]) {
             assert.equal(severityFromProbabilities(pixels(affected, channelFirst), channelFirst), expected);
         }
+    }
+});
+test('the estimate reports the affected share of the leaf inside its level', () => {
+    for (const channelFirst of [false, true]) {
+        assert.deepEqual(severityMeasureFromProbabilities(pixels(120, channelFirst), channelFirst), { level: 'mild', percentage: 12 });
+        assert.deepEqual(severityMeasureFromProbabilities(pixels(251, channelFirst), channelFirst), { level: 'moderate', percentage: 25.1 });
     }
 });
 test('empty, non-symptomatic, insufficient, malformed masks stay unassessed', () => {

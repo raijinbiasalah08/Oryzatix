@@ -43,16 +43,48 @@ export function getScanSeverity(scan) {
 
     const source = scan.severity_status ?? scan.severity_source;
     if (source === 'expert_validated') {
-        const rawArea = scan.affected_percentage;
-        const area = typeof rawArea === 'number' || (typeof rawArea === 'string' && rawArea.trim()) ? Number(rawArea) : NaN;
-        if (Number.isFinite(area) && area >= 0 && area <= 100) {
-            return { level: area <= 25 ? 'mild' : area <= 60 ? 'moderate' : 'severe', source };
+        const area = percentValue(scan.affected_percentage);
+        if (area !== null) {
+            return { level: area <= 25 ? 'mild' : area <= 60 ? 'moderate' : 'severe', source, percentage: area };
         }
     }
     if (['user_assessed', 'expert_validated', 'model_estimated'].includes(source) && ['mild', 'moderate', 'severe'].includes(level)) {
-        return { level, source };
+        const estimate = source === 'model_estimated' ? percentValue(scan.severity_percentage) : null;
+        const [low, high] = SEVERITY_BANDS[level];
+        return estimate !== null && estimate >= low && estimate <= high
+            ? { level, source, percentage: estimate }
+            : { level, source };
     }
     return { level: 'unassessed', source: 'unassessed' };
+}
+
+const SEVERITY_BANDS = { mild: [0, 25], moderate: [25, 60], severe: [60, 100] };
+
+function percentValue(raw) {
+    if (raw === null || raw === undefined || String(raw).trim() === '') return null;
+    const value = Number(raw);
+    return Number.isFinite(value) && value >= 0 && value <= 100 ? value : null;
+}
+
+/** Where the severity line ends: the recorded percentage, else the level's upper limit. */
+export function severityLineWidth({ level, percentage }) {
+    if (!SEVERITY_BANDS[level]) return 0;
+    return percentage ?? SEVERITY_BANDS[level][1];
+}
+
+/** The readout: level plus its percentage ("Mild · about 12%") or range ("Mild · up to 25%"). */
+export function severityReadout(severity, lang) {
+    const label = scanSeverityLabel(severity, lang);
+    if (!SEVERITY_BANDS[severity.level]) return label;
+    const tl = lang === 'tagalog';
+    if (severity.percentage !== undefined) {
+        const rounded = Math.round(severity.percentage);
+        const shown = (severity.source === 'model_estimated' ? Math.max(1, rounded) : rounded) + '%';
+        return `${label} · ${severity.source === 'model_estimated' ? (tl ? 'mga ' : 'about ') : ''}${shown}`;
+    }
+    const ranges = tl ? { mild: 'hanggang 25%', moderate: '26–60%', severe: 'higit 60%' }
+        : { mild: 'up to 25%', moderate: '26–60%', severe: 'over 60%' };
+    return `${label} · ${ranges[severity.level]}`;
 }
 
 export function scanSeverityLabel({ level }, lang) {

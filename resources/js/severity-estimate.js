@@ -5,8 +5,12 @@ function levelForFraction(fraction) {
     return fraction <= 0.25 ? 'mild' : fraction <= 0.60 ? 'moderate' : 'severe';
 }
 
-// Only the category leaves this function. Pixel ratios are not user-facing measurements.
 export function severityFromProbabilities(values, channelFirst = false) {
+    return severityMeasureFromProbabilities(values, channelFirst)?.level ?? null;
+}
+
+// Level plus the estimated percent of the leaf affected (experimental, not expert-validated).
+export function severityMeasureFromProbabilities(values, channelFirst = false) {
     const pixels = 224 * 224;
     if (values?.length !== pixels * 3) return null;
     let leaf = 0;
@@ -36,5 +40,6 @@ export function severityFromProbabilities(values, channelFirst = false) {
     const possibleLeaf = leaf + ambiguous;
     const low = levelForFraction(affected / possibleLeaf);
     const high = levelForFraction((affected + ambiguous) / possibleLeaf);
-    return low === high ? low : null;
+    // affected / leaf lies between those bounds, so the percentage always falls inside the level.
+    return low === high ? { level: low, percentage: Math.round(1000 * affected / leaf) / 10 } : null;
 }

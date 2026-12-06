@@ -57,3 +57,26 @@ it('labels experimental estimates in history and uses a later manual assessment 
     expect($manual['severity_label'])->toBe('Mild (manual)')
         ->and($manual['treatments']['level_info']['severity'])->toBe('mild');
 });
+
+it('keeps the estimated affected percentage only for model estimates inside their level', function () {
+    $user = User::factory()->create();
+    Sanctum::actingAs($user);
+    $scan = RiceScan::create(['user_id' => $user->id, 'image_path' => 'scans/test.jpg',
+        'disease_name' => 'Leaf Blast', 'confidence' => 90, 'severity' => 'unassessed']);
+    $url = '/api/v1/rice-detector/scan/'.$scan->id.'/severity';
+    $estimate = ['source' => 'model_estimated', 'model_version' => 'severity_experimental_v1'];
+    $history = fn () => collect($this->getJson('/api/v1/rice-detector/history')->assertOk()->json('scans'))->flatten(1)->first();
+
+    $this->patchJson($url, ['severity' => 'mild', 'percentage' => 12.36] + $estimate)
+        ->assertOk()->assertJsonPath('severity_percentage', 12.4);
+    expect($history()['severity_percentage'])->toBe(12.4);
+
+    $this->patchJson($url, ['severity' => 'mild', 'percentage' => 70] + $estimate)
+        ->assertOk()->assertJsonPath('severity_percentage', null);
+    $this->patchJson($url, ['severity' => 'mild', 'percentage' => 101] + $estimate)->assertUnprocessable();
+
+    $this->patchJson($url, ['severity' => 'moderate', 'percentage' => 40] + $estimate)->assertOk();
+    $this->patchJson($url, ['severity' => 'severe'])->assertOk()->assertJsonPath('severity_percentage', null);
+    expect($scan->fresh()->severity_percentage)->toBeNull()
+        ->and($history()['severity_percentage'])->toBeNull();
+});

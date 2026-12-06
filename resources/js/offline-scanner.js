@@ -1,5 +1,5 @@
 import { loadAndCompile, loadLiteRt, Tensor } from '@litertjs/core';
-import { SEVERITY_VERSION, SEVERITY_HASH, severityFromProbabilities } from './severity-estimate';
+import { SEVERITY_VERSION, SEVERITY_HASH, severityMeasureFromProbabilities } from './severity-estimate';
 
 const IMAGE_SIZE = 224;
 const SUPPORTED_DISEASES = new Set([
@@ -48,8 +48,8 @@ async function estimateSeverity(file, diseaseKey, preparedPixels = null) {
         }
         const { model, shape, channelFirst } = await severityModelPromise;
         const rgba = preparedPixels || await decodeToPixels(file);
-        const level = severityFromProbabilities(await invoke(model, rgba, shape), channelFirst);
-        return level ? { level, source: 'model_estimated', version: SEVERITY_VERSION } : null;
+        const measured = severityMeasureFromProbabilities(await invoke(model, rgba, shape), channelFirst);
+        return measured ? { ...measured, source: 'model_estimated', version: SEVERITY_VERSION } : null;
     } catch (error) {
         console.warn('Experimental severity unavailable:', error);
         return null;

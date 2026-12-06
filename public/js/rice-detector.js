@@ -3070,21 +3070,30 @@ function canUseSeverityForGuidance(scan) {
   return severitySource(scan) !== 'model_estimated' && resolvedSeverityLevel(scan) !== null;
 }
 
-// Share of the leaf affected: an agriculturist's measured value, otherwise the level's range.
+// Share of the leaf affected: an agriculturist's measurement, else the photo estimate, else the level's range.
 const SEVERITY_LIMITS = { mild: 25, moderate: 60, severe: 100 };
+
+function percentValue(raw) {
+  if (raw === null || raw === undefined || String(raw).trim() === '') return null;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 && value <= 100 ? value : null;
+}
 
 function severityPercent(scan, level) {
   if (!level) return null;
-  const area = Number(scan && scan.affected_percentage);
-  if (severitySource(scan) === 'expert_validated' && String(scan.affected_percentage ?? '').trim()
-      && Number.isFinite(area) && area >= 0 && area <= 100) {
-    return { width: area, exact: Math.round(area) + '%' };
+  const source = severitySource(scan);
+  const measured = source === 'expert_validated' ? percentValue(scan.affected_percentage) : null;
+  if (measured !== null) return { width: measured, exact: Math.round(measured) + '%' };
+  const estimated = source === 'model_estimated' ? percentValue(scan.severity_percentage) : null;
+  const low = { mild: 0, moderate: 25, severe: 60 }[level];
+  if (estimated !== null && estimated >= low && estimated <= SEVERITY_LIMITS[level]) {
+    return { width: estimated, exact: Math.max(1, Math.round(estimated)) + '%', estimated: true };
   }
   return { width: SEVERITY_LIMITS[level], exact: null };
 }
 
 function severityPercentText(level, percent, lang) {
-  if (percent.exact) return percent.exact;
+  if (percent.exact) return (percent.estimated ? (lang === 'tagalog' ? 'mga ' : 'about ') : '') + percent.exact;
   const ranges = lang === 'tagalog'
     ? { mild: 'hanggang 25%', moderate: '26–60%', severe: 'higit 60%' }
     : { mild: 'up to 25%', moderate: '26–60%', severe: 'over 60%' };

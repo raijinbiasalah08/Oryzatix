@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { getScanSeverity, getScanTreatments, scanSeverityLabel } from '../resources/js/utils/diseases.js';
+import { getScanSeverity, getScanTreatments, scanSeverityLabel, severityLineWidth, severityReadout } from '../resources/js/utils/diseases.js';
 
 const saved = {
     disease_key: 'blast', severity: 'severe',
@@ -31,8 +31,22 @@ test('recorded user and expert assessments retain their origin and matching guid
     assert.deepEqual(getScanSeverity(user), { level: 'severe', source: 'user_assessed' });
     assert.deepEqual(getScanTreatments(user, getScanSeverity(user)), user.treatments);
     const expert = { disease_key: 'blb', severity_status: 'expert_validated', affected_percentage: 45 };
-    assert.deepEqual(getScanSeverity(expert), { level: 'moderate', source: 'expert_validated' });
+    assert.deepEqual(getScanSeverity(expert), { level: 'moderate', source: 'expert_validated', percentage: 45 });
     assert.equal(getScanSeverity({ ...expert, affected_percentage: ' ' }).level, 'unassessed');
+});
+
+test('the readout and line follow the estimated percentage, else the level range', () => {
+    const estimate = getScanSeverity({ ...saved, severity_status: 'model_estimated', severity: 'mild', severity_percentage: 12.4 });
+    assert.equal(severityReadout(estimate, 'english'), 'Mild · about 12%');
+    assert.equal(severityReadout(estimate, 'tagalog'), 'Bahagya · mga 12%');
+    assert.equal(severityLineWidth(estimate), 12.4);
+    // A percentage outside the reported level is ignored rather than contradicting it.
+    const mismatch = getScanSeverity({ ...saved, severity_status: 'model_estimated', severity: 'mild', severity_percentage: 70 });
+    assert.equal(severityReadout(mismatch, 'english'), 'Mild · up to 25%');
+    assert.equal(severityLineWidth(mismatch), 25);
+    const manual = getScanSeverity({ ...saved, severity_source: 'user_assessed', severity_percentage: 70 });
+    assert.equal(severityReadout(manual, 'english'), 'Severe · over 60%');
+    assert.equal(severityLineWidth(getScanSeverity({ disease_key: 'blb', severity_status: 'expert_validated', affected_percentage: 38 })), 38);
 });
 
 test('legacy healthy labels are recognized without classifying an unhealthy label as healthy', () => {
@@ -61,6 +75,10 @@ test('the dashboard and history show plain severity levels and withhold cached s
     assert.equal(readout.textContent, 'Bahagya · hanggang 25%');
     page.updateSeverityReadout({ disease_key: 'blb', severity_status: 'expert_validated', affected_percentage: 38.4 }, 'english');
     assert.equal(readout.textContent, 'Moderate · 38%');
+    page.updateSeverityReadout({ ...scan, severity: 'mild', severity_percentage: 11 }, 'english');
+    assert.equal(readout.textContent, 'Mild · about 11%');
+    page.updateSeverityReadout({ ...scan, severity: 'mild', severity_percentage: 0.3 }, 'tagalog');
+    assert.equal(readout.textContent, 'Bahagya · mga 1%');
     for (const [level, label] of [['mild', 'Mild'], ['moderate', 'Moderate'], ['severe', 'Severe']]) {
         assert.equal(page.scanSeverityLabel({ ...scan, severity: level, severity_label: label + ' (experimental estimate)' }), label);
     }

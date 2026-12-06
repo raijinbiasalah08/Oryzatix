@@ -1,4 +1,4 @@
-"""Experimental severity category; no affected-area value is returned."""
+"""Experimental severity category and estimated share of the leaf affected (unvalidated)."""
 import hashlib
 import numpy as np
 
@@ -11,7 +11,8 @@ def _level(fraction):
     return 'mild' if fraction <= .25 else 'moderate' if fraction <= .60 else 'severe'
 
 
-def category(probabilities):
+def measure(probabilities):
+    """Return (level, percent of leaf affected), or None when the mask cannot be scored."""
     if not isinstance(probabilities, np.ndarray) or probabilities.shape != (1, 224, 224, 3):
         return None
     if probabilities.dtype.kind not in 'fiu' or not np.isfinite(probabilities).all():
@@ -30,7 +31,13 @@ def category(probabilities):
     possible_leaf = leaf + ambiguous
     low = _level(affected / possible_leaf)
     high = _level((affected + ambiguous) / possible_leaf)
-    return low if low == high else None
+    # affected / leaf lies between those two bounds, so it always falls inside the reported level.
+    return (low, round(100 * affected / leaf, 1)) if low == high else None
+
+
+def category(probabilities):
+    measured = measure(probabilities)
+    return measured[0] if measured else None
 
 
 def estimate(model_directory, pixels, disease_key, runner):
@@ -39,5 +46,7 @@ def estimate(model_directory, pixels, disease_key, runner):
     path = model_directory / (VERSION + '.tflite')
     if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != MODEL_HASH:
         return None
-    level = category(runner(path, pixels, (1, 224, 224, 3)))
-    return {'level': level, 'source': 'model_estimated', 'version': VERSION} if level else None
+    measured = measure(runner(path, pixels, (1, 224, 224, 3)))
+    if not measured:
+        return None
+    return {'level': measured[0], 'percentage': measured[1], 'source': 'model_estimated', 'version': VERSION}

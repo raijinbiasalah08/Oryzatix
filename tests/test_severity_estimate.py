@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, os.path.abspath('inference'))
-from severity import category, estimate
+from severity import category, estimate, measure
 
 
 def pixels(affected, leaf=1000):
@@ -35,9 +35,16 @@ class SeverityEstimateTests(unittest.TestCase):
     def test_healthy_never_invokes_severity(self):
         self.assertIsNone(estimate(Path('.'), pixels(0), 'healthy', lambda *args: self.fail('Must not run')))
 
-    def test_result_contains_only_category_and_provenance(self):
-        result = estimate(Path('oryzatix_app/assets/models'), pixels(250), 'blast', lambda *args: pixels(250))
-        self.assertEqual(result, {'level': 'mild', 'source': 'model_estimated', 'version': 'severity_experimental_v1'})
+    def test_result_contains_category_percentage_and_provenance(self):
+        result = estimate(Path('oryzatix_app/assets/models'), pixels(120), 'blast', lambda *args: pixels(120))
+        self.assertEqual(result, {'level': 'mild', 'percentage': 12.0, 'source': 'model_estimated',
+                                  'version': 'severity_experimental_v1'})
+
+    def test_percentage_always_falls_inside_its_level(self):
+        for affected, expected in ((1, 0.1), (250, 25.0), (251, 25.1), (600, 60.0), (601, 60.1), (1000, 100.0)):
+            level, percent = measure(pixels(affected))
+            self.assertEqual(percent, expected)
+            self.assertEqual(level, 'mild' if percent <= 25 else 'moderate' if percent <= 60 else 'severe')
 
 
 if __name__ == '__main__':

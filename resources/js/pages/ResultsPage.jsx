@@ -4,7 +4,7 @@ import { useScan } from '../context/ScanContext';
 import { useLanguage } from '../context/LanguageContext';
 import AppLayout from '../components/AppLayout';
 import BottomNav from '../components/BottomNav';
-import { getScanSeverity, scanSeverityLabel, SUPPORTED_DISEASE_LABELS } from '../utils/diseases';
+import { getScanSeverity, severityLineWidth, severityReadout, SUPPORTED_DISEASE_LABELS } from '../utils/diseases';
 import { resolveImageUrl } from '../utils/helpers';
 import { cancelNaturalSpeech, speakNaturally } from '../utils/speech';
 
@@ -288,11 +288,11 @@ export default function ResultsPage() {
                 </div>
 
                 {!isHealthy && (
-                    <div className="severity-meter fade-in" data-severity={severityLevel}>
+                    <div className="severity-meter fade-in" data-severity={severityLevel} style={{ '--level-width': `${severityLineWidth(severity)}%` }}>
                         <div className="severity-meter-head">
                             <h4>{resultLang === 'tagalog' ? 'Antas ng Tindi' : 'Severity Level'}</h4>
                             <span className={`severity-readout level-${severityLevel}`} role="status" aria-live="polite">
-                                {scanSeverityLabel(severity, resultLang)}
+                                {severityReadout(severity, resultLang)}
                             </span>
                         </div>
                         <div className="severity-labels" role="list" aria-label={resultLang === 'tagalog' ? 'Mga antas ng tindi' : 'Severity levels'}>
