@@ -154,7 +154,7 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   }
   :is(.admin-tab-btn, .staff-tab-btn, .staff-chip):hover { background: var(--ab-hover); color: var(--ab-ink); }
   :is(.admin-tab-btn, .staff-tab-btn, .staff-chip).active, :is(.admin-tab-btn, .staff-tab-btn, .staff-chip).active:hover { background: var(--ab-lime); color: var(--ab-ink); }
-  :is(.admin-tab-btn, .staff-tab-btn, .staff-chip, .blb-sev-pill, .treatment-tabs button, .ory-language button).active { box-shadow: inset 0 0 0 2px var(--ab-ink) !important; }
+  :is(.admin-tab-btn, .staff-tab-btn, .staff-chip, .blb-sev-pill, .treatment-tabs button).active { box-shadow: inset 0 0 0 2px var(--ab-ink) !important; }
   .tab-count-pill, .staff-tab-count { background: rgba(0, 0, 0, .09) !important; color: inherit !important; }
 
   :is(.admin-search-input, .staff-search-input, .history-search-input, #historyFilterSelect, .dosage-inputs input, .dosage-inputs select) {
@@ -432,10 +432,8 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   #consultation.voice-companion .chat-header-info h3 { color: var(--ab-ink); font-size: 20px; }
   #consultation.voice-companion .chat-header-info p { color: var(--ab-ink); font-size: 14px; font-weight: 400; }
   #consultation.voice-companion .chat-header-actions { flex-wrap: wrap; gap: 8px; }
-  .ory-language { display: flex; gap: 4px; }
   #consultation.voice-companion .chat-header-actions button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #fff; color: var(--ab-ink); font-size: 14px !important; font-weight: 600; cursor: pointer; }
   #consultation.voice-companion .chat-header-actions button:hover { background: var(--ab-hover); }
-  #consultation.voice-companion .ory-language button.active { background: var(--ab-lime); color: var(--ab-ink); }
   #consultation.voice-companion .chat-messages { background: var(--ab-cream) !important; }
   #consultation.voice-companion .chat-time { border: 0; background: none; color: var(--ab-muted); font-size: 13px; }
   #consultation.voice-companion .chat-bubble { border-radius: 18px; font-size: 16px !important; }
@@ -632,10 +630,9 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
       #consultation.voice-companion > :is(.chat-header, .chat-input-bar) { flex: none; }
       #consultation.voice-companion .chat-messages { flex: 1 1 0; min-height: 0; }
     }
-    /* Short screens: the four chat buttons share one row, leaving more room for messages */
+    /* Short screens: the chat buttons share one row, leaving more room for messages */
     @media (max-height: 680px) {
-      #consultation.voice-companion .chat-header-actions { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; }
-      #consultation.voice-companion .ory-language { gap: 6px; }
+      #consultation.voice-companion .chat-header-actions { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
       #consultation.voice-companion .chat-header-actions.chat-header-actions button { padding: 0 1px !important; font-size: 12.5px !important; letter-spacing: -.02em; line-height: 1.2; }
       #consultation.voice-companion .chat-header-actions button span { white-space: normal !important; }
       #consultation.voice-companion .chat-header-actions button svg { display: none; }
@@ -670,8 +667,7 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
     #consultation.voice-companion .chat-header-info :is(h3, p) { color: var(--ab-ink) !important; }
     #consultation.voice-companion .chat-header { flex-wrap: wrap !important; }
     #consultation.voice-companion .chat-header-info { flex: 1 1 0 !important; min-width: 0; }
-    #consultation.voice-companion .chat-header-actions { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px !important; flex: 1 1 100% !important; }
-    #consultation.voice-companion .ory-language { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    #consultation.voice-companion .chat-header-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px !important; flex: 1 1 100% !important; }
     #consultation.voice-companion .chat-header-actions button { width: 100% !important; height: 44px !important; padding: 0 8px !important; justify-content: center !important; gap: 6px !important; border-radius: 12px !important; font-size: 14px !important; }
     #consultation.voice-companion .chat-header-actions button span { display: inline !important; }
     @media (max-width: 480px) { #consultation.voice-companion .chat-header-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

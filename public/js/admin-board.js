@@ -230,8 +230,6 @@ const ORY_QUESTIONS = {
 const oryLanguage = () => document.getElementById('uiLanguage')?.value === 'tagalog' ? 'tagalog' : 'english';
 
 function renderOryQuestions() {
-  document.getElementById('langEnOry')?.classList.toggle('active', oryLanguage() === 'english');
-  document.getElementById('langTlOry')?.classList.toggle('active', oryLanguage() === 'tagalog');
   const bar = document.getElementById('oryQuestions');
   if (!bar) return;
   const questions = ORY_QUESTIONS[oryLanguage()].filter((_, index) => !orySelectedScan || !boardScanIsHealthy(orySelectedScan) || index === 3);

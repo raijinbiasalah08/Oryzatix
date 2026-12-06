@@ -1141,10 +1141,6 @@
             <p id="consultationStatusText" data-online-en="Your rice-farming companion · English / Tagalog" data-online-tl="Kasama mo sa pagsasaka ng palay · Ingles / Tagalog" data-offline-en="Internet required for AI consultation" data-offline-tl="Kailangan ng internet para sa AI consultation">Your rice-farming companion · English / Tagalog</p>
           </div>
           <div class="chat-header-actions">
-            <div class="ory-language" role="group" aria-label="Language">
-              <button type="button" id="langEnOry" onclick="setUILanguage('english')">English</button>
-              <button type="button" id="langTlOry" onclick="setUILanguage('tagalog')">Tagalog</button>
-            </div>
             <button type="button" class="chat-mute-btn" id="aiMuteToggleBtn" onclick="toggleAiVoiceMute()" title="Mute/Unmute AI Voice">
               <svg id="aiMuteIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
               <span id="aiMuteText">Voice: On</span>
