@@ -3,9 +3,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import hashlib
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -182,11 +184,16 @@ def classify(image, labels, thresholds, validate_rice, classify_views, ensemble=
             validator_probability, rice_threshold, focus_score, blur_threshold,
         )
 
-    rotations = thresholds["disease"].get("orientation_views", 1)
-    minimum_votes = thresholds["disease"].get("minimum_orientation_votes", 0)
+    # A "replaces_primary" ensemble knows every label itself, so the primary model is not run.
+    replace = bool(ensemble and ensemble.get('replaces_primary'))
+    if replace:
+        rotations, minimum_votes = ensemble.get('orientation_views', 1), 0
+    else:
+        rotations = thresholds["disease"].get("orientation_views", 1)
+        minimum_votes = thresholds["disease"].get("minimum_orientation_votes", 0)
     if type(minimum_votes) is not int or not 0 <= minimum_votes <= rotations:
         raise ValueError("Invalid orientation vote requirement.")
-    views = classify_views(pixels, rotations)
+    views = ensemble['classify_views'](pixels, rotations)[None] if replace else classify_views(pixels, rotations)
     probabilities = np.mean(views, axis=0)
     if np.any(probabilities < 0.0) or np.any(probabilities > 1.0):
         raise ValueError("Disease model probabilities fall outside [0, 1].")
@@ -195,7 +202,10 @@ def classify(image, labels, thresholds, validate_rice, classify_views, ensemble=
         raise ValueError("Disease model probabilities do not sum to one.")
 
     outside = None
-    if ensemble:
+    if replace:
+        labels = ensemble['labels']  # conditions outside the catalog have no threshold, so they abstain
+        disease_gate = {key: ensemble['minimum_confidence'] for key in disease_gate}
+    elif ensemble:
         extra = ensemble['classify_views'](pixels, rotations)
         catalog = len(labels) - 1  # the last primary label is not_rice_leaf
         outside = float(extra[catalog:].sum())
@@ -227,7 +237,9 @@ def classify(image, labels, thresholds, validate_rice, classify_views, ensemble=
         )
     elif disease_key not in thresholds_by_class or disease_threshold is None:
         result = make_result(
-            "uncertain_prediction", "no_validated_threshold_for_predicted_class", validator_probability,
+            "uncertain_prediction",
+            "outside_supported_diseases" if replace else "no_validated_threshold_for_predicted_class",
+            validator_probability,
             rice_threshold, focus_score, blur_threshold,
             {"disease_key": disease_key, "confidence": confidence, "minimum_confidence": None},
         )
@@ -256,6 +268,19 @@ def classify(image, labels, thresholds, validate_rice, classify_views, ensemble=
     return result
 
 
+@contextlib.contextmanager
+def one_scan_at_a_time():
+    """Queue concurrent scans: each loads every disease model, and the server has little memory."""
+    try:
+        import fcntl
+    except ImportError:  # Windows development machines
+        yield
+        return
+    with open(Path(tempfile.gettempdir()) / 'oryzatix-scan.lock', 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
 def main() -> int:
     if len(sys.argv) not in (6, 7):
         raise ValueError("Expected validator, disease model, labels, thresholds, image and optional release pin.")
@@ -274,17 +299,19 @@ def main() -> int:
             if hashlib.sha256(disease).hexdigest() != expected:
                 raise ValueError("Disease thresholds belong to a different model; recalibration is required.")
     image = load_rgb(image_path)
-    result = classify(image, labels, thresholds,
-                      lambda pixels: run_model(validator, pixels, (1, 1)),
-                      lambda pixels, rotations: disease_views(load_model(disease), pixels, len(labels), rotations), ensemble)
-    if result["status"] == "diagnosed":
-        try:
-            from severity import estimate
-            resized = image.resize((IMAGE_SIZE, IMAGE_SIZE), Image.Resampling.BILINEAR)
-            result["severity"] = estimate(labels_path.parent, np.asarray(resized, dtype=np.float32)[None, ...],
-                                          result["diagnosis"]["disease_key"], run_model)
-        except Exception as error:
-            print(f"Experimental severity unavailable: {error}", file=sys.stderr)
+    with one_scan_at_a_time():
+        result = classify(image, labels, thresholds,
+                          lambda pixels: run_model(validator, pixels, (1, 1)),
+                          lambda pixels, rotations: disease_views(load_model(disease), pixels, len(labels), rotations),
+                          ensemble)
+        if result["status"] == "diagnosed":
+            try:
+                from severity import estimate
+                resized = image.resize((IMAGE_SIZE, IMAGE_SIZE), Image.Resampling.BILINEAR)
+                result["severity"] = estimate(labels_path.parent, np.asarray(resized, dtype=np.float32)[None, ...],
+                                              result["diagnosis"]["disease_key"], run_model)
+            except Exception as error:
+                print(f"Experimental severity unavailable: {error}", file=sys.stderr)
     if ensemble:
         result["model_version"] = ensemble["version"]
     if metadata:

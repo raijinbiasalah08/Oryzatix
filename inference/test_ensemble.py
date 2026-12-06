@@ -33,6 +33,20 @@ class EnsembleTests(unittest.TestCase):
         self.assertEqual(decide([.1, .9, 0], [.1, .9, 0, 0])['diagnosis']['disease_key'], 'blast')
         self.assertEqual(decide([0, 1, 0], [1, 0, 0, 0])['status'], 'uncertain_prediction')
 
+    def test_replacing_ensemble_answers_alone(self):
+        def primary(pixels, turns):
+            raise AssertionError('primary model must not run')
+        ensemble = {'labels': LABELS + [{'index': 3, 'key': 'leaf_scald'}], 'minimum_confidence': .55,
+                    'replaces_primary': True, 'orientation_views': 1}
+        def run(extra):
+            return classify(PHOTO, LABELS, POLICY, lambda pixels: np.ones((1, 1)), primary,
+                            {**ensemble, 'classify_views': lambda pixels, turns: np.array(extra)})
+        self.assertEqual(run([.1, .8, .05, .05])['diagnosis']['disease_key'], 'blast')
+        self.assertEqual(run([.3, .5, .1, .1])['reason'], 'disease_confidence_below_validation_threshold')
+        self.assertEqual((run([0, .1, 0, .9])['reason'], run([0, .1, 0, .9])['diagnosis']['disease_key']),
+                         ('outside_supported_diseases', 'leaf_scald'))
+        self.assertEqual(run([0, .1, .9, 0])['reason'], 'classifiers_disagree')
+
 
 if __name__ == '__main__':
     unittest.main()

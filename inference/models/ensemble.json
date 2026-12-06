@@ -1,17 +1,19 @@
 {
-  "version": "scanner-ensemble-2026-12-03",
+  "version": "scanner-ensemble-2026-12-05",
   "primary_sha256": "d15fbacd1f592985902f0c35cda66ac6c1be8012689758d196c029105e198b52",
+  "replaces_primary": true,
+  "orientation_views": 1,
   "models": [
     {
-      "file": "mobilenetv3_11class.tflite",
-      "sha256": "8671b80dfa4dff59637de88c7a33be324dd4e704fb3f681a0f33653abe1df0fd"
+      "file": "convnexttiny_11class_v2_fp16.tflite",
+      "sha256": "7de7514aa5a077559ce9e4ee2570dda4fbea5dd4c0967078ca4aebfa6cbba941"
     },
     {
-      "file": "efficientnetb2_11class.tflite",
-      "sha256": "6aa32c98d1405dd05365a3dd824cf6236dc13b75dca32467e1224b1770036946"
+      "file": "efficientnetb2_11class_v2.tflite",
+      "sha256": "a976037ec0e6e10471c7e5b324ac2861f1ba817c48011f9f7ea4a881392f1b10"
     }
   ],
   "minimum_confidence": 0.55,
   "maximum_outside_probability": 0.5,
-  "selection": "Chosen on 397 validation photos unseen by every model; see training/README.md."
+  "selection": "ConvNeXtTiny (float16) and EfficientNetB2 trained on a Kaggle GPU on 11 classes; averaged, they answer alone and the primary model is not run. Compared with the previous scanner on 216 held-out photos: see outputs/kaggle-2026-12-05/."
 }
