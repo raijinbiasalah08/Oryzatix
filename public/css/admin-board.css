@@ -839,3 +839,26 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   #modalNotifications .notification-photo, #modalNotifications .notification-photo img { width: 48px; height: 48px; border-radius: 12px; }
   #modalNotifications .notification-time { font-size: 11.5px; }
 }
+
+/* Profile: grouped settings lists */
+#profile .profile-menu { display: grid; gap: 8px; max-width: 760px; margin: 18px 0 24px; }
+#profile .pm-group-title { margin: 10px 4px 0; color: var(--ab-muted); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+#profile .pm-group { overflow: hidden; border-radius: 18px; background: #fff; }
+#profile .pm-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 18px; border: 0; background: none; color: var(--ab-ink); font: inherit; text-align: left; cursor: pointer; transition: background 0.15s ease; }
+#profile .pm-row + .pm-row { border-top: 1px solid #e8eddb; }
+#profile .pm-row:hover { background: var(--ab-cream); }
+#profile .pm-row:focus-visible, #profile .pm-signout:focus-visible { outline: 3px solid var(--ab-ink); outline-offset: -3px; }
+#profile .pm-icon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; }
+#profile .pm-icon svg { width: 20px; height: 20px; }
+#profile .pm-icon.green-bg { background: #e6f0cf; color: #3d6a10; }
+#profile .pm-icon.purple-bg { background: #ece8fb; color: #6d4fc4; }
+#profile .pm-icon.blue-bg { background: #e1eef8; color: #1d6fa8; }
+#profile .pm-icon.amber-bg { background: #fbefd2; color: #a1660a; }
+#profile .pm-label { display: grid; gap: 2px; flex: 1; min-width: 0; }
+#profile .pm-label strong { font-size: 16px; font-weight: 700; }
+#profile .pm-label small { color: var(--ab-muted); font-size: 13.5px; line-height: 1.35; }
+#profile .pm-arrow { flex: none; width: 20px; height: 20px; color: #8a9573; transition: transform 0.15s ease; }
+#profile .pm-row:hover .pm-arrow { transform: translateX(2px); color: var(--ab-ink); }
+#profile .pm-signout { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; margin-top: 14px; border: 1px solid #e9c9bd; border-radius: 16px; background: #fff; color: var(--ab-bad); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 0.15s ease; }
+#profile .pm-signout svg { width: 20px; height: 20px; }
+#profile .pm-signout:hover { background: #fbefe9; }
