@@ -3070,10 +3070,35 @@ function canUseSeverityForGuidance(scan) {
   return severitySource(scan) !== 'model_estimated' && resolvedSeverityLevel(scan) !== null;
 }
 
+// Share of the leaf affected: an agriculturist's measured value, otherwise the level's range.
+const SEVERITY_LIMITS = { mild: 25, moderate: 60, severe: 100 };
+
+function severityPercent(scan, level) {
+  if (!level) return null;
+  const area = Number(scan && scan.affected_percentage);
+  if (severitySource(scan) === 'expert_validated' && String(scan.affected_percentage ?? '').trim()
+      && Number.isFinite(area) && area >= 0 && area <= 100) {
+    return { width: area, exact: Math.round(area) + '%' };
+  }
+  return { width: SEVERITY_LIMITS[level], exact: null };
+}
+
+function severityPercentText(level, percent, lang) {
+  if (percent.exact) return percent.exact;
+  const ranges = lang === 'tagalog'
+    ? { mild: 'hanggang 25%', moderate: '26–60%', severe: 'higit 60%' }
+    : { mild: 'up to 25%', moderate: '26–60%', severe: 'over 60%' };
+  return ranges[level];
+}
+
 function updateSeverityReadout(scan, lang = 'english', level = resolvedSeverityLevel(scan)) {
   const meter = document.querySelector('.severity-meter');
   const readout = document.getElementById('resultSeverityReadout');
-  if (meter) meter.dataset.severity = level || 'unassessed';
+  const percent = severityPercent(scan, level);
+  if (meter) {
+    meter.dataset.severity = level || 'unassessed';
+    if (meter.style) meter.style.setProperty('--level-width', percent ? percent.width + '%' : '0%');
+  }
   if (!readout) return;
 
   const labels = lang === 'tagalog'
@@ -3081,7 +3106,7 @@ function updateSeverityReadout(scan, lang = 'english', level = resolvedSeverityL
     : { mild: 'Mild', moderate: 'Moderate', severe: 'Severe' };
   readout.className = 'severity-readout' + (level ? ' level-' + level : '');
   readout.textContent = level
-    ? labels[level]
+    ? labels[level] + ' · ' + severityPercentText(level, percent, lang)
     : (lang === 'tagalog' ? 'Hindi pa natatasa' : 'Not assessed');
 }
 

@@ -56,7 +56,11 @@ test('the dashboard and history show plain severity levels and withhold cached s
     vm.runInContext(script, page);
     const scan = { ...saved, severity_status: 'model_estimated' };
     page.updateSeverityReadout(scan, 'english');
-    assert.equal(readout.textContent, 'Severe');
+    assert.equal(readout.textContent, 'Severe · over 60%');
+    page.updateSeverityReadout({ ...scan, severity: 'mild' }, 'tagalog');
+    assert.equal(readout.textContent, 'Bahagya · hanggang 25%');
+    page.updateSeverityReadout({ disease_key: 'blb', severity_status: 'expert_validated', affected_percentage: 38.4 }, 'english');
+    assert.equal(readout.textContent, 'Moderate · 38%');
     for (const [level, label] of [['mild', 'Mild'], ['moderate', 'Moderate'], ['severe', 'Severe']]) {
         assert.equal(page.scanSeverityLabel({ ...scan, severity: level, severity_label: label + ' (experimental estimate)' }), label);
     }
