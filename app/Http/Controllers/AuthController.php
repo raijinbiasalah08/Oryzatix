@@ -383,6 +383,7 @@ class AuthController extends Controller
         $request->validate([
             'name' => 'sometimes|string|max:255',
             'location' => 'nullable|string|max:255',
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s]{7,30}$/'],
             'password' => 'nullable|string|min:6|confirmed',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
             'remove_avatar' => 'nullable',
@@ -393,6 +394,9 @@ class AuthController extends Controller
         }
         if ($request->has('location')) {
             $user->location = $request->location;
+        }
+        if ($request->has('phone')) {
+            $user->phone = trim((string) $request->phone) ?: null;
         }
         if ($request->filled('password')) {
             $user->password = $request->password;
@@ -855,6 +859,7 @@ class AuthController extends Controller
                 default => ucfirst($user->role),
             },
             'location' => $user->location ?: 'Not specified',
+            'phone' => $user->phone,
             'avatar' => $user->avatar,
             // Inline the compact private profile image for the signed-in user so
             // the UI does not depend on a second image request after an upload.

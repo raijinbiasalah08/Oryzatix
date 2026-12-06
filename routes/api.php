@@ -8,6 +8,7 @@ use App\Http\Controllers\AuthController;
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\StaffDashboardController;
+use App\Http\Controllers\StaffDirectoryController;
 
 Route::get('/', function () {
     return response()->json([
@@ -117,6 +118,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::get('/dashboard/stats', [RiceScanController::class, 'dashboardStats'])->name('dashboard.stats');
+    Route::get('/extension-staff', [StaffDirectoryController::class, 'index'])->name('extension-staff.index');
 });
 
 // Public endpoints accessible across all devices

@@ -158,6 +158,11 @@
         <span data-en="Treatment Guide" data-tl="Gabay sa Gamutan">Treatment Guide</span>
       </button>
 
+      <button class="sidebar-nav-btn" id="sidebarStaffDirectoryBtn" data-screen="staff-directory" onclick="showScreen('staff-directory');" style="display: none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 16.9v2.1M19 11a3 3 0 0 1 0 6"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+        <span data-en="Extension Staff" data-tl="Extension Staff">Extension Staff</span>
+      </button>
+
       <!-- ADMIN ONLY SECTION -->
       <div id="sidebarAdminGroup" style="display: none; display: contents;">
         <button class="sidebar-nav-btn" data-screen="admin-users" onclick="showScreen('admin-users');">
@@ -239,6 +244,11 @@
       <button class="sidebar-nav-btn" data-screen="treatment" onclick="showScreen('treatment'); closeMobileDrawer();">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         <span data-en="Treatment Guide" data-tl="Gabay sa Gamutan">Treatment Guide</span>
+      </button>
+
+      <button class="sidebar-nav-btn" id="drawerStaffDirectoryBtn" data-screen="staff-directory" onclick="showScreen('staff-directory'); closeMobileDrawer();" style="display: none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 16.9v2.1M19 11a3 3 0 0 1 0 6"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+        <span data-en="Extension Staff" data-tl="Extension Staff">Extension Staff</span>
       </button>
 
       <button class="sidebar-nav-btn" id="drawerInstallBtn" onclick="triggerPwaInstall(); closeMobileDrawer();" style="display: none;">
@@ -987,6 +997,22 @@
       </section>
 
       <!-- ═══════════ SCREEN 9: SCAN HISTORY ═══════════ -->
+      <section class="screen" id="staff-directory">
+        <div class="page-intro">
+          <span class="head-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#1f2710" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path fill="#56a03a" d="M6 44c0-9 6-14 13-14s13 5 13 14z"/><circle cx="19" cy="20" r="7.500" fill="#d99a66"/><path fill="#ecd07c" d="M5 17L19 5l14 12c-8 3-20 3-28 0z"/><rect x="31" y="22" width="13" height="20" rx="3" fill="#fff"/><path d="M35.500 38h4"/><path fill="#d8ef73" d="M34 25h7v9h-7z"/></svg></span>
+          <div class="head-text">
+            <h2 data-en="Extension Staff" data-tl="Mga Extension Staff">Extension Staff</h2>
+            <p data-en="Call, text or email an agricultural extension worker for help with your rice field." data-tl="Tawagan, i-text o i-email ang isang agricultural extension worker para sa tulong sa inyong palayan.">Call, text or email an agricultural extension worker for help with your rice field.</p>
+          </div>
+        </div>
+        <label class="staff-dir-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="sr-only">Search extension staff</span>
+          <input type="search" id="staffDirectorySearch" placeholder="Search by name, location, phone or email" oninput="renderStaffDirectory()" autocomplete="off">
+        </label>
+        <div class="staff-dir-list" id="staffDirectoryList" aria-live="polite"></div>
+      </section>
+
       <section class="screen" id="history">
         <div class="page-intro">
           <span class="head-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#1f2710" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="23" r="18" fill="#fff"/><path stroke="#14532d" stroke-width="2.600" d="M22 12v11l-7 4"/><path d="M22 7v1.500M6.500 23H8M22 39v-1.500"/><path fill="#56a03a" d="M24 44c0-12 7-19 20-19 0 12-7 19-20 19z"/><path d="M24 44l13-12"/></svg></span>
@@ -1729,6 +1755,13 @@
       </div>
       <div class="form-group">
         <label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+          <span>Phone Number</span>
+        </label>
+        <input type="tel" id="adminNewPhone" class="form-input-styled" placeholder="e.g. 0917 123 4567" autocomplete="tel" inputmode="tel" maxlength="30">
+      </div>
+      <div class="form-group">
+        <label>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span>Initial Password</span>
         </label>
@@ -1807,6 +1840,13 @@
           <span>Farm Location / Office</span>
         </label>
         <input type="text" id="adminEditLocation" class="form-input-styled" placeholder="e.g. Roxas, Oriental Mindoro">
+      </div>
+      <div class="form-group">
+        <label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+          <span>Phone Number</span>
+        </label>
+        <input type="tel" id="adminEditPhone" class="form-input-styled" placeholder="e.g. 0917 123 4567" autocomplete="tel" inputmode="tel" maxlength="30">
       </div>
 
       <!-- Password Section Divider -->
@@ -2043,6 +2083,13 @@
           <span data-en="Farm Location / Assigned Area" data-tl="Lokasyon ng Sakahan">Farm Location / Assigned Area</span>
         </label>
         <input type="text" id="editLocation" class="form-input-styled" placeholder="e.g. Brgy. San Mariano, Roxas, Oriental Mindoro">
+      </div>
+      <div class="form-group">
+        <label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+          <span data-en="Phone Number" data-tl="Numero ng Telepono">Phone Number</span>
+        </label>
+        <input type="tel" id="editPhone" class="form-input-styled" placeholder="e.g. 0917 123 4567" autocomplete="tel" inputmode="tel" maxlength="30">
       </div>
 
       <!-- Password Section Divider -->

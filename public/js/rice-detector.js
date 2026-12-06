@@ -421,6 +421,7 @@ const SCREEN_TITLES = {
   treatment: { en: 'Treatment & Care Guide', tl: 'Gabay sa Gamutan' },
   history: { en: 'Scan History & Records', tl: 'Kasaysayan ng mga Scan' },
   consultation: { en: 'AI Agricultural Consult', tl: 'AI Konsulta' },
+  'staff-directory': { en: 'Extension Staff', tl: 'Mga Extension Staff' },
   'admin-users': { en: 'User Management', tl: 'Pamamahala ng mga Account' },
   'admin-diseases': { en: 'Disease Management', tl: 'Pamamahala ng Impormasyon ng Sakit' },
   'admin-scans-logs': { en: 'Detection Records & Logs', tl: 'Mga Tala ng Diagnosis Scan' },
@@ -748,6 +749,8 @@ function showScreen(id, { freshScan = false } = {}) {
     loadHistory();
   } else if (id === 'treatment') {
     loadCurrentTreatment();
+  } else if (id === 'staff-directory') {
+    loadStaffDirectory();
   } else if (id === 'consultation') {
     loadChatMessages();
     loadOryScans();
@@ -918,6 +921,8 @@ function openModal(modalId) {
       const l = document.getElementById('editLocation');
       if (n) n.value = currentUser.name || '';
       if (l) l.value = currentUser.location || '';
+      const phoneInput = document.getElementById('editPhone');
+      if (phoneInput) phoneInput.value = currentUser.phone || '';
       const p1 = document.getElementById('editPassword');
       const p2 = document.getElementById('editPasswordConfirm');
       if (p1) p1.value = '';
@@ -1636,6 +1641,12 @@ function applyUserToUI() {
     if (drawerAdminHomeBtn) drawerAdminHomeBtn.style.display = 'none';
     if (drawerStaffHomeBtn) drawerStaffHomeBtn.style.display = 'none';
   }
+
+  // Farmers get a directory of extension staff to contact.
+  ['sidebarStaffDirectoryBtn', 'drawerStaffDirectoryBtn'].forEach(btnId => {
+    const btn = document.getElementById(btnId);
+    if (btn) btn.style.display = u.role === 'farmer' ? 'flex' : 'none';
+  });
 
   const adminGroup = document.getElementById('sidebarAdminGroup');
   if (adminGroup) {
@@ -2383,6 +2394,7 @@ async function handleUpdateProfile(e) {
   if (e) e.preventDefault();
   const name = document.getElementById('editName').value.trim();
   const location = document.getElementById('editLocation').value.trim();
+  const phone = (document.getElementById('editPhone')?.value || '').trim();
   const password = document.getElementById('editPassword').value;
   const password_confirmation = document.getElementById('editPasswordConfirm').value;
 
@@ -2404,6 +2416,7 @@ async function handleUpdateProfile(e) {
   const formData = new FormData();
   formData.append('name', name);
   formData.append('location', location);
+  formData.append('phone', phone);
   if (password) {
     formData.append('password', password);
     formData.append('password_confirmation', password_confirmation);
@@ -2589,6 +2602,11 @@ async function confirmLogoutAction() {
       resetAuthForms();
       const adminGroup = document.getElementById('sidebarAdminGroup');
       if (adminGroup) adminGroup.style.display = 'none';
+      ['sidebarStaffDirectoryBtn', 'drawerStaffDirectoryBtn'].forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (btn) btn.style.display = 'none';
+      });
+      staffDirectoryList = null;
       const adminHomeBtn = document.getElementById('sidebarAdminHomeBtn');
       if (adminHomeBtn) adminHomeBtn.style.display = 'none';
       const staffHomeBtn = document.getElementById('sidebarStaffHomeBtn');
@@ -6447,6 +6465,7 @@ async function handleAdminAddUser(e) {
   const email = document.getElementById('adminNewEmail').value.trim();
   const role = document.getElementById('adminNewRole').value;
   const location = document.getElementById('adminNewLocation').value.trim();
+  const phone = (document.getElementById('adminNewPhone')?.value || '').trim();
   const password = document.getElementById('adminNewPassword').value;
   const btn = document.getElementById('adminAddUserBtn');
   const errBanner = document.getElementById('adminAddUserError');
@@ -6461,7 +6480,7 @@ async function handleAdminAddUser(e) {
     method: 'POST',
     credentials: 'include',
     headers: authHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify({ name, email, role, location, password }),
+    body: JSON.stringify({ name, email, role, location, phone, password }),
   })
     .then(r => r.json())
     .then(data => {
@@ -6497,6 +6516,8 @@ function openAdminEditModal(user) {
   document.getElementById('adminEditEmail').value = user.email || '';
   document.getElementById('adminEditRole').value = user.role || 'farmer';
   document.getElementById('adminEditLocation').value = user.location === 'Not specified' ? '' : (user.location || '');
+  const adminEditPhone = document.getElementById('adminEditPhone');
+  if (adminEditPhone) adminEditPhone.value = user.phone || '';
   document.getElementById('adminEditPassword').value = '';
 
   const initials = (user.name || 'U').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
@@ -6526,6 +6547,7 @@ async function handleAdminEditUser(e) {
   const email = document.getElementById('adminEditEmail').value.trim();
   const role = document.getElementById('adminEditRole').value;
   const location = document.getElementById('adminEditLocation').value.trim();
+  const phone = (document.getElementById('adminEditPhone')?.value || '').trim();
   const password = document.getElementById('adminEditPassword').value;
   const btn = document.getElementById('adminEditUserBtn');
   const errBanner = document.getElementById('adminEditUserError');
@@ -6535,7 +6557,7 @@ async function handleAdminEditUser(e) {
   okBanner.classList.remove('show');
   if (btn) { btn.disabled = true; btn.textContent = 'Updating...'; }
 
-  const payload = { name, email, role, location };
+  const payload = { name, email, role, location, phone };
   if (password) payload.password = password;
 
   await ensureCsrfCookie();
@@ -8238,3 +8260,72 @@ document.addEventListener('DOMContentLoaded', async function () {
     finishInitialRender();
   }
 });
+
+/* ── Extension staff directory (farmers) ── */
+let staffDirectoryList = null;
+
+async function loadStaffDirectory() {
+  const list = document.getElementById('staffDirectoryList');
+  if (!list) return;
+  if (!staffDirectoryList) list.innerHTML = '<p class="staff-dir-empty">Loading extension staff…</p>';
+  try {
+    await ensureCsrfCookie();
+    const response = await fetch(apiUrl('/extension-staff'), { credentials: 'include', headers: authHeaders() });
+    const data = await response.json();
+    if (!response.ok || !data?.success) throw new Error(data?.message || 'unavailable');
+    staffDirectoryList = data.data?.staff || [];
+    renderStaffDirectory();
+  } catch (_) {
+    if (!staffDirectoryList) list.innerHTML = '<p class="staff-dir-empty">The staff list is unavailable right now. Check your connection and try again.</p>';
+  }
+}
+
+const STAFF_DIR_ICONS = {
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+  email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
+  location: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+};
+
+function staffDirectoryCard(person) {
+  const initials = escapeHtml((person.name || 'S').split(' ').map(part => part[0]).join('').slice(0, 2).toUpperCase());
+  const avatar = person.avatar_url
+    ? `<img src="${escapeHtml(person.avatar_url)}" alt="" loading="lazy" onerror="this.parentNode.textContent=this.dataset.initials" data-initials="${initials}">`
+    : initials;
+  const dial = (person.phone || '').replace(/[^0-9+]/g, '');
+  const row = (icon, label, value, href) => `
+    <div class="staff-dir-row">
+      <span class="staff-dir-row-icon" aria-hidden="true">${STAFF_DIR_ICONS[icon]}</span>
+      <span class="staff-dir-row-label">${label}</span>
+      ${value ? (href ? `<a href="${escapeHtml(href)}">${escapeHtml(value)}</a>` : `<span>${escapeHtml(value)}</span>`) : '<span class="staff-dir-missing">Not provided</span>'}
+    </div>`;
+  const actions = [
+    dial && `<a class="staff-dir-action primary" href="tel:${escapeHtml(dial)}">Call</a>`,
+    dial && `<a class="staff-dir-action" href="sms:${escapeHtml(dial)}">Text</a>`,
+    person.email && `<a class="staff-dir-action" href="mailto:${escapeHtml(person.email)}">Email</a>`,
+  ].filter(Boolean).join('');
+  return `
+    <article class="staff-dir-card">
+      <header class="staff-dir-head">
+        <span class="staff-dir-avatar">${avatar}</span>
+        <div>
+          <h3>${escapeHtml(person.name || 'Extension staff')}</h3>
+          <p>Agricultural Extension Worker</p>
+        </div>
+      </header>
+      ${row('phone', 'Phone', person.phone, dial ? `tel:${dial}` : '')}
+      ${row('email', 'Email', person.email, person.email ? `mailto:${person.email}` : '')}
+      ${row('location', 'Location', person.location, '')}
+      ${actions ? `<div class="staff-dir-actions">${actions}</div>` : ''}
+    </article>`;
+}
+
+function renderStaffDirectory() {
+  const list = document.getElementById('staffDirectoryList');
+  if (!list || !staffDirectoryList) return;
+  const query = (document.getElementById('staffDirectorySearch')?.value || '').toLowerCase().trim();
+  const matches = staffDirectoryList.filter(person => !query
+    || [person.name, person.email, person.phone, person.location].some(value => (value || '').toLowerCase().includes(query)));
+  list.innerHTML = matches.length
+    ? matches.map(staffDirectoryCard).join('')
+    : `<p class="staff-dir-empty">${staffDirectoryList.length ? 'No extension staff match your search.' : 'No extension staff accounts yet.'}</p>`;
+}

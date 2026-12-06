@@ -226,6 +226,7 @@ class AdminController extends Controller
             'password' => 'required|string|min:6',
             'role' => 'required|in:farmer,agri_worker,admin',
             'location' => 'nullable|string|max:255',
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s]{7,30}$/'],
         ], [
             'email.regex' => 'Tanging valid na Gmail address (@gmail.com) ang pinapayagan.',
             'email.unique' => 'Ang Gmail address na ito ay rehistrado na.',
@@ -238,6 +239,7 @@ class AdminController extends Controller
                 'password' => $request->password,
                 'role' => $request->role,
                 'location' => $request->location,
+                'phone' => trim((string) $request->phone) ?: null,
             ]);
 
             return response()->json([
@@ -281,6 +283,7 @@ class AdminController extends Controller
             ],
             'role' => 'sometimes|in:farmer,agri_worker,admin',
             'location' => 'nullable|string|max:255',
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s]{7,30}$/'],
             'password' => 'nullable|string|min:6',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
             'remove_avatar' => 'nullable',
@@ -300,6 +303,9 @@ class AdminController extends Controller
             }
             if ($request->has('location')) {
                 $user->location = $request->location;
+            }
+            if ($request->has('phone')) {
+                $user->phone = trim((string) $request->phone) ?: null;
             }
             if ($request->filled('password')) {
                 $user->password = $request->password;
@@ -983,6 +989,7 @@ class AdminController extends Controller
                 default => ucfirst($user->role),
             },
             'location' => $user->location ?: 'Not specified',
+            'phone' => $user->phone,
             'avatar' => $user->avatar,
             'avatar_url' => $user->avatar_url,
             'scans_count' => $user->scans_count ?? $user->scans()->count(),
