@@ -472,7 +472,8 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
     --ab-gutter: 26px;
 
     .web-main-workspace { margin-left: 0; }
-    .web-page-content { padding: 8px var(--ab-gutter) 20px; }
+    /* Room at the end of every page so the last row can scroll clear of Ory. */
+    .web-page-content { padding: 8px var(--ab-gutter) 140px; }
     .web-sidebar { display: contents; }
     .web-sidebar .sidebar-brand { position: fixed; top: 16px; left: var(--ab-gutter); z-index: 82; padding: 0; border: 0; background: none; }
     .web-sidebar .brand-icon { width: 46px; height: 46px; padding: 3px; border-radius: 12px; }
@@ -607,7 +608,7 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
 }
 @media (max-width: 768px) {
   .web-app-shell.web-app-shell:not(.auth-mode) {
-    .web-main-workspace::after { height: calc(152px + env(safe-area-inset-bottom, 0px)); }
+    .web-main-workspace::after { height: calc(184px + env(safe-area-inset-bottom, 0px)); }
     .web-page-content { padding-bottom: 20px; }
     &:has(#consultation.active) .web-page-content { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
     /* Chat: pinned between the top bar and the bottom menu, so browser bars can never push the message box under the menu */
