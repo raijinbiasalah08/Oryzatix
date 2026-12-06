@@ -12,7 +12,7 @@ def _level(fraction):
 
 
 def measure(probabilities):
-    """Return (level, percent of leaf affected), or None when the mask cannot be scored."""
+    """Return (level, percent of leaf affected), or None when the mask is malformed."""
     if not isinstance(probabilities, np.ndarray) or probabilities.shape != (1, 224, 224, 3):
         return None
     if probabilities.dtype.kind not in 'fiu' or not np.isfinite(probabilities).all():
@@ -24,15 +24,10 @@ def measure(probabilities):
     background, unaffected, symptomatic = np.moveaxis(probabilities, -1, 0)
     affected = np.count_nonzero(symptomatic > background + unaffected)
     leaf = affected + np.count_nonzero(unaffected > background + symptomatic)
-    if leaf < 224 * 224 * .01 or not affected:
-        return None
-    # Bound the fraction by assigning pixels without a majority to either tissue class.
-    ambiguous = background.size - np.count_nonzero(background > unaffected + symptomatic) - leaf
-    possible_leaf = leaf + ambiguous
-    low = _level(affected / possible_leaf)
-    high = _level((affected + ambiguous) / possible_leaf)
-    # affected / leaf lies between those two bounds, so it always falls inside the reported level.
-    return (low, round(100 * affected / leaf, 1)) if low == high else None
+    # Every diagnosed scan gets a level: the share of the leaf the mask marks as affected.
+    # No visible lesions (or no clear leaf) reads as mild, the lowest level.
+    fraction = affected / leaf if leaf else 0.0
+    return _level(fraction), round(100 * fraction, 1)
 
 
 def category(probabilities):

@@ -1375,6 +1375,15 @@ class RiceScanController extends Controller
             $severity = $severityEstimate['level'];
             $severityStatus = 'model_estimated';
         }
+        if ($severityStatus === 'unassessed') {
+            // Reference-matched scans, or a scanner run whose severity step failed: estimate from the photo.
+            $fallback = $this->estimateSeverityFromPhoto($fullPath, $selectedDiseaseKey);
+            if ($fallback) {
+                $severityEstimate = $fallback;
+                $severity = $fallback['level'];
+                $severityStatus = 'model_estimated';
+            }
+        }
         $severityPercentage = $severityStatus === 'model_estimated'
             ? $this->estimatedSeverityPercentage($severityEstimate['percentage'] ?? null, $severity)
             : null;
@@ -1628,6 +1637,38 @@ class RiceScanController extends Controller
     }
 
     /** A model's affected-leaf percentage, kept only when it lies inside the level it reported. */
+    /** Run only the experimental severity model on one photo; null when it cannot. */
+    private function estimateSeverityFromPhoto(string $imagePath, string $diseaseKey): ?array
+    {
+        $python = env('ORYZATIX_PYTHON', PHP_OS_FAMILY === 'Windows' ? 'python' : 'python3');
+        $pipes = [];
+        try {
+            $process = @proc_open([$python, base_path('inference/estimate_saved_severity.py')],
+                [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, base_path(), null, ['bypass_shell' => true]);
+        } catch (\Throwable $e) {
+            return null;
+        }
+        if (!is_resource($process)) {
+            return null;
+        }
+        fwrite($pipes[0], json_encode([['id' => 0, 'path' => $imagePath, 'disease_key' => $diseaseKey]]));
+        fclose($pipes[0]);
+        $stdout = stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+        $stderr = stream_get_contents($pipes[2]);
+        fclose($pipes[2]);
+        if (proc_close($process) !== 0) {
+            Log::warning('Photo severity estimate failed.', ['error' => trim((string) $stderr)]);
+            return null;
+        }
+        $result = (json_decode(trim((string) $stdout), true) ?: [])[0] ?? null;
+        if (!is_array($result) || !in_array($result['level'] ?? null, ['mild', 'moderate', 'severe'], true)) {
+            return null;
+        }
+        return ['level' => $result['level'], 'percentage' => $result['percentage'] ?? null,
+            'source' => 'model_estimated', 'version' => 'severity_experimental_v1'];
+    }
+
     private function estimatedSeverityPercentage(mixed $value, ?string $level): ?float
     {
         if (!is_numeric($value)) {

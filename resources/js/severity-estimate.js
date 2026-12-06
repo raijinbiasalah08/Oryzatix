@@ -15,7 +15,6 @@ export function severityMeasureFromProbabilities(values, channelFirst = false) {
     if (values?.length !== pixels * 3) return null;
     let leaf = 0;
     let affected = 0;
-    let ambiguous = 0;
     for (let pixel = 0; pixel < pixels; pixel++) {
         const offset = channelFirst ? pixel : pixel * 3;
         const background = values[offset];
@@ -30,16 +29,10 @@ export function severityMeasureFromProbabilities(values, channelFirst = false) {
             leaf++;
         } else if (unaffected > background + symptomatic) {
             leaf++;
-        } else if (background <= symptomatic + unaffected) {
-            ambiguous++;
         }
     }
-    if (leaf < pixels * 0.01 || affected === 0) return null;
-    // A pixel with no majority could be background, healthy tissue, or affected tissue.
-    // Report a level only when assigning all such pixels either way gives the same level.
-    const possibleLeaf = leaf + ambiguous;
-    const low = levelForFraction(affected / possibleLeaf);
-    const high = levelForFraction((affected + ambiguous) / possibleLeaf);
-    // affected / leaf lies between those bounds, so the percentage always falls inside the level.
-    return low === high ? { level: low, percentage: Math.round(1000 * affected / leaf) / 10 } : null;
+    // Every diagnosed scan gets a level: the share of the leaf the mask marks as affected.
+    // No visible lesions (or no clear leaf) reads as mild, the lowest level.
+    const fraction = leaf ? affected / leaf : 0;
+    return { level: levelForFraction(fraction), percentage: Math.round(1000 * fraction) / 10 };
 }

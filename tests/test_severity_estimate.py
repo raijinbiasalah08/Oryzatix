@@ -21,12 +21,18 @@ class SeverityEstimateTests(unittest.TestCase):
         for affected, expected in ((250, 'mild'), (251, 'moderate'), (600, 'moderate'), (601, 'severe')):
             self.assertEqual(category(pixels(affected)), expected)
 
-    def test_invalid_and_unscorable(self):
-        for data in (None, pixels(0), pixels(1, 10), np.zeros((1, 3)), pixels(250) * np.nan, pixels(250) * 2):
+    def test_malformed_masks_are_rejected(self):
+        for data in (None, np.zeros((1, 3)), pixels(250) * np.nan, pixels(250) * 2):
             self.assertIsNone(category(data))
 
-    def test_ambiguous_pixels_can_veto_a_boundary_level(self):
-        for affected, expected in ((100, 'mild'), (250, None), (600, None), (800, 'severe')):
+    def test_every_valid_mask_gets_a_level(self):
+        # No visible lesions, or almost no leaf, still gives a result instead of "Not assessed".
+        for data, expected in ((pixels(0), ('mild', 0.0)), (pixels(1, 10), ('mild', 10.0)),
+                               (pixels(0, 0), ('mild', 0.0))):
+            self.assertEqual(measure(data), expected)
+
+    def test_unclear_pixels_no_longer_block_a_boundary_level(self):
+        for affected, expected in ((100, 'mild'), (250, 'mild'), (600, 'moderate'), (800, 'severe')):
             with self.subTest(affected=affected):
                 mask = pixels(affected)
                 mask.reshape(-1, 3)[1000:1100] = [0.25, 0.25, 0.5]

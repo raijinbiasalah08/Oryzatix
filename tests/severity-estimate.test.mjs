@@ -26,9 +26,7 @@ test('the estimate reports the affected share of the leaf inside its level', () 
         assert.deepEqual(severityMeasureFromProbabilities(pixels(251, channelFirst), channelFirst), { level: 'moderate', percentage: 25.1 });
     }
 });
-test('empty, non-symptomatic, insufficient, malformed masks stay unassessed', () => {
-    assert.equal(severityFromProbabilities(pixels(0)), null);
-    assert.equal(severityFromProbabilities(pixels(1, false, 10)), null);
+test('malformed masks are rejected', () => {
     assert.equal(severityFromProbabilities(new Float32Array(0)), null);
     assert.equal(severityFromProbabilities(null), null);
     const invalid = pixels(250);
@@ -37,11 +35,15 @@ test('empty, non-symptomatic, insufficient, malformed masks stay unassessed', ()
     invalid[0] = 2;
     assert.equal(severityFromProbabilities(invalid), null);
 });
-test('ambiguous boundary pixels can veto a level in either tensor layout', () => {
+test('every valid mask gets a level, even with no visible lesions', () => {
+    assert.deepEqual(severityMeasureFromProbabilities(pixels(0)), { level: 'mild', percentage: 0 });
+    assert.deepEqual(severityMeasureFromProbabilities(pixels(1, false, 10)), { level: 'mild', percentage: 10 });
+    assert.deepEqual(severityMeasureFromProbabilities(pixels(0, false, 0)), { level: 'mild', percentage: 0 });
+});
+test('unclear boundary pixels no longer block a level in either tensor layout', () => {
     for (const channelFirst of [false, true]) {
-        for (const [affected, expected] of [[100, 'mild'], [250, null], [600, null], [800, 'severe']]) {
+        for (const [affected, expected] of [[100, 'mild'], [250, 'mild'], [600, 'moderate'], [800, 'severe']]) {
             const mask = pixels(affected, channelFirst);
-            // Exactly 100 previously background pixels have no majority tissue class.
             for (let pixel = 1000; pixel < 1100; pixel++) {
                 [0.25, 0.25, 0.5].forEach((value, tissue) => {
                     mask[channelFirst ? tissue * 224 * 224 + pixel : pixel * 3 + tissue] = value;
