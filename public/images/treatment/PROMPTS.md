@@ -2,6 +2,8 @@
 
 Generated with the built-in image generation tool on 2026-10-31. These are illustrative UI assets, not scan results.
 
+The realistic files named below were removed on 2026-12-07 because the app shows the `*-cartoon.png` versions instead (see CARTOON-PROMPT.md). They remain in git history.
+
 ## Shared prompt
 
 Use case: scientific-educational. Asset type: square rice disease thumbnail for a 50px treatment card. Create one polished botanical digital illustration, gently dimensional with natural leaf texture, crisp silhouette, large simple readable features. Single centered specimen angled slightly from lower left to upper right, filling 85% of square. Plain warm ivory background. No text, letters, labels, borders, pots, symbols, logos, or watermark. Rice leaves must be long narrow blades with parallel veins, not broad dicot leaves.
