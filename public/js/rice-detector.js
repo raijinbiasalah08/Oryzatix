@@ -3152,7 +3152,7 @@ function updateSeverityRing(scan, lang, level, percent) {
   if (note) {
     const source = severitySource(scan);
     const text = !level ? ''
-      : source === 'model_estimated' ? (tl ? 'Tantiya mula sa larawan · ipakumpirma sa agriculturist' : 'Photo estimate · confirm with an agriculturist')
+      : source === 'model_estimated' ? ''
       : source === 'expert_validated' ? (tl ? 'Sinuri ng agriculturist' : 'Checked by an agriculturist')
       : (tl ? 'Ikaw ang pumili ng antas na ito' : 'You chose this level');
     note.textContent = text;
