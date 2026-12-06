@@ -6074,12 +6074,12 @@ let adminFilteredUsersList = [];
 
 async function loadAdminUsers() {
   const tbody = document.getElementById('adminUsersTableBody');
-  ['adminStatFarmers', 'adminStatStaff', 'adminStatTotal', 'adminStatScans'].forEach(id => setTextSkeleton(document.getElementById(id), '44px', 'Loading account totals...'));
+  ['adminTabAllUsersCount', 'adminTabFarmersCount', 'adminTabStaffCount', 'adminTabAdminsCount', 'adminStatScans'].forEach(id => setTextSkeleton(document.getElementById(id), '44px', 'Loading account totals...'));
   setDataSkeleton(tbody, tableSkeletonMarkup(7, 5, 'Loading user accounts...'));
   try {
     await ensureCsrfCookie();
   } catch (_) {
-    ['adminStatFarmers', 'adminStatStaff', 'adminStatTotal', 'adminStatScans'].forEach(id => setLoadedText(document.getElementById(id), '—'));
+    ['adminTabAllUsersCount', 'adminTabFarmersCount', 'adminTabStaffCount', 'adminTabAdminsCount', 'adminStatScans'].forEach(id => setLoadedText(document.getElementById(id), '—'));
     renderAdminEmpty('adminUsersTableBody', 'Unable to connect to server.');
     renderAdminUsersPagination(0);
     return;
@@ -6096,35 +6096,23 @@ async function loadAdminUsers() {
         adminStaffList = data.data.staff || [];
         const stats = data.data.stats || {};
 
-        const sf = document.getElementById('adminStatFarmers');
-        setLoadedText(sf, stats.total_farmers || adminFarmersList.length);
         // The API's staff list also contains admins, so count field staff by role.
         const fieldStaffCount = adminAllUsersList.filter(user => user.role === 'agri_worker').length;
-        const ss = document.getElementById('adminStatStaff');
-        setLoadedText(ss, fieldStaffCount);
-        const st = document.getElementById('adminStatTotal');
-        setLoadedText(st, stats.total_users || adminAllUsersList.length);
-        const sc = document.getElementById('adminStatScans');
-        setLoadedText(sc, stats.total_scans || 0);
-
-        const tfc = document.getElementById('adminTabFarmersCount');
-        if (tfc) tfc.textContent = stats.total_farmers || adminFarmersList.length;
-        const tsc = document.getElementById('adminTabStaffCount');
-        if (tsc) tsc.textContent = fieldStaffCount;
-        const tac = document.getElementById('adminTabAdminsCount');
-        if (tac) tac.textContent = stats.total_admins || 0;
-        const tAll = document.getElementById('adminTabAllUsersCount');
-        if (tAll) tAll.textContent = stats.total_users || adminAllUsersList.length;
+        setLoadedText(document.getElementById('adminTabAllUsersCount'), stats.total_users || adminAllUsersList.length);
+        setLoadedText(document.getElementById('adminTabFarmersCount'), stats.total_farmers || adminFarmersList.length);
+        setLoadedText(document.getElementById('adminTabStaffCount'), fieldStaffCount);
+        setLoadedText(document.getElementById('adminTabAdminsCount'), stats.total_admins || 0);
+        setLoadedText(document.getElementById('adminStatScans'), stats.total_scans || 0);
 
         filterAdminUsersList();
       } else {
-        ['adminStatFarmers', 'adminStatStaff', 'adminStatTotal', 'adminStatScans'].forEach(id => setLoadedText(document.getElementById(id), '—'));
+        ['adminTabAllUsersCount', 'adminTabFarmersCount', 'adminTabStaffCount', 'adminTabAdminsCount', 'adminStatScans'].forEach(id => setLoadedText(document.getElementById(id), '—'));
         renderAdminEmpty('adminUsersTableBody', data.message || 'Failed to load user accounts.');
         renderAdminUsersPagination(0);
       }
     })
     .catch(() => {
-      ['adminStatFarmers', 'adminStatStaff', 'adminStatTotal', 'adminStatScans'].forEach(id => setLoadedText(document.getElementById(id), '—'));
+      ['adminTabAllUsersCount', 'adminTabFarmersCount', 'adminTabStaffCount', 'adminTabAdminsCount', 'adminStatScans'].forEach(id => setLoadedText(document.getElementById(id), '—'));
       renderAdminEmpty('adminUsersTableBody', 'Unable to connect to server.');
       renderAdminUsersPagination(0);
     });
@@ -6142,7 +6130,10 @@ function switchAdminUsersTab(role) {
       admin: 'adminTabAdminsBtn',
     };
     const btn = document.getElementById(idMap[t]);
-    if (btn) btn.classList.toggle('active', t === role);
+    if (btn) {
+      btn.classList.toggle('active', t === role);
+      btn.setAttribute('aria-pressed', String(t === role));
+    }
   });
   filterAdminUsersList();
 }

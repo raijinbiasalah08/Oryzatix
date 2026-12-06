@@ -1329,63 +1329,28 @@
           </button>
         </div>
 
-        <!-- Summary Statistics Grid -->
-        <div class="admin-stats-grid">
-          <div class="admin-stat-card">
-            <div class="admin-stat-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-9"/><path d="M12 13C8 13 4 9 4 4c5 0 9 4 9 9z"/><path d="M12 8c2-3 5-4 8-4 0 5-4 9-8 9"/></svg></div>
-            <div class="admin-stat-info">
-              <div class="stat-val" id="adminStatFarmers">0</div>
-              <div class="stat-lbl">Registered Farmers</div>
-            </div>
-          </div>
-          <div class="admin-stat-card">
-            <div class="admin-stat-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-            <div class="admin-stat-info">
-              <div class="stat-val" id="adminStatStaff">0</div>
-              <div class="stat-lbl">Agricultural Staff</div>
-            </div>
-          </div>
-          <div class="admin-stat-card">
-            <div class="admin-stat-icon amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-            <div class="admin-stat-info">
-              <div class="stat-val" id="adminStatTotal">0</div>
-              <div class="stat-lbl">Total User Accounts</div>
-            </div>
-          </div>
-          <div class="admin-stat-card">
-            <div class="admin-stat-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-            <div class="admin-stat-info">
-              <div class="stat-val" id="adminStatScans">0</div>
-              <div class="stat-lbl">Total Field Scans</div>
-            </div>
-          </div>
-          <div class="admin-stat-card">
-            <div class="admin-stat-icon green" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg></div>
-            <div class="admin-stat-info">
-              <div class="stat-val">Guest Farmer</div>
-              <div class="stat-lbl">Guest Account</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Role Filter Tabs & Search Bar -->
-        <div class="admin-tabs-bar">
-          <button class="admin-tab-btn active" id="adminTabAllUsersBtn" onclick="switchAdminUsersTab('all')">
-            <span>All Users</span>
-            <span class="tab-count-pill" id="adminTabAllUsersCount">0</span>
+        <!-- Account totals: each role tile also filters the list below -->
+        <div class="user-tiles" role="group" aria-label="Filter accounts by role">
+          <button type="button" class="user-tile active" id="adminTabAllUsersBtn" aria-pressed="true" onclick="switchAdminUsersTab('all')">
+            <span class="user-tile-count" id="adminTabAllUsersCount">0</span>
+            <span class="user-tile-label">All accounts</span>
           </button>
-          <button class="admin-tab-btn" id="adminTabFarmersBtn" onclick="switchAdminUsersTab('farmer')">
-            <span>Farmers</span>
-            <span class="tab-count-pill" id="adminTabFarmersCount">0</span>
+          <button type="button" class="user-tile" id="adminTabFarmersBtn" aria-pressed="false" onclick="switchAdminUsersTab('farmer')">
+            <span class="user-tile-count" id="adminTabFarmersCount">0</span>
+            <span class="user-tile-label">Farmers</span>
           </button>
-          <button class="admin-tab-btn" id="adminTabStaffBtn" onclick="switchAdminUsersTab('agri_worker')">
-            <span>Extension Staff</span>
-            <span class="tab-count-pill" id="adminTabStaffCount" style="background: var(--blue-100); color: var(--blue-700);">0</span>
+          <button type="button" class="user-tile" id="adminTabStaffBtn" aria-pressed="false" onclick="switchAdminUsersTab('agri_worker')">
+            <span class="user-tile-count" id="adminTabStaffCount">0</span>
+            <span class="user-tile-label">Extension staff</span>
           </button>
-          <button class="admin-tab-btn" id="adminTabAdminsBtn" onclick="switchAdminUsersTab('admin')">
-            <span>Admins</span>
-            <span class="tab-count-pill" id="adminTabAdminsCount" style="background: var(--amber-100); color: var(--amber-700);">0</span>
+          <button type="button" class="user-tile" id="adminTabAdminsBtn" aria-pressed="false" onclick="switchAdminUsersTab('admin')">
+            <span class="user-tile-count" id="adminTabAdminsCount">0</span>
+            <span class="user-tile-label">Admins</span>
           </button>
+          <div class="user-tile user-tile-info">
+            <span class="user-tile-count" id="adminStatScans">0</span>
+            <span class="user-tile-label">Field scans</span>
+          </div>
         </div>
 
         <div class="admin-controls-row">
