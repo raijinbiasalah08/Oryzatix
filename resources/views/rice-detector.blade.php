@@ -1657,6 +1657,11 @@
   </button>
 </div><!-- /.web-app-shell -->
 
+{{-- Animated 3D Ory. Loads only where the front-end build exists (Vercel); elsewhere the picture stays. --}}
+@if (is_file(public_path('build/manifest.json')))
+  @vite('resources/js/ory-mascot.js')
+@endif
+
 <!-- ═══════════ MODALS ═══════════ -->
 
 <!-- Detection Result Image Preview -->

@@ -1054,6 +1054,12 @@ button:disabled { cursor: not-allowed; }
   transform-origin: 50% 76%;
 }
 
+/* 3D Ory: the canvas fills the button; the picture and its decorations step aside. */
+.ory-3d-host { position: absolute; inset: 0; z-index: 1; display: block; pointer-events: none; }
+.oryzatix-assistant-shortcut.ory-3d-ready > :is(.oryzatix-assistant-shortcut__character, .oryzatix-assistant-shortcut__leaf, .oryzatix-assistant-shortcut__sparkle) { display: none; }
+.oryzatix-assistant-shortcut.ory-3d-ready::before { display: none; }
+.oryzatix-assistant-shortcut.ory-3d-ready:is(:hover, :active) { transform: none; }
+
 .oryzatix-assistant-shortcut__leaf {
   position: absolute;
   z-index: 0;
