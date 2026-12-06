@@ -618,12 +618,30 @@ button:disabled { cursor: not-allowed; }
 }
 .scan-analysis-status i { position: relative; flex: 1; height: 2px; overflow: hidden; background: rgba(255, 255, 255, .25); }
 .scan-analysis-status i::after { content: ''; position: absolute; inset: 0 65% 0 0; background: #fff; }
-.severity-meter::before {
+/* The line runs along the level scale: each label ends where its range ends (25%, 60%, 100%). */
+.severity-meter::before { display: none; }
+.severity-meter .severity-labels {
+  position: relative;
+  grid-template-columns: 25fr 35fr 40fr;
+  column-gap: 0;
+  padding-top: 14px;
+}
+.severity-meter .severity-labels::before,
+.severity-meter .severity-labels::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 4px;
+  border-radius: 4px;
+}
+.severity-meter .severity-labels::before { right: 0; background: #e6ebe4; }
+.severity-meter .severity-labels::after {
   width: var(--level-width, 0%);
   background: var(--level-color, transparent);
   transform-origin: left;
-  opacity: 1;
 }
+.severity-meter .severity-labels .sev-label { justify-self: end; min-width: max-content; }
 .severity-meter[data-severity='mild'] { --level-width: 25%; --level-color: #22a55a; }
 .severity-meter[data-severity='moderate'] { --level-width: 60%; --level-color: #e59f21; }
 .severity-meter[data-severity='severe'] { --level-width: 100%; --level-color: #ef5350; }
@@ -639,7 +657,7 @@ button:disabled { cursor: not-allowed; }
   .screen.active { animation: workspace-enter 200ms var(--ui-ease); }
   #loading.screen.active { animation: none; }
   #loading.active .scan-analysis-status i::after { animation: scan-progress 1.6s ease-in-out infinite alternate; }
-  #results.new-scan-result .severity-meter:not([data-severity='unassessed'])::before {
+  #results.new-scan-result .severity-meter:not([data-severity='unassessed']) .severity-labels::after {
     animation: severity-fill 220ms var(--ui-ease);
   }
   #results.new-scan-result .scan-save-status.is-saved { animation: scan-photo-in 180ms var(--ui-ease); }

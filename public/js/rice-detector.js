@@ -3349,7 +3349,7 @@ function renderSeverityMeter(scan, isHealthy) {
   const levels = ['mild', 'moderate', 'severe'];
   const level = resolvedSeverityLevel(scan);
   updateSeverityReadout(scan, currentResultLang || 'english', level);
-  if (labels) labels.style.display = 'flex';
+  if (labels) labels.style.display = '';  // the stylesheet lays the labels out on the level scale
   ['sevLabelMild', 'sevLabelMod', 'sevLabelSev'].forEach((id, index) => {
     const label = document.getElementById(id);
     if (label) {
