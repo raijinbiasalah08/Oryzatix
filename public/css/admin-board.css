@@ -687,7 +687,7 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
 }
 @media print {
   .web-app-shell.web-app-shell:not(.auth-mode) {
-    .web-sidebar, .web-topbar, .admin-tabs-bar, .admin-add-btn { display: none !important; }
+    .web-sidebar, .web-topbar, .admin-tabs-bar, .admin-add-btn, .reports-actions, .reports-period { display: none !important; }
     &, .web-main-workspace { background: #fff; }
     .web-main-workspace::after { display: none; }
     .admin-title :is(h2, p) { color: #000 !important; }
@@ -753,3 +753,27 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
 .staff-dir-action.primary { background: #d8ef73; }
 .staff-dir-action:focus-visible { outline: 3px solid #1f2710; outline-offset: 2px; }
 .staff-dir-empty { grid-column: 1 / -1; margin: 0; padding: 24px; border-radius: 18px; background: #f2f5e8; color: #4d593a; text-align: center; }
+
+/* Reports & Analytics: header actions and the period switch */
+#admin-reports .reports-actions { display: flex; gap: 8px; flex: none; }
+#admin-reports .reports-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 1px solid var(--ab-surface-2); border-radius: 14px; background: #fff; color: var(--ab-ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.15s ease; }
+#admin-reports .reports-action svg { width: 18px; height: 18px; flex: none; }
+#admin-reports .reports-action:hover { background: var(--ab-hover); }
+#admin-reports .reports-action.primary { border-color: transparent; background: var(--ab-lime); }
+#admin-reports .reports-action.primary:hover { background: #e5f79a; }
+#admin-reports .reports-action:focus-visible, #admin-reports .reports-period-btn:focus-visible { outline: 3px solid var(--ab-ink); outline-offset: 2px; }
+#admin-reports .reports-period { display: inline-grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: var(--ab-surface); }
+#admin-reports .reports-period-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 140px; min-height: 52px; padding: 6px 14px; border: 0; border-radius: 12px; background: transparent; color: var(--ab-soft-ink); font: inherit; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+#admin-reports .reports-period-btn strong { font-size: 15px; font-weight: 700; }
+#admin-reports .reports-period-btn span { font-size: 12.5px; color: var(--ab-muted); }
+#admin-reports .reports-period-btn:hover { background: rgba(255, 255, 255, 0.5); color: var(--ab-ink); }
+#admin-reports .reports-period-btn.active { background: #fff; color: var(--ab-ink); box-shadow: 0 1px 3px rgba(31, 39, 16, 0.14); }
+#admin-reports .reports-period-btn.active span { color: var(--ab-ok); }
+@media (max-width: 900px) {
+  #admin-reports .reports-actions { flex: 1 1 100%; }
+  #admin-reports .reports-action { flex: 1 1 0; }
+  #admin-reports .reports-period { display: grid; width: 100%; }
+  #admin-reports .reports-period-btn { min-width: 0; padding: 6px 4px; }
+  #admin-reports .reports-period-btn strong { font-size: 14px; }
+  #admin-reports .reports-period-btn span { font-size: 11.5px; }
+}

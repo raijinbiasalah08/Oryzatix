@@ -1528,28 +1528,28 @@
             <h2>Reports & Analytics</h2>
             <p>Statistical summaries, disease frequency, timeline trends, and exportable agronomic reports</p>
           </div>
-          <div style="display: flex; gap: 8px;">
-            <button class="admin-add-btn" onclick="exportAdminScansCsv()" style="background: var(--blue-600);">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <div class="reports-actions">
+            <button type="button" class="reports-action primary" onclick="exportAdminScansCsv()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Export CSV</span>
             </button>
-            <button class="admin-add-btn" onclick="window.print()" style="background: var(--neutral-800);">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-              <span>Print Report</span>
+            <button type="button" class="reports-action" onclick="window.print()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>Print</span>
             </button>
           </div>
         </div>
 
-        <!-- Period Toggle Bar -->
-        <div class="admin-tabs-bar">
-          <button class="admin-tab-btn active" id="adminReportDailyBtn" onclick="switchAdminReportPeriod('daily')">
-            <span>Daily Detections (Last 7 Days)</span>
+        <!-- Report period: one segmented control -->
+        <div class="reports-period" role="group" aria-label="Report period">
+          <button type="button" class="reports-period-btn active" id="adminReportDailyBtn" aria-pressed="true" onclick="switchAdminReportPeriod('daily')">
+            <strong>Daily</strong><span>Last 7 days</span>
           </button>
-          <button class="admin-tab-btn" id="adminReportWeeklyBtn" onclick="switchAdminReportPeriod('weekly')">
-            <span>Weekly Trends (Last 6 Weeks)</span>
+          <button type="button" class="reports-period-btn" id="adminReportWeeklyBtn" aria-pressed="false" onclick="switchAdminReportPeriod('weekly')">
+            <strong>Weekly</strong><span>Last 6 weeks</span>
           </button>
-          <button class="admin-tab-btn" id="adminReportMonthlyBtn" onclick="switchAdminReportPeriod('monthly')">
-            <span>Monthly Overview (Last 6 Months)</span>
+          <button type="button" class="reports-period-btn" id="adminReportMonthlyBtn" aria-pressed="false" onclick="switchAdminReportPeriod('monthly')">
+            <strong>Monthly</strong><span>Last 6 months</span>
           </button>
         </div>
 

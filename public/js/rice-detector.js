@@ -7334,7 +7334,9 @@ function switchAdminReportPeriod(period) {
   const periods = ['daily', 'weekly', 'monthly'];
   periods.forEach(p => {
     const btn = document.getElementById(`adminReport${p.charAt(0).toUpperCase() + p.slice(1)}Btn`);
-    if (btn) btn.classList.toggle('active', p === period);
+    if (!btn) return;
+    btn.classList.toggle('active', p === period);
+    btn.setAttribute('aria-pressed', String(p === period));
   });
   loadAdminReports(period);
 }
