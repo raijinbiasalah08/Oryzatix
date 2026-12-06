@@ -4719,7 +4719,7 @@ async function loadHistory() {
   const tableWrapper = document.getElementById('historyTableWrapper');
   const emptyMessage = document.getElementById('historyEmptyMessage');
   const historyBody = document.getElementById('historyTableBody');
-  ['statHealthy', 'statMild', 'statModerate', 'statSevere'].forEach(id => setTextSkeleton(document.getElementById(id), '36px', 'Loading scan totals...'));
+  ['statAll', 'statHealthy', 'statMild', 'statModerate', 'statSevere'].forEach(id => setTextSkeleton(document.getElementById(id), '36px', 'Loading scan totals...'));
   if (tableWrapper) tableWrapper.style.display = 'block';
   if (emptyMessage) emptyMessage.style.display = 'none';
   setDataSkeleton(historyBody, tableSkeletonMarkup(6, 5, 'Loading scan records...'));
@@ -4821,7 +4821,7 @@ async function loadHistory() {
         return true;
       }
     } catch (_) {}
-    ['statHealthy', 'statMild', 'statModerate', 'statSevere'].forEach(id => setLoadedText(document.getElementById(id), '—'));
+    ['statAll', 'statHealthy', 'statMild', 'statModerate', 'statSevere'].forEach(id => setLoadedText(document.getElementById(id), '—'));
     setHistoryLoadStatus(error?.message || 'Could not load scan records. Please try again.', 'error');
     renderHistoryList(allHistoryScans);
     return false;
@@ -4957,6 +4957,12 @@ function setHistoryFilter(filter) {
   if (select && select.value !== activeHistoryFilter) {
     select.value = activeHistoryFilter;
   }
+  // The severity tiles and the dropdown are the same filter; disease filters select no tile.
+  document.querySelectorAll('[data-history-filter]').forEach(tile => {
+    const on = tile.dataset.historyFilter === activeHistoryFilter;
+    tile.classList.toggle('active', on);
+    tile.setAttribute('aria-pressed', String(on));
+  });
   filterHistoryList();
 }
 
@@ -4968,6 +4974,7 @@ function toggleHistorySearch() {
 }
 
 function filterHistoryList() {
+  setLoadedText(document.getElementById('statAll'), allHistoryScans.length);
   const query = ((document.getElementById('historySearchInput') || {}).value || '').toLowerCase().trim();
   let filtered = allHistoryScans;
 

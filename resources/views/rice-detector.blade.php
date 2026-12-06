@@ -995,11 +995,28 @@
             <p>Review past detections and find the guidance you need for your next step.</p>
           </div>
         </div>
-        <div class="history-stats">
-          <div class="stat-card"><div class="stat-num green" id="statHealthy">0</div><div class="stat-label">Healthy</div></div>
-          <div class="stat-card"><div class="stat-num mild" id="statMild">0</div><div class="stat-label">Mild</div></div>
-          <div class="stat-card"><div class="stat-num amber" id="statModerate">0</div><div class="stat-label">Moderate</div></div>
-          <div class="stat-card"><div class="stat-num red" id="statSevere">0</div><div class="stat-label">Severe</div></div>
+        <!-- Scan totals: each tile also filters the list below -->
+        <div class="user-tiles" role="group" aria-label="Filter scans by severity">
+          <button type="button" class="user-tile active" data-history-filter="all" aria-pressed="true" onclick="setHistoryFilter('all')">
+            <span class="user-tile-count" id="statAll">0</span>
+            <span class="user-tile-label">All scans</span>
+          </button>
+          <button type="button" class="user-tile" data-history-filter="healthy" aria-pressed="false" onclick="setHistoryFilter('healthy')">
+            <span class="user-tile-count sev-healthy" id="statHealthy">0</span>
+            <span class="user-tile-label">Healthy</span>
+          </button>
+          <button type="button" class="user-tile" data-history-filter="mild" aria-pressed="false" onclick="setHistoryFilter('mild')">
+            <span class="user-tile-count sev-mild" id="statMild">0</span>
+            <span class="user-tile-label">Mild</span>
+          </button>
+          <button type="button" class="user-tile" data-history-filter="moderate" aria-pressed="false" onclick="setHistoryFilter('moderate')">
+            <span class="user-tile-count sev-moderate" id="statModerate">0</span>
+            <span class="user-tile-label">Moderate</span>
+          </button>
+          <button type="button" class="user-tile" data-history-filter="severe" aria-pressed="false" onclick="setHistoryFilter('severe')">
+            <span class="user-tile-count sev-severe" id="statSevere">0</span>
+            <span class="user-tile-label">Severe</span>
+          </button>
         </div>
         <div class="history-load-status" id="historyLoadStatus" role="status" aria-live="polite" style="display:none;"></div>
 

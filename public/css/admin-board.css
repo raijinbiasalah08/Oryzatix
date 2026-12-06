@@ -354,10 +354,6 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   /* ── History ── */
   .history-search-input-wrap { border: 1px solid #8c9870; border-radius: 12px; background: #fff; }
   .history-search-input-wrap .history-search-input { border: 0 !important; background: none; }
-  .history-stats { display: flex; gap: 36px; }
-  .history-stats .stat-card { padding: 0; border: 0; background: none; box-shadow: none; }
-  .history-stats .stat-num { color: var(--ab-ink) !important; font-size: 30px; font-weight: 700; }
-  .history-stats .stat-label { color: var(--ab-soft-ink); font-size: 14px; font-weight: 400; }
   .history-filter-card { padding: 0; border: 0; background: none; box-shadow: none; }
   .history-select-wrap label { color: var(--ab-ink); }
   .btn-refresh { min-height: 46px; border: 0; border-radius: 12px; background: #fff; color: var(--ab-ink); }
@@ -399,8 +395,9 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   .admin-disease-card .action-icon-btn { min-width: 46px; min-height: 46px; border: 0; border-radius: 12px; background: #dfe7c8; color: var(--ab-ink); }
 
   /* ── Users and reports ── */
-  /* User Management: one row of tiles; each role tile is also the list filter. */
+  /* User Management and Scan History: one row of tiles; each tile is also the list filter. */
   .user-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  #history .user-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .user-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 84px; padding: 14px 18px; border: 0; border-radius: 16px; background: #fff; color: var(--ab-ink); font: inherit; text-align: left; cursor: pointer; }
   button.user-tile:hover { background: var(--ab-hover); }
   .user-tile.active, .user-tile.active:hover { background: var(--ab-lime); box-shadow: inset 0 0 0 2px var(--ab-ink); }
@@ -409,8 +406,13 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   .user-tile-label { color: var(--ab-soft-ink); font-size: 14px; font-weight: 600; }
   .user-tile.active .user-tile-label { color: var(--ab-ink); }
   .user-tile-info { background: var(--ab-cream); cursor: default; }
+  .user-tile-count.sev-healthy, .user-tile-count.sev-mild { color: var(--ab-ok); }
+  .user-tile-count.sev-moderate { color: #8a5200; }
+  .user-tile-count.sev-severe { color: var(--ab-bad); }
   @media (max-width: 900px) {
     .user-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #history .user-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #history .user-tiles > :first-child { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 10px; }
     .user-tile { min-height: 68px; padding: 12px 14px; }
     .user-tile-count { font-size: 26px; }
   }
@@ -631,7 +633,6 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
       #consultation.voice-companion .chat-header-actions button span { white-space: normal !important; }
       #consultation.voice-companion .chat-header-actions button svg { display: none; }
     }
-    .history-stats { gap: 24px; }
     .board-spot { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .board-spot-photo { min-height: 210px; }
     .board-spot-info { padding: 0 4px 4px; gap: 14px; }
