@@ -366,7 +366,8 @@ export function mountOry3D(host, { interactive = true, reducedMotion = false } =
             }
         }
     }
-    const state = { hop: 0, wave: 0, rotorBoost: 0, nextBlink: 1.5, blink: 0, dragLetGo: 0 };
+    const state = { hop: 0, wave: 0, summon: 0, rotorBoost: 0, nextBlink: 1.5, blink: 0, dragLetGo: 0 };
+    const SUMMON_SECONDS = 1.5;
     const smoothstep = x => x * x * (3 - 2 * x);
     const easeInOutCubic = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
     let size = { w: 0, h: 0 };
@@ -459,6 +460,42 @@ export function mountOry3D(host, { interactive = true, reducedMotion = false } =
             }
             if (state.hop === 0) hopTurn = 0;
         }
+
+        // Summon (tapped to open the chat): crouch and gather, rocket up in a double spin,
+        // land, then open both arms toward the screen to present the chat window.
+        let present = 0;      // 0..1 how far the arms are open in the presenting pose
+        let lean = 0;         // turn toward the chat window that opens up and to the left
+        let glow = 0;         // aura and thruster brightness
+        if (state.summon > 0) {
+            state.summon = Math.max(0, state.summon - dt / SUMMON_SECONDS);
+            const p = 1 - state.summon;
+            if (p < 0.14) {
+                const k = smoothstep(p / 0.14);
+                squash = -0.15 * k;
+                hopY = -0.12 * k;
+                glow = k * 0.5;
+            } else if (p < 0.56) {
+                const k = (p - 0.14) / 0.42;
+                hopY = Math.sin(k * Math.PI) * 0.6 - 0.12 * (1 - smoothstep(Math.min(k * 4, 1)));
+                squash = 0.12 * (1 - smoothstep(Math.min(k * 3, 1)));
+                hopTurn = easeInOutCubic(k) * Math.PI * 4;
+                glow = 0.5 + Math.sin(k * Math.PI) * 0.5;
+            } else if (p < 0.68) {
+                const k = (p - 0.56) / 0.12;
+                squash = -0.11 * Math.sin(k * Math.PI);
+                hopTurn = Math.PI * 4;
+                glow = 0.5;
+            } else {
+                const k = (p - 0.68) / 0.32;
+                hopTurn = Math.PI * 4;
+                present = k < 0.75 ? smoothstep(Math.min(k / 0.3, 1)) : 1 - smoothstep((k - 0.75) / 0.25);
+                lean = present;
+                hopY = present * 0.08;
+                glow = 0.5 + present * 0.5;
+            }
+            if (state.summon === 0) hopTurn = 0;
+            state.rotorBoost = Math.max(state.rotorBoost, glow * 1.6);
+        }
         const hover = springs.hover.x;
         ory.root.position.y = bob + hopY + hover * 0.1;
         ory.root.scale.set(1 - squash * 0.6, 1 + squash, 1 - squash * 0.6);
@@ -466,10 +503,10 @@ export function mountOry3D(host, { interactive = true, reducedMotion = false } =
         ground.scale.set(2.2 - lift * 0.9, 1.1 - lift * 0.45, 1);
         ground.material.opacity = THREE.MathUtils.clamp(0.34 - lift * 0.25, 0.1, 0.4);
         aura.position.y = 0.2 + lift * 0.8;
-        aura.material.opacity = 0.62 + hover * 0.2;
+        aura.material.opacity = Math.min(1, 0.62 + hover * 0.2 + glow * 0.38);
         ory.root.rotation.z = -springs.bank.x + Math.sin(t * 1.1) * 0.025 * calm;
-        ory.root.rotation.x = springs.pitch.x + Math.sin(t * 1.37 + 0.5) * 0.018 * calm + hover * 0.06;
-        ory.root.rotation.y = hopTurn + look.x * 0.3 - 0.1;
+        ory.root.rotation.x = springs.pitch.x + Math.sin(t * 1.37 + 0.5) * 0.018 * calm + hover * 0.06 + lean * 0.14;
+        ory.root.rotation.y = hopTurn + look.x * 0.3 * (1 - lean) - 0.1 - lean * 0.45;
 
         // Head follows the pointer further than the body, with the face sliding on the visor.
         ory.head.rotation.y = look.x * 0.42;
@@ -496,7 +533,7 @@ export function mountOry3D(host, { interactive = true, reducedMotion = false } =
         });
 
         // Thruster flicker, rice stalks swaying in the downdraft.
-        ory.flame.scale.set(1, 0.85 + Math.sin(t * 18) * 0.05 + Math.sin(t * 31) * 0.03 + hover * 0.25 + Math.max(hopY, 0) * 0.8, 1);
+        ory.flame.scale.set(1, 0.85 + Math.sin(t * 18) * 0.05 + Math.sin(t * 31) * 0.03 + hover * 0.25 + Math.max(hopY, 0) * 0.8 + glow * 0.5, 1);
         ory.stalks.forEach((stalk, i) => {
             stalk.rotation.x = (Math.sin(t * 2.2 + i * 1.7) * 0.07 + Math.sin(t * 3.7 + i) * 0.025) * calm - springs.pitch.x * 0.4;
         });
@@ -506,11 +543,12 @@ export function mountOry3D(host, { interactive = true, reducedMotion = false } =
         springs.waveAmount.target = state.wave > 0.12 ? 1 : 0;
         const raise = springs.waveAmount.x;
         const waving = Math.sin((1 - state.wave) * Math.PI * 6) * raise;
-        ory.arms[-1].shoulder.rotation.z = -0.55 - hover * 0.3 - raise * 0.95;
+        ory.arms[-1].shoulder.rotation.z = -0.55 - hover * 0.3 * (1 - present) - Math.max(raise * 0.95, present * 1.25);
         ory.arms[-1].hand.rotation.z = waving * 0.55;
         ory.thumb.rotation.z = -0.15 + Math.sin(t * 6) * 0.1 * hover;
         ory.tablet.rotation.y = -0.45 + look.x * 0.15;
-        ory.arms[1].shoulder.rotation.z = 0.35 + Math.sin(t * 1.6 + 0.8) * 0.03 * calm;
+        ory.arms[1].shoulder.rotation.z = 0.35 + Math.sin(t * 1.6 + 0.8) * 0.03 * calm + present * 1.05;
+        ory.tablet.rotation.y += present * 0.45;
 
         renderer.render(scene, camera);
     }
@@ -536,6 +574,13 @@ export function mountOry3D(host, { interactive = true, reducedMotion = false } =
         canvas,
         /** Tap: hop with a spin. */
         hop() { if (state.hop === 0) state.hop = 1; },
+        /** Tapped to open the chat: gather, double-spin leap, then present with open arms.
+         *  Returns the seconds until the arms open, when the chat window should appear. */
+        summon() {
+            state.hop = 0;
+            state.summon = 1;
+            return SUMMON_SECONDS * 0.7;
+        },
         /** Greeting: wave the thumbs-up hand. */
         wave() { state.wave = 1; },
         /** Pointer over Ory: lean in, pump the thumb, spin up. */

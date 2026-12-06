@@ -1564,3 +1564,37 @@ button:disabled { cursor: not-allowed; }
 .signout-stay:hover { background: rgba(216, 239, 115, 0.08); }
 .signout-confirm:focus-visible, .signout-stay:focus-visible { outline: 2px solid #d8ef73; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { #modalLogoutConfirm .signout-card { animation: none; } }
+
+/* Tapping Ory to open the chat: Ory dances (3D) or hops (picture), the greeting hides, and a
+   soft ring of light spreads from Ory as the chat window grows out of it. */
+.oryzatix-assistant-shortcut.is-summoning { pointer-events: none; }
+.oryzatix-assistant-shortcut.is-summoning .oryzatix-assistant-shortcut__intro { opacity: 0 !important; }
+.oryzatix-assistant-shortcut.ory-summon-2d .oryzatix-assistant-shortcut__character {
+  animation: ory-summon-hop 650ms cubic-bezier(.3, .7, .3, 1) both !important;
+  transform-origin: 50% 100%;
+}
+@keyframes ory-summon-hop {
+  0% { transform: none; }
+  20% { transform: translateY(4px) scale(1.08, .9); }
+  60% { transform: translateY(-26px) rotate(-8deg) scale(.96, 1.06); }
+  100% { transform: translateY(-6px) scale(1.04); }
+}
+.ory-summon-burst {
+  position: fixed;
+  z-index: 1200;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(214, 255, 120, .55) 0 30%, rgba(214, 255, 120, 0) 70%);
+  box-shadow: 0 0 0 3px rgba(190, 240, 90, .75), 0 0 34px 10px rgba(190, 240, 90, .45);
+  animation: ory-summon-burst 900ms cubic-bezier(.2, .7, .2, 1) forwards;
+}
+@keyframes ory-summon-burst {
+  0% { transform: scale(.4); opacity: 1; }
+  100% { transform: scale(9); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ory-summon-burst { display: none; }
+}

@@ -586,9 +586,71 @@ function enableOryDragging(button) {
 
 enableOryDragging(document.querySelector('.oryzatix-assistant-shortcut'));
 
+// Tapping Ory: Ory gathers, leaps in a double spin and opens its arms, then the chat window
+// grows smoothly out of the spot where Ory stands. Reduced-motion settings open it at once.
+let orySummoning = false;
 function openOryAssistant() {
   hideOryAssistantGreeting();
-  showScreen('consultation');
+  const button = document.querySelector('.oryzatix-assistant-shortcut');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!button || !button.offsetWidth || reduceMotion) {
+    showScreen('consultation');
+    return;
+  }
+  if (orySummoning) return;
+  orySummoning = true;
+  // The 3D Ory answers with how long its dance runs before the arms open; the flat picture
+  // does a short CSS hop instead.
+  const detail = { delay: 0 };
+  button.dispatchEvent(new CustomEvent('ory:summon', { detail }));
+  button.classList.add('is-summoning');
+  if (!detail.delay) button.classList.add('ory-summon-2d');
+  setTimeout(() => {
+    const rect = button.getBoundingClientRect();
+    const origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height * 0.45 };
+    oryRevealBurst(origin);
+    button.classList.remove('is-summoning', 'ory-summon-2d');
+    orySummoning = false;
+    showScreen('consultation');
+    revealConsultationFrom(origin);
+  }, detail.delay ? detail.delay * 1000 : 650);
+}
+
+function oryRevealBurst(origin) {
+  const burst = document.createElement('span');
+  burst.className = 'ory-summon-burst';
+  burst.setAttribute('aria-hidden', 'true');
+  burst.style.left = origin.x + 'px';
+  burst.style.top = origin.y + 'px';
+  document.body.appendChild(burst);
+  burst.addEventListener('animationend', () => burst.remove(), { once: true });
+  setTimeout(() => burst.remove(), 1500);
+}
+
+function revealConsultationFrom(origin) {
+  const screen = document.getElementById('consultation');
+  if (!screen?.animate) return;
+  const rect = screen.getBoundingClientRect();
+  if (!rect.width) return;
+  const radius = getComputedStyle(screen).borderRadius || '0px';
+  screen.style.transformOrigin = `${origin.x - rect.left}px ${origin.y - rect.top}px`;
+  const grow = screen.animate([
+    { transform: 'scale(0.05)', opacity: 0, borderRadius: '60px' },
+    { opacity: 1, offset: 0.3 },
+    { transform: 'scale(1)', opacity: 1, borderRadius: radius },
+  ], { duration: 1000, easing: 'cubic-bezier(.22, .8, .25, 1)' });
+  const done = () => { screen.style.transformOrigin = ''; };
+  grow.finished.then(done, done);
+  // Then the header, Ory's first message and the message box settle in one after another.
+  const parts = [
+    screen.querySelector('.chat-header'),
+    ...[...screen.querySelectorAll('.chat-messages > *')].slice(0, 3),
+    screen.querySelector('.chat-input-bar'),
+  ].filter(Boolean);
+  parts.forEach((part, index) => part.animate([
+    { opacity: 0, transform: 'translateY(16px)' },
+    { opacity: 1, transform: 'none' },
+  ], { duration: 560, delay: 240 + index * 100, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'backwards' }));
 }
 
 function showScreen(id, { freshScan = false } = {}) {

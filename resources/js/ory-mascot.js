@@ -62,6 +62,12 @@ function init() {
     button.addEventListener('pointerup', release);
     button.addEventListener('pointercancel', release);
 
+    // Tapped to open the chat: the page asks for the summon dance and waits for the arms to open.
+    button.addEventListener('ory:summon', event => {
+        ory.setActive(true);
+        event.detail.delay = ory.summon();
+    });
+
     // The page's greeting bubble ("Hi, I'm Ory!") makes Ory wave.
     new MutationObserver(() => {
         if (button.classList.contains('is-introducing')) ory.wave();
