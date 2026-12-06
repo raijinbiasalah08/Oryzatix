@@ -311,7 +311,7 @@
   </aside>
 
   <!-- ═══════════ MAIN WORKSPACE CONTAINER ═══════════ -->
-  <main class="web-main-workspace">
+  <main class="web-main-workspace" data-field-src="{{ asset('images/auth-bg.jpg') }}?v=3">
 
     <!-- Desktop / Mobile Responsive Topbar -->
     <header class="web-topbar">
@@ -2681,6 +2681,7 @@
 
 <script src="{{ asset('js/qrcode.min.js') }}"></script>
 <script src="{{ asset('js/admin-board.js') }}?v={{ substr(hash_file('sha256', public_path('js/admin-board.js')) ?: '1', 0, 12) }}"></script>
+<script src="{{ asset('js/auth-field-motion.js') }}?v={{ substr(hash_file('sha256', public_path('js/auth-field-motion.js')) ?: '1', 0, 12) }}"></script>
 <script src="{{ asset('js/rice-detector.js') }}?v={{ substr(hash_file('sha256', public_path('js/rice-detector.js')) ?: '1', 0, 12) }}"></script>
 <script>
 if ('serviceWorker' in navigator) {
