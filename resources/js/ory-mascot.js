@@ -74,6 +74,49 @@ function init() {
     setTimeout(() => ory.hop(), 400);
 }
 
+// The AI Consultation header shows the same 3D Ory, smaller and calmer: it looks at the
+// pointer, waves when the page opens and hops when tapped, and sleeps while the page is hidden.
+function initChatAvatar() {
+    const avatar = document.querySelector('#consultation .ai-avatar');
+    if (!avatar || avatar.querySelector('.ory-3d-host') || !webglAvailable()) return;
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const host = document.createElement('span');
+    host.className = 'ory-3d-host';
+    host.setAttribute('aria-hidden', 'true');
+    avatar.appendChild(host);
+
+    let ory = null;
+    try {
+        ory = mountOry3D(host, { reducedMotion: motion.matches });
+    } catch (error) {
+        console.warn('3D Ory unavailable in the chat header; keeping the picture.', error);
+    }
+    if (!ory) {
+        host.remove();
+        return;
+    }
+    avatar.classList.add('ory-3d-ready');
+    ory.canvas.addEventListener('webglcontextlost', () => {
+        avatar.classList.remove('ory-3d-ready');
+        ory.dispose();
+        host.remove();
+    });
+    motion.addEventListener?.('change', event => ory.setReducedMotion(event.matches));
+    avatar.addEventListener('pointerenter', () => ory.setHover(true));
+    avatar.addEventListener('pointerleave', () => ory.setHover(false));
+    avatar.addEventListener('click', () => ory.hop());
+
+    let visible = false;
+    new IntersectionObserver(entries => {
+        const now = entries.some(entry => entry.isIntersecting);
+        ory.setActive(now);
+        if (now && !visible) setTimeout(() => ory.wave(), 300);
+        visible = now;
+    }).observe(host);
+}
+
 const whenIdle = window.requestIdleCallback || (callback => setTimeout(callback, 200));
-if (document.readyState === 'complete') whenIdle(init);
-else window.addEventListener('load', () => whenIdle(init), { once: true });
+const initAll = () => { init(); initChatAvatar(); };
+if (document.readyState === 'complete') whenIdle(initAll);
+else window.addEventListener('load', () => whenIdle(initAll), { once: true });

@@ -1065,6 +1065,10 @@ button:disabled { cursor: not-allowed; }
 .ory-3d-host { position: absolute; inset: 0; z-index: 1; display: block; pointer-events: none; }
 .oryzatix-assistant-shortcut.ory-3d-ready > :is(.oryzatix-assistant-shortcut__character, .oryzatix-assistant-shortcut__leaf, .oryzatix-assistant-shortcut__sparkle) { display: none; }
 .oryzatix-assistant-shortcut.ory-3d-ready::before { display: none; }
+/* 3D Ory in the AI Consultation header: drawn a little past the 50px box so it reads at full size. */
+#consultation .ai-avatar { position: relative; overflow: visible; cursor: pointer; }
+#consultation .ai-avatar .ory-3d-host { inset: -9px -10px -7px; }
+#consultation .ai-avatar.ory-3d-ready img { visibility: hidden; animation: none !important; }
 .oryzatix-assistant-shortcut.ory-3d-ready:is(:hover, :active) { transform: none; }
 
 .oryzatix-assistant-shortcut__leaf {
