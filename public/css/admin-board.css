@@ -733,7 +733,7 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
 .staff-dir-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: #1f2710; font: inherit; font-size: 15px; }
 .staff-dir-search:focus-within { outline: 3px solid #1f2710; outline-offset: 2px; }
 .staff-dir-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
-.staff-dir-card { display: grid; align-content: start; gap: 10px; padding: 18px; border-radius: 18px; background: #fff; color: #1f2710; }
+.staff-dir-card { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 18px; background: #fff; color: #1f2710; }
 .staff-dir-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
 .staff-dir-head h3 { margin: 0; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
 .staff-dir-head p { margin: 2px 0 0; color: #4d593a; font-size: 13px; }
@@ -746,7 +746,8 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
 .staff-dir-row > :last-child { min-width: 0; overflow-wrap: anywhere; }
 .staff-dir-row a { color: #14532d; font-weight: 600; }
 .staff-dir-missing { color: #6b7358; font-style: italic; }
-.staff-dir-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+/* Buttons sit at the bottom so they line up across cards of different heights. */
+.staff-dir-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
 .staff-dir-action { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 0; min-height: 42px; padding: 0 14px; border-radius: 12px; background: #eaf1d8; color: #1f2710; font-weight: 700; text-decoration: none; }
 .staff-dir-action:hover { background: #dde8c2; }
 .staff-dir-action.primary { background: #d8ef73; }
