@@ -3117,6 +3117,44 @@ function updateSeverityReadout(scan, lang = 'english', level = resolvedSeverityL
   readout.textContent = level
     ? labels[level] + ' · ' + severityPercentText(level, percent, lang)
     : (lang === 'tagalog' ? 'Hindi pa natatasa' : 'Not assessed');
+  updateSeverityRing(scan, lang, level, percent);
+}
+
+// The ring summary: fill to the percentage, the number in the middle, and what it means.
+function updateSeverityRing(scan, lang, level, percent) {
+  const tl = lang === 'tagalog';
+  const ring = document.getElementById('resultSeverityRing');
+  const ringText = document.getElementById('resultSeverityRingText');
+  const explain = document.getElementById('resultSeverityExplain');
+  const note = document.getElementById('resultSeverityNote');
+  const heading = document.getElementById('resultSeverityHeading');
+  if (heading) heading.textContent = tl ? 'Antas ng tindi' : 'Severity level';
+  if (ring) ring.setAttribute('stroke-dasharray', `${percent ? percent.width : 0} 100`);
+  if (ringText) {
+    const short = { mild: '≤25%', moderate: '26–60%', severe: '>60%' };
+    ringText.textContent = !level ? '–' : percent.exact || short[level];
+    ringText.setAttribute('class', 'severity-ring-text' + (!percent || percent.exact ? '' : ' is-range'));
+  }
+  if (explain) {
+    const scale = tl ? 'Bahagya: hanggang 25%; malala: higit 60%.' : 'Mild is up to 25%, severe is over 60%.';
+    explain.textContent = !level
+      ? (tl ? 'Hindi pa natatasa ang antas ng tindi.' : 'Severity level has not been assessed.')
+      : percent.exact
+        ? (percent.estimated
+          ? (tl ? `Mga ${percent.exact} ng dahon ang mukhang apektado. ` : `About ${percent.exact} of the leaf looks affected. `) + scale
+          : (tl ? `${percent.exact} ng dahon ang apektado, sinukat ng agriculturist.` : `${percent.exact} of the leaf is affected, measured by an agriculturist.`))
+        : (tl ? `Ibig sabihin, ${severityPercentText(level, percent, lang)} ng dahon ang apektado.`
+          : `This means ${severityPercentText(level, percent, lang)} of the leaf is affected.`);
+  }
+  if (note) {
+    const source = severitySource(scan);
+    const text = !level ? ''
+      : source === 'model_estimated' ? (tl ? 'Tantiya mula sa larawan · ipakumpirma sa agriculturist' : 'Photo estimate · confirm with an agriculturist')
+      : source === 'expert_validated' ? (tl ? 'Sinuri ng agriculturist' : 'Checked by an agriculturist')
+      : (tl ? 'Ikaw ang pumili ng antas na ito' : 'You chose this level');
+    note.textContent = text;
+    note.hidden = !text;
+  }
 }
 
 function getDefaultTreatments(key, severity = 'moderate') {
@@ -3352,24 +3390,10 @@ function scanSeverityLabel(scan) {
 
 function renderSeverityMeter(scan, isHealthy) {
   const meter = document.querySelector('.severity-meter');
-  if (meter) meter.style.display = isHealthy ? 'none' : 'block';
-  const labels = document.getElementById('resultSeverityLabels');
+  if (meter) meter.style.display = isHealthy ? 'none' : '';
   const notice = document.getElementById('resultSeverityUnavailable');
-  const levels = ['mild', 'moderate', 'severe'];
   const level = resolvedSeverityLevel(scan);
   updateSeverityReadout(scan, currentResultLang || 'english', level);
-  if (labels) labels.style.display = '';  // the stylesheet lays the labels out on the level scale
-  ['sevLabelMild', 'sevLabelMod', 'sevLabelSev'].forEach((id, index) => {
-    const label = document.getElementById(id);
-    if (label) {
-      const active = level === levels[index];
-      label.className = active
-        ? 'sev-label active-sev' + (index === 0 ? ' green' : index === 1 ? ' amber' : '')
-        : 'sev-label inactive';
-      if (active) label.setAttribute('aria-current', 'true');
-      else label.removeAttribute('aria-current');
-    }
-  });
   if (notice) {
     notice.style.display = level ? 'none' : 'block';
     notice.textContent = 'Severity level has not been assessed.';
@@ -3856,6 +3880,7 @@ function renderResultTreatments(scan, lang) {
     // The level is not confirmed, so show field care and product types, never doses.
     const item = (title, text) => `
       <div class="result-care-item">
+        <span class="result-care-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-9"/><path d="M12 13C8 13 4 9 4 4c5 0 9 4 9 9z"/><path d="M12 8c2-3 5-4 8-4 0 5-4 9-8 9"/></svg></span>
         <h5>${escapeHtml(title)}</h5>
         <p>${escapeHtml(text)}</p>
       </div>`;

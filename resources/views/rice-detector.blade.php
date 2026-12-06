@@ -819,20 +819,22 @@
           <span id="resultSaveStatusText"></span>
         </div>
 
-        <div class="severity-meter" data-severity="unassessed">
-          <div class="severity-meter-head">
-            <h4 id="resultSeverityHeading">Severity Level</h4>
+        <div class="severity-meter severity-summary" data-severity="unassessed">
+          <svg class="severity-ring" viewBox="0 0 84 84" aria-hidden="true">
+            <circle class="severity-ring-track" cx="42" cy="42" r="34" pathLength="100"/>
+            <circle class="severity-ring-fill" id="resultSeverityRing" cx="42" cy="42" r="34" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 42 42)"/>
+            <text class="severity-ring-text" id="resultSeverityRingText" x="42" y="47" text-anchor="middle">–</text>
+          </svg>
+          <div class="severity-summary-text">
+            <h4 id="resultSeverityHeading">Severity level</h4>
             <span class="severity-readout" id="resultSeverityReadout" role="status" aria-live="polite">Not assessed</span>
-          </div>
-          <div class="severity-labels" id="resultSeverityLabels" role="list" aria-label="Severity levels">
-            <span class="sev-label inactive" id="sevLabelMild" role="listitem">Mild</span>
-            <span class="sev-label inactive" id="sevLabelMod" role="listitem">Moderate</span>
-            <span class="sev-label inactive" id="sevLabelSev" role="listitem">Severe</span>
+            <p class="severity-explain" id="resultSeverityExplain">Severity level has not been assessed.</p>
+            <p class="severity-note" id="resultSeverityNote" hidden></p>
           </div>
         </div>
 
-        <div class="symptoms-card">
-          <h4 id="resultSymptomsHeading">Symptoms & Field Impact</h4>
+        <details class="symptoms-card">
+          <summary><h4 id="resultSymptomsHeading">Symptoms & Field Impact</h4></summary>
           <p id="resultSymptomsText">Spindle-shaped lesions with reddish-brown borders identified on leaf blades.</p>
           <div class="symptoms-card-footer">
             <button type="button" class="symptoms-action-btn speak-btn" id="resultSpeakBtn" onclick="speakResultSymptoms(this)" title="Read aloud / Stop">
@@ -844,7 +846,7 @@
               <span id="resultTranslateBtnText">Translate to Tagalog</span>
             </button>
           </div>
-        </div>
+        </details>
 
         <!-- ═══════════ RECOMMENDED TREATMENT & WHAT TO APPLY CARD ═══════════ -->
         <div class="result-treatment-card" id="resultTreatmentCard" style="margin-top: 16px; background: var(--surface, #ffffff); border: 1px solid var(--neutral-200, #e5e7eb); border-radius: 14px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">

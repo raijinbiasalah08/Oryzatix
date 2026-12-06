@@ -696,3 +696,33 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
 .result-care-item h5 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #1f2710; }
 .result-care-item p { margin: 0; font-size: 14px; line-height: 1.55; color: #3c4626; }
 .result-care-item p + p { margin-top: 6px; font-weight: 600; color: #1f2710; }
+
+/* Scan result: ring summary for severity, field-care tiles, and folded symptoms */
+#results .severity-summary { display: flex; align-items: center; gap: 18px; padding: 18px 20px; }
+#results .severity-summary::before { display: none; }
+.severity-ring { width: 96px; height: 96px; flex: none; }
+.severity-ring-track, .severity-ring-fill { fill: none; stroke-width: 9; }
+.severity-ring-track { stroke: #e1e8cf; }
+.severity-ring-fill { stroke: var(--level-color, transparent); stroke-linecap: round; transition: stroke-dasharray .45s ease; }
+.severity-ring-text { font: 800 18px/1 'Outfit', 'Nunito', sans-serif; fill: #1f2710; }
+.severity-ring-text.is-range { font-size: 13px; }
+.severity-summary-text { display: grid; gap: 4px; min-width: 0; }
+.severity-summary-text h4 { margin: 0; color: #4d593a; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+#results .severity-summary .severity-readout { justify-self: start; padding: 0; border: 0; background: none; box-shadow: none; color: #1f2710; font-size: 20px; font-weight: 800; }
+#results .severity-summary .severity-readout.level-mild { color: #2f6b12; }
+#results .severity-summary .severity-readout.level-moderate { color: #8a5a06; }
+#results .severity-summary .severity-readout.level-severe { color: #a1302d; }
+.severity-explain { margin: 0; color: #3c4626; font-size: 14px; line-height: 1.5; }
+.severity-note { margin: 0; color: #6b5a1e; font-size: 12.5px; font-weight: 600; }
+.result-care-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-bottom: 8px; border-radius: 10px; background: #dde8c2; color: #3d6a10; }
+details.symptoms-card > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; }
+details.symptoms-card > summary::-webkit-details-marker { display: none; }
+details.symptoms-card > summary h4 { margin: 0; }
+details.symptoms-card > summary::after { content: ''; width: 9px; height: 9px; flex: none; border-right: 2px solid #4d593a; border-bottom: 2px solid #4d593a; margin-top: -5px; transform: rotate(45deg); transition: transform .2s ease; }
+details.symptoms-card[open] > summary::after { margin-top: 5px; transform: rotate(-135deg); }
+details.symptoms-card[open] > summary { margin-bottom: 10px; }
+@media (max-width: 420px) {
+  #results .severity-summary { gap: 14px; padding: 16px; }
+  .severity-ring { width: 80px; height: 80px; }
+  #results .severity-summary .severity-readout { font-size: 18px; }
+}
