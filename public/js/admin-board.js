@@ -211,7 +211,7 @@ function arrangeHistoryByDay(tbody, scans) {
 }
 
 function arrangeUsersByRole(tbody, users) {
-  const roles = [['farmer', 'Farmers'], ['agri_worker', 'Extension staff'], ['admin', 'Admins']]
+  const roles = [['farmer', 'Farmers'], ['agri_worker', 'Extension staff']]
     .filter(([role]) => activeAdminRoleFilter === 'all' || activeAdminRoleFilter === role);
   const rows = [...tbody.rows];
   arrangeBoardCards(tbody, roles.map(([role, title]) => ({

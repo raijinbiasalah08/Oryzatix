@@ -1343,10 +1343,6 @@
             <span class="user-tile-count" id="adminTabStaffCount">0</span>
             <span class="user-tile-label">Extension staff</span>
           </button>
-          <button type="button" class="user-tile" id="adminTabAdminsBtn" aria-pressed="false" onclick="switchAdminUsersTab('admin')">
-            <span class="user-tile-count" id="adminTabAdminsCount">0</span>
-            <span class="user-tile-label">Admins</span>
-          </button>
           <div class="user-tile user-tile-info">
             <span class="user-tile-count" id="adminStatScans">0</span>
             <span class="user-tile-label">Field scans</span>

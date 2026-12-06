@@ -6074,12 +6074,12 @@ let adminFilteredUsersList = [];
 
 async function loadAdminUsers() {
   const tbody = document.getElementById('adminUsersTableBody');
-  ['adminTabAllUsersCount', 'adminTabFarmersCount', 'adminTabStaffCount', 'adminTabAdminsCount', 'adminStatScans'].forEach(id => setTextSkeleton(document.getElementById(id), '44px', 'Loading account totals...'));
+  ['adminTabAllUsersCount', 'adminTabFarmersCount', 'adminTabStaffCount', 'adminStatScans'].forEach(id => setTextSkeleton(document.getElementById(id), '44px', 'Loading account totals...'));
   setDataSkeleton(tbody, tableSkeletonMarkup(7, 5, 'Loading user accounts...'));
   try {
     await ensureCsrfCookie();
   } catch (_) {
-    ['adminTabAllUsersCount', 'adminTabFarmersCount', 'adminTabStaffCount', 'adminTabAdminsCount', 'adminStatScans'].forEach(id => setLoadedText(document.getElementById(id), '—'));
+    ['adminTabAllUsersCount', 'adminTabFarmersCount', 'adminTabStaffCount', 'adminStatScans'].forEach(id => setLoadedText(document.getElementById(id), '—'));
     renderAdminEmpty('adminUsersTableBody', 'Unable to connect to server.');
     renderAdminUsersPagination(0);
     return;
@@ -6091,28 +6091,27 @@ async function loadAdminUsers() {
     .then(r => r.json())
     .then(data => {
       if (data && data.success && data.data) {
-        adminAllUsersList = data.data.users || [];
-        adminFarmersList = data.data.farmers || [];
-        adminStaffList = data.data.staff || [];
+        // Admin accounts are not managed here, so leave them out of the list and the totals.
+        const isManagedAccount = user => user.role !== 'admin';
+        adminAllUsersList = (data.data.users || []).filter(isManagedAccount);
+        adminFarmersList = (data.data.farmers || []).filter(isManagedAccount);
+        adminStaffList = (data.data.staff || []).filter(isManagedAccount);
         const stats = data.data.stats || {};
 
-        // The API's staff list also contains admins, so count field staff by role.
-        const fieldStaffCount = adminAllUsersList.filter(user => user.role === 'agri_worker').length;
-        setLoadedText(document.getElementById('adminTabAllUsersCount'), stats.total_users || adminAllUsersList.length);
-        setLoadedText(document.getElementById('adminTabFarmersCount'), stats.total_farmers || adminFarmersList.length);
-        setLoadedText(document.getElementById('adminTabStaffCount'), fieldStaffCount);
-        setLoadedText(document.getElementById('adminTabAdminsCount'), stats.total_admins || 0);
+        setLoadedText(document.getElementById('adminTabAllUsersCount'), adminAllUsersList.length);
+        setLoadedText(document.getElementById('adminTabFarmersCount'), adminAllUsersList.filter(user => user.role === 'farmer').length);
+        setLoadedText(document.getElementById('adminTabStaffCount'), adminAllUsersList.filter(user => user.role === 'agri_worker').length);
         setLoadedText(document.getElementById('adminStatScans'), stats.total_scans || 0);
 
         filterAdminUsersList();
       } else {
-        ['adminTabAllUsersCount', 'adminTabFarmersCount', 'adminTabStaffCount', 'adminTabAdminsCount', 'adminStatScans'].forEach(id => setLoadedText(document.getElementById(id), '—'));
+        ['adminTabAllUsersCount', 'adminTabFarmersCount', 'adminTabStaffCount', 'adminStatScans'].forEach(id => setLoadedText(document.getElementById(id), '—'));
         renderAdminEmpty('adminUsersTableBody', data.message || 'Failed to load user accounts.');
         renderAdminUsersPagination(0);
       }
     })
     .catch(() => {
-      ['adminTabAllUsersCount', 'adminTabFarmersCount', 'adminTabStaffCount', 'adminTabAdminsCount', 'adminStatScans'].forEach(id => setLoadedText(document.getElementById(id), '—'));
+      ['adminTabAllUsersCount', 'adminTabFarmersCount', 'adminTabStaffCount', 'adminStatScans'].forEach(id => setLoadedText(document.getElementById(id), '—'));
       renderAdminEmpty('adminUsersTableBody', 'Unable to connect to server.');
       renderAdminUsersPagination(0);
     });
@@ -6121,13 +6120,12 @@ async function loadAdminUsers() {
 function switchAdminUsersTab(role) {
   activeAdminRoleFilter = role;
   adminUsersCurrentPage = 1;
-  const tabs = ['all', 'farmer', 'agri_worker', 'admin'];
+  const tabs = ['all', 'farmer', 'agri_worker'];
   tabs.forEach(t => {
     const idMap = {
       all: 'adminTabAllUsersBtn',
       farmer: 'adminTabFarmersBtn',
       agri_worker: 'adminTabStaffBtn',
-      admin: 'adminTabAdminsBtn',
     };
     const btn = document.getElementById(idMap[t]);
     if (btn) {

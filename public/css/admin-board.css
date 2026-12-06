@@ -400,7 +400,7 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
 
   /* ── Users and reports ── */
   /* User Management: one row of tiles; each role tile is also the list filter. */
-  .user-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .user-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
   .user-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 84px; padding: 14px 18px; border: 0; border-radius: 16px; background: #fff; color: var(--ab-ink); font: inherit; text-align: left; cursor: pointer; }
   button.user-tile:hover { background: var(--ab-hover); }
   .user-tile.active, .user-tile.active:hover { background: var(--ab-lime); box-shadow: inset 0 0 0 2px var(--ab-ink); }
@@ -411,7 +411,6 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   .user-tile-info { background: var(--ab-cream); cursor: default; }
   @media (max-width: 900px) {
     .user-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .user-tiles > :first-child { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 10px; }
     .user-tile { min-height: 68px; padding: 12px 14px; }
     .user-tile-count { font-size: 26px; }
   }
