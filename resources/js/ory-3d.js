@@ -69,14 +69,21 @@ void main() {
 function addOutlines(root, uniforms) {
     const material = new THREE.ShaderMaterial({
         uniforms, vertexShader: OUTLINE_VERTEX,
-        fragmentShader: 'void main() { gl_FragColor = vec4(0.05, 0.12, 0.17, 1.0); }',
+        // Pure black, like the ink lines of the 2D drawing.
+        fragmentShader: 'void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); }',
         side: THREE.BackSide,
     });
     const solids = [];
     root.traverse(mesh => {
         // Tiny parts (rice grains, fingers) read fine without their own outline and would
         // otherwise double the drawing work.
-        if (mesh.isMesh && !mesh.material.transparent && !mesh.material.emissiveIntensity && !mesh.userData.noOutline) solids.push(mesh);
+        if (!mesh.isMesh || mesh.userData.noOutline) return;
+        // Propeller blades are see-through but still get a line, as in the drawing.
+        // Glowing parts (eyes, screen) stay line-free. Every standard material has an
+        // emissive intensity of 1, so check for a glow colour instead.
+        const glowing = mesh.material.emissive && mesh.material.emissive.getHex() !== 0;
+        const solid = !mesh.material.transparent && !glowing;
+        if (solid || mesh.userData.outline) solids.push(mesh);
     });
     for (const mesh of solids) {
         const outline = new THREE.Mesh(mesh.geometry, material);
@@ -205,6 +212,7 @@ function buildOry(outline) {
             blades.add(arm);
             const blade = add(arm, new RoundedBoxGeometry(0.3, 0.025, 0.1, 2, 0.012), m.blade, [0.16, 0.01, 0]);
             blade.rotation.x = 0.25;
+            blade.userData.outline = true;
         }
         const blur = add(rotor, new THREE.CircleGeometry(0.31, 40), m.blur);
         blur.rotation.x = -Math.PI / 2;
@@ -381,7 +389,7 @@ export function mountOry3D(host, { interactive = true, reducedMotion = false } =
         camera.updateProjectionMatrix();
         // Ink lines in CSS pixels: bolder on the big preview, still visible at button size.
         outline.resolution.value.set(w, h);
-        outline.thickness.value = THREE.MathUtils.clamp(h / 100, 1.4, 3);
+        outline.thickness.value = THREE.MathUtils.clamp(h / 60, 2, 4.5);
     }
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(host);
