@@ -833,8 +833,8 @@
           </div>
         </div>
 
-        <details class="symptoms-card">
-          <summary><h4 id="resultSymptomsHeading">Symptoms & Field Impact</h4></summary>
+        <div class="symptoms-card">
+          <h4 id="resultSymptomsHeading">Symptoms & Field Impact</h4>
           <p id="resultSymptomsText">Spindle-shaped lesions with reddish-brown borders identified on leaf blades.</p>
           <div class="symptoms-card-footer">
             <button type="button" class="symptoms-action-btn speak-btn" id="resultSpeakBtn" onclick="speakResultSymptoms(this)" title="Read aloud / Stop">
@@ -846,7 +846,7 @@
               <span id="resultTranslateBtnText">Translate to Tagalog</span>
             </button>
           </div>
-        </details>
+        </div>
 
         <!-- ═══════════ RECOMMENDED TREATMENT & WHAT TO APPLY CARD ═══════════ -->
         <div class="result-treatment-card" id="resultTreatmentCard" style="margin-top: 16px; background: var(--surface, #ffffff); border: 1px solid var(--neutral-200, #e5e7eb); border-radius: 14px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">

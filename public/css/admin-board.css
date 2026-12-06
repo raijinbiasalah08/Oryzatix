@@ -715,12 +715,6 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
 .severity-explain { margin: 0; color: #3c4626; font-size: 14px; line-height: 1.5; }
 .severity-note { margin: 0; color: #6b5a1e; font-size: 12.5px; font-weight: 600; }
 .result-care-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-bottom: 8px; border-radius: 10px; background: #dde8c2; color: #3d6a10; }
-details.symptoms-card > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; }
-details.symptoms-card > summary::-webkit-details-marker { display: none; }
-details.symptoms-card > summary h4 { margin: 0; }
-details.symptoms-card > summary::after { content: ''; width: 9px; height: 9px; flex: none; border-right: 2px solid #4d593a; border-bottom: 2px solid #4d593a; margin-top: -5px; transform: rotate(45deg); transition: transform .2s ease; }
-details.symptoms-card[open] > summary::after { margin-top: 5px; transform: rotate(-135deg); }
-details.symptoms-card[open] > summary { margin-bottom: 10px; }
 @media (max-width: 420px) {
   #results .severity-summary { gap: 14px; padding: 16px; }
   .severity-ring { width: 80px; height: 80px; }
