@@ -63,6 +63,12 @@ class User extends Authenticatable
             throw new \InvalidArgumentException('The selected profile picture could not be processed.');
         }
 
+        // Phone cameras save photos sideways and record the turn in EXIF; the saved
+        // copy drops EXIF, so turn the pixels the way the photo is meant to be seen.
+        $source = $this->uprightImage($source, $image->getRealPath());
+        $sourceWidth = imagesx($source);
+        $sourceHeight = imagesy($source);
+
         $scale = min(1, 512 / max($sourceWidth, $sourceHeight));
         $width = max(1, (int) round($sourceWidth * $scale));
         $height = max(1, (int) round($sourceHeight * $scale));
@@ -84,6 +90,30 @@ class User extends Authenticatable
         // Persist the compact image in the database, which survives app restarts.
         $this->avatar_data = base64_encode($jpegBytes);
         $this->avatar = null;
+    }
+
+    /** Applies a JPEG's EXIF orientation to its pixels. */
+    private function uprightImage(\GdImage $image, string $path): \GdImage
+    {
+        $exif = function_exists('exif_read_data') ? @exif_read_data($path) : false;
+        $orientation = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+
+        // imagerotate turns counter-clockwise.
+        $turn = [3 => 180, 4 => 180, 5 => -90, 6 => -90, 7 => 90, 8 => 90][$orientation] ?? 0;
+        $mirror = in_array($orientation, [2, 4, 5, 7], true);
+
+        if ($turn) {
+            $turned = imagerotate($image, $turn, 0);
+            if ($turned) {
+                imagedestroy($image);
+                $image = $turned;
+            }
+        }
+        if ($mirror) {
+            imageflip($image, IMG_FLIP_HORIZONTAL);
+        }
+
+        return $image;
     }
 
     public function getAvatarUrlAttribute(): ?string
