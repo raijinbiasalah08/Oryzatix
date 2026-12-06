@@ -1566,6 +1566,7 @@ class RiceScanController extends Controller
                         'time' => $scan->created_at->format('g:i A'),
                         'date' => $scan->created_at->format('M j, Y'),
                         'created_at_raw' => $scan->created_at->toISOString(),
+                        'time_ago' => $scan->created_at->diffForHumans(),
                         'advisory' => str_starts_with((string) $scan->notes, '[DA Extension Note by ') ? $scan->notes : null,
                         'severity' => $displaySeverity,
                         'severity_status' => $isHealthy ? 'not_applicable' : ($estimated ? 'model_estimated' : ($manual ? 'user_assessed' : 'unassessed')),

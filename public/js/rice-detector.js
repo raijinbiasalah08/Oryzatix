@@ -4871,55 +4871,48 @@ function renderHistoryList(scans) {
   currentVisibleHistoryPage = pageItems;
   updateHistoryBulkControls();
 
-  let html = '';
-  pageItems.forEach(scan => {
-    const sev = isHealthyScanResult(scan) ? 'healthy' : (resolvedSeverityLevel(scan) || 'unassessed');
-    const badgeCls = 'sev-badge ' + sev;
-    const badgeText = scanSeverityLabel(scan);
-
-    const rawThumbUrl = scan.image_url;
-    const resolvedThumbUrl = resolveClientImageUrl(rawThumbUrl);
-    const thumb = resolvedThumbUrl
-      ? '<img src="' + escapeHtml(resolvedThumbUrl) + '" alt="' + escapeHtml(scan.disease) + '" onerror="markScanPhotoUnavailable(this);">'
-      : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 8v8M8 12h8"/></svg>';
+  // Same row as Detection Records: photo, user, disease, confidence, severity, date, actions.
+  const owner = escapeHtml((currentUser && currentUser.name) || 'You');
+  const place = escapeHtml((currentUser && currentUser.location) || '');
+  tbody.innerHTML = pageItems.map(scan => {
+    const id = Number(scan.id) || 0;
     const idKey = String(scan.id ?? '');
     const selected = idKey && selectedHistoryScanIds.has(idKey);
-
-    const sciname = scan.scientific ? '<em>' + escapeHtml(scan.scientific) + '</em>' : (sev === 'healthy' ? 'Optimal Plant Health' : 'Diagnosed via MobileNet');
-
-    html += '<tr>' +
-      '<td class="history-select-column">' + (idKey ? '<input type="checkbox" class="history-row-checkbox" ' + (selected ? 'checked' : '') + ' onchange="toggleHistoryScanSelection(\'' + escapeHtml(idKey) + '\')" aria-label="Select ' + escapeHtml(scan.disease || 'scan') + ' scan">' : '') + '</td>' +
-      '<td>' +
-      '<div class="ht-thumb ' + escapeHtml(scan.severity_class || '') + '" onclick="viewHistoryScanDetail(' + (scan.id || 0) + ')">' +
-      thumb +
-      '</div>' +
-      '</td>' +
-      '<td>' +
-      '<div class="ht-disease-name" style="cursor:pointer;" onclick="viewHistoryScanDetail(' + (scan.id || 0) + ')">' + escapeHtml(scan.disease) + '</div>' +
-      '<div class="ht-scientific-name">' + sciname + '</div>' +
-      (scan.advisory ? '<div><strong>Official Staff Advisory</strong><br>' + escapeHtml(scan.advisory) + '</div>' : '') +
-      (scan.local_only ? '<div class="ht-scientific-name" style="color:#167447;">Saved on this device</div>' : '') +
-      '</td>' +
-      '<td>' +
-      '<span class="' + badgeCls + '">' + badgeText + '</span>' +
-      '</td>' +
-      '<td>' +
-      '<div class="ht-date">' + escapeHtml(scan.date || scan.dateLabel || 'Today') + '</div>' +
-      '<div class="ht-time">' + escapeHtml(scan.time || '') + '</div>' +
-      '</td>' +
-      '<td>' +
-      '<div class="ht-actions">' +
-      '<button type="button" class="ht-view-btn" onclick="viewHistoryScanDetail(' + (scan.id || 0) + ')" title="View Details">View</button>' +
-      (scan.id ? '<button type="button" class="ht-delete-btn" onclick="deleteScan(' + scan.id + '); event.stopPropagation();" title="Delete">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
-        '</button>' : '') +
-      '</div>' +
-      '</td>' +
-      '</tr>';
-  });
-
-  tbody.innerHTML = html;
-  arrangeHistoryByDay(tbody, pageItems);
+    const photo = resolveClientImageUrl(scan.image_url);
+    const thumb = photo
+      ? `<img src="${escapeHtml(photo)}" alt="Uploaded scan photo" onerror="markScanPhotoUnavailable(this);" style="width:42px; height:42px; border-radius:8px; object-fit:cover; border:1px solid var(--neutral-200); cursor:pointer;" onclick="viewHistoryScanDetail(${id})">`
+      : `<div aria-label="Uploaded photo unavailable" title="Uploaded photo unavailable" style="width:42px; height:42px; border-radius:8px; background:var(--neutral-100); display:flex; align-items:center; justify-content:center; color:var(--neutral-400);">📷</div>`;
+    const checkbox = idKey
+      ? `<input type="checkbox" class="history-row-checkbox" ${selected ? 'checked' : ''} onchange="toggleHistoryScanSelection('${escapeHtml(idKey)}')" aria-label="Select ${escapeHtml(scan.disease || 'scan')} scan">`
+      : '';
+    return `
+      <tr>
+        <td style="width: 65px;"><div class="history-photo">${checkbox}${thumb}</div></td>
+        <td>
+          <div style="font-weight:700; color:var(--neutral-900); font-size:13.5px;">${scan.local_only ? 'This device' : owner}</div>
+          <div style="font-size:11.5px; color:var(--neutral-500); margin-top:1px;">${scan.local_only ? 'Not in an online account' : place}</div>
+        </td>
+        <td>
+          <div style="font-weight:700; color:var(--brand-green); font-size:13.5px;">${escapeHtml(scan.disease)}</div>
+          <div style="font-size:11px; font-style:italic; color:var(--neutral-500);">${escapeHtml(scan.scientific || '')}</div>
+          ${scan.advisory ? `<div style="font-size:11.5px; margin-top:4px;"><strong>Official Staff Advisory</strong><br>${escapeHtml(scan.advisory)}</div>` : ''}
+        </td>
+        <td><strong>${formatConfidencePercent(scan.confidence)}</strong></td>
+        <td>${recordSeverityBadge({ severity: isHealthyScanResult(scan) ? 'healthy' : resolvedSeverityLevel(scan), disease_name: scan.disease })}</td>
+        <td>
+          <div style="font-size:12px; font-weight:600; color:var(--neutral-700);">${escapeHtml([scan.date || scan.dateLabel, scan.time].filter(Boolean).join(' '))}</div>
+          <div style="font-size:11px; color:var(--neutral-400);">${escapeHtml(scan.time_ago || '')}</div>
+        </td>
+        <td style="text-align: right;">
+          <div class="action-btns-group" style="justify-content: flex-end;">
+            <button type="button" class="action-icon-btn records-view" onclick="viewHistoryScanDetail(${id})" aria-label="View scan ${id}">View</button>
+            ${scan.id ? `<button type="button" class="action-icon-btn delete" onclick="deleteScan(${scan.id}); event.stopPropagation();" title="Delete scan" aria-label="Delete scan ${scan.id}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>` : ''}
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
 
   if (paginationInfo) {
     paginationInfo.textContent = 'Showing ' + (startIndex + 1) + '–' + endIndex + ' of ' + totalItems + ' scan records';

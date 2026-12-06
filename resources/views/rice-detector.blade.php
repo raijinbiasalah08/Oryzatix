@@ -1044,25 +1044,28 @@
             </div>
             <p class="history-bulk-error" id="historyBulkDeleteError" role="alert" style="display:none;"></p>
           </div>
-          <div class="history-table-responsive">
-            <table class="history-data-table">
+          <div class="admin-table-card">
+            <div class="table-responsive">
+            <table class="admin-table history-records-table">
               <thead>
                 <tr>
-                  <th class="history-select-column"><span class="sr-only">Select</span></th>
-                  <th style="width: 70px;">Photo</th>
-                  <th>Disease Diagnosis</th>
+                  <th style="width: 65px;">Photo</th>
+                  <th>User</th>
+                  <th>Predicted Disease</th>
+                  <th>Confidence / Accuracy</th>
                   <th>Severity Level</th>
                   <th>Date & Time</th>
-                  <th style="text-align: center; width: 130px;">Action</th>
+                  <th style="text-align: right; width: 120px;">Action</th>
                 </tr>
               </thead>
               <tbody id="historyTableBody" aria-busy="true">
-                <tr class="app-skeleton-status-row"><td colspan="6"><span class="sr-only" role="status">Loading scan records...</span></td></tr>
-                <tr class="app-skeleton-table-row" aria-hidden="true"><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-cell-image"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td></tr>
-                <tr class="app-skeleton-table-row" aria-hidden="true"><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-cell-image"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar short"></span></td></tr>
-                <tr class="app-skeleton-table-row" aria-hidden="true"><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-cell-image"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td></tr>
+                <tr class="app-skeleton-status-row"><td colspan="7"><span class="sr-only" role="status">Loading scan records...</span></td></tr>
+                <tr class="app-skeleton-table-row" aria-hidden="true"><td><span class="app-skeleton-cell-image"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar short"></span></td></tr>
+                <tr class="app-skeleton-table-row" aria-hidden="true"><td><span class="app-skeleton-cell-image"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar short"></span></td></tr>
+                <tr class="app-skeleton-table-row" aria-hidden="true"><td><span class="app-skeleton-cell-image"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar short"></span></td></tr>
                 </tbody>
             </table>
+          </div>
           </div>
 
           <div class="history-pagination-bar" id="historyPaginationBar">
