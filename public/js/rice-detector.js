@@ -1158,30 +1158,65 @@ function renderNotifications() {
     const disease = scan.disease_name || scan.disease || 'Rice leaf';
     const healthy = scan.severity === 'healthy' || /^healthy(?:\s|$)/i.test(disease);
     const id = getNotificationId(scan);
+    const unread = !seen.has(id);
     const canOpenScan = Boolean(scan.id) && (currentUser.role === 'admin' || currentUser.role === 'farmer');
     const item = document.createElement(canOpenScan ? 'button' : 'div');
     if (canOpenScan) item.type = 'button';
-    item.className = `notification-item${seen.has(id) ? '' : ' is-unread'}${canOpenScan ? ' is-actionable' : ''}`;
-    item.setAttribute('aria-label', `${seen.has(id) ? '' : 'Unread: '}${healthy ? 'Healthy Leaf' : 'Not Healthy Leaf'} — ${disease}`);
+    item.className = `notification-item${unread ? ' is-unread' : ''}${canOpenScan ? ' is-actionable' : ''}${scan.isAdvisory ? ' is-advisory' : ''}`;
 
-    const status = document.createElement('span');
-    status.className = `notification-status ${healthy ? 'is-healthy' : 'is-diseased'}`;
-    status.setAttribute('aria-hidden', 'true');
-    status.textContent = healthy ? '✓' : '!';
+    // Leaf photo with a small status mark (advice from staff gets a message mark instead).
+    const photo = document.createElement('span');
+    photo.className = 'notification-photo';
+    photo.setAttribute('aria-hidden', 'true');
+    if (scan.image_url) {
+      const img = document.createElement('img');
+      img.src = scan.image_url;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.addEventListener('error', () => img.remove(), { once: true });
+      photo.appendChild(img);
+    }
+    const mark = document.createElement('span');
+    mark.className = `notification-status ${scan.isAdvisory ? 'is-advice' : healthy ? 'is-healthy' : 'is-diseased'}`;
+    mark.textContent = scan.isAdvisory ? '✉' : healthy ? '✓' : '!';
+    photo.appendChild(mark);
 
     const details = document.createElement('span');
     details.className = 'notification-details';
     const title = document.createElement('strong');
-    title.textContent = scan.isAdvisory ? 'Official Staff Advisory · ' + disease : disease;
-    const subtitle = document.createElement('span');
-    subtitle.textContent = scan.isAdvisory ? scan.advisory : (healthy ? 'Healthy Leaf' : 'Not Healthy Leaf');
-    if (scan.isAdvisory) item.setAttribute('aria-label', title.textContent + '. ' + subtitle.textContent);
-    details.append(title, subtitle);
+    title.textContent = scan.isAdvisory ? 'Advice from staff · ' + disease : (healthy ? 'Healthy leaf' : disease);
+    const meta = document.createElement('span');
+    meta.className = 'notification-meta';
+    if (scan.isAdvisory) {
+      meta.textContent = String(scan.advisory || '').replace(/^\[[^\]]*\]:\s*/, '');
+    } else {
+      const { key, label } = recordSeverity(scan);
+      const severity = document.createElement('b');
+      severity.className = `notification-sev ${key}`;
+      severity.textContent = healthy ? 'No disease found' : (key === 'unassessed' ? 'Severity not assessed' : label + ' severity');
+      const extra = [];
+      if (currentUser.role !== 'farmer' && scan.farmer_name) extra.push(scan.farmer_name);
+      const confidence = Number(scan.confidence);
+      if (Number.isFinite(confidence) && confidence > 0) extra.push(Math.round(confidence) + '% sure');
+      meta.append(severity, ...(extra.length ? [document.createTextNode(' · ' + extra.join(' · '))] : []));
+    }
+    details.append(title, meta);
 
+    const side = document.createElement('span');
+    side.className = 'notification-side';
     const time = document.createElement('span');
     time.className = 'notification-time';
     time.textContent = scan.time_ago || scan.created_at || scan.dateLabel || 'Recent scan';
-    item.append(status, details, time);
+    side.appendChild(time);
+    if (unread) {
+      const dot = document.createElement('span');
+      dot.className = 'notification-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      side.appendChild(dot);
+    }
+    item.append(photo, details, side);
+    item.setAttribute('aria-label', `${unread ? 'Unread: ' : ''}${title.textContent}. ${meta.textContent}. ${time.textContent}`);
 
     if (scan.id && currentUser.role === 'admin' && typeof openAdminScanPreview === 'function') {
       item.addEventListener('click', () => {

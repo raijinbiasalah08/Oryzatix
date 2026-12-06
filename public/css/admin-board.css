@@ -777,3 +777,65 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   #admin-reports .reports-period-btn strong { font-size: 14px; }
   #admin-reports .reports-period-btn span { font-size: 11.5px; }
 }
+
+/* Crop Notifications: the app's own font and colours, and rows like Detection Records —
+   leaf photo with a status mark, disease, severity and who scanned it, time and an unread dot. */
+#modalNotifications .notifications-modal-box {
+  --nt-ink: #1f2710; --nt-muted: #4d593a; --nt-line: #e3e9d4; --nt-cream: #f2f5e8; --nt-lime: #d8ef73;
+  max-width: 560px; padding: 24px 22px 18px; border-radius: 22px; background: #fff; color: var(--nt-ink);
+}
+#modalNotifications :is(h3, p, span, strong, b, button, div) { font-family: Sora, system-ui, sans-serif; }
+#modalNotifications .modal-header { margin-bottom: 14px; }
+#modalNotifications .modal-header h3 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; color: var(--nt-ink); }
+#modalNotifications .notifications-subtitle { margin: 4px 0 0; font-size: 14px; color: var(--nt-muted); }
+#modalNotifications .modal-close-btn { width: 40px; height: 40px !important; border: 0; border-radius: 12px; background: var(--nt-cream); color: var(--nt-ink); }
+#modalNotifications .notifications-toolbar { padding: 0 0 12px; border-bottom: 1px solid var(--nt-line); }
+#modalNotifications .notifications-unread-count { font-size: 14px; font-weight: 600; color: var(--nt-ink); }
+#modalNotifications .notifications-text-btn { min-height: 38px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--nt-lime); color: var(--nt-ink); font-size: 13.5px; font-weight: 600; }
+#modalNotifications .notifications-text-btn:hover { background: #cbe35f; }
+#modalNotifications .notifications-refresh-btn { width: 38px; height: 38px; border: 0; border-radius: 12px; background: var(--nt-cream); color: var(--nt-ink); }
+#modalNotifications .notifications-list { display: grid; gap: 0; max-height: min(62vh, 560px); margin-top: 4px; padding: 0 4px 0 0; background: none; }
+#modalNotifications .notification-item {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 14px;
+  width: 100%; min-height: 76px; margin: 0; padding: 10px 10px; border: 0; border-bottom: 1px solid var(--nt-line);
+  border-radius: 0; background: none; color: var(--nt-ink); text-align: left; box-shadow: none;
+}
+#modalNotifications .notification-item:last-child { border-bottom: 0; }
+#modalNotifications .notification-item.is-unread { background: none; }
+#modalNotifications .notification-item.is-actionable { cursor: pointer; }
+#modalNotifications .notification-item.is-actionable:hover { background: var(--nt-cream); border-radius: 14px; }
+#modalNotifications .notification-photo {
+  position: relative; display: block; width: 56px; height: 56px; border-radius: 14px;
+  background: var(--nt-cream) url("../images/logo.png") center / 26px no-repeat;
+}
+#modalNotifications .notification-photo img { width: 100%; height: 100%; border-radius: 14px; object-fit: cover; display: block; }
+#modalNotifications .notification-status {
+  position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center; width: 22px; height: 22px;
+  border: 2px solid #fff; border-radius: 50%; font-size: 12px; font-weight: 800; line-height: 1;
+}
+#modalNotifications .notification-status.is-diseased { background: #a13a12; color: #fff; }
+#modalNotifications .notification-status.is-healthy { background: #3d6a10; color: #fff; }
+#modalNotifications .notification-status.is-advice { background: var(--nt-lime); color: var(--nt-ink); font-size: 11px; }
+#modalNotifications .notification-details { display: grid; gap: 4px; min-width: 0; }
+#modalNotifications .notification-details strong { overflow: hidden; font-size: 15.5px; font-weight: 600; color: var(--nt-ink); text-overflow: ellipsis; white-space: nowrap; }
+#modalNotifications .notification-item.is-unread .notification-details strong { font-weight: 700; }
+#modalNotifications .notification-meta {
+  display: -webkit-box; overflow: hidden; font-size: 13.5px; line-height: 1.4; color: var(--nt-muted);
+  -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
+#modalNotifications .notification-sev { font-weight: 600; }
+#modalNotifications .notification-sev.severe { color: #a13a12; }
+#modalNotifications .notification-sev.moderate { color: #8a5200; }
+#modalNotifications .notification-sev:is(.mild, .healthy) { color: #3d6a10; }
+#modalNotifications .notification-sev.unassessed { color: var(--nt-muted); font-weight: 500; }
+#modalNotifications .notification-side { display: grid; justify-items: end; gap: 8px; align-self: start; padding-top: 6px; }
+#modalNotifications .notification-time { max-width: none; font-size: 12.5px; color: var(--nt-muted); white-space: nowrap; }
+#modalNotifications .notification-dot { width: 9px; height: 9px; border-radius: 50%; background: #6f9a12; box-shadow: 0 0 0 3px rgba(111, 154, 18, .18); }
+#modalNotifications .notifications-empty { padding: 36px 12px; font-size: 14px; color: var(--nt-muted); text-align: center; }
+@media (max-width: 520px) {
+  #modalNotifications .notifications-modal-box { padding: 20px 16px 14px; }
+  #modalNotifications .modal-header h3 { font-size: 19px; }
+  #modalNotifications .notification-item { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; padding: 10px 4px; }
+  #modalNotifications .notification-photo, #modalNotifications .notification-photo img { width: 48px; height: 48px; border-radius: 12px; }
+  #modalNotifications .notification-time { font-size: 11.5px; }
+}
