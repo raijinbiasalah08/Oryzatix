@@ -359,6 +359,8 @@ async function ensureCsrfCookie(force, signal) {
   }
 }
 
+const NAVIGATION_SELECTOR = '.sidebar-menu, .mobile-bottom-nav';
+
 function setUILanguage(lang) {
   if (window.localStorage) window.localStorage.setItem('oryzatix_ui_lang', lang);
   const hiddenInput = document.getElementById('uiLanguage');
@@ -373,7 +375,8 @@ function setUILanguage(lang) {
   const attrPlaceholder = lang === 'english' ? 'data-en-placeholder' : 'data-tl-placeholder';
 
   document.querySelectorAll('[data-en], [data-tl]').forEach(el => {
-    const val = el.getAttribute(attr);
+    // Navigation stays in English so menus keep the same place and wording in either language.
+    const val = el.closest(NAVIGATION_SELECTOR) ? el.getAttribute('data-en') : el.getAttribute(attr);
     if (val !== null) el.textContent = val;
   });
 
