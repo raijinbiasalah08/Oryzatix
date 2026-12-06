@@ -196,7 +196,7 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   :is(.admin-table, .staff-data-table) :is(.action-icon-btn, .scan-count-badge) { min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: #dfe7c8; color: var(--ab-ink) !important; }
   :is(.admin-table, .staff-data-table) :is(.action-icon-btn, .scan-count-badge):hover { background: #d0dbb1; }
   :is(.admin-table, .staff-data-table) .action-icon-btn.delete { color: var(--ab-bad) !important; }
-  :is(#admin-scans-logs, #history) td:first-child img { width: 84px !important; height: 50px !important; }
+  :is(#admin-scans-logs, #history, #staffScansView) td:first-child img { width: 84px !important; height: 50px !important; }
   .history-pagination-bar { border: 0; background: none; }
   /* Scan history uses the Detection Records rows and cards; the select box sits on the photo. */
   .history-table-wrapper { padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
@@ -209,11 +209,11 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   .records-filters .staff-search-input { grid-column: 1 / -1; min-height: 50px; padding: 0 16px; }
   .records-filters .staff-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 50px; padding: 0 14px; line-height: 1.25; text-align: left; white-space: normal; }
   .records-filters .staff-chip strong { font-size: 18px; font-weight: 700; }
-  :is(#admin-scans-logs, #history) .admin-table-card { scroll-margin-top: 100px; }
+  :is(#admin-scans-logs, #history, #staffScansView) .admin-table-card { scroll-margin-top: 100px; }
   #admin-scans-logs { padding-bottom: 72px; }
   .admin-table .action-icon-btn.records-view { width: auto; padding: 0 18px; background: var(--ab-lime); font-size: 14px; font-weight: 600; }
   .admin-table .action-icon-btn.records-view:hover { background: #c9e25c; }
-  :is(#admin-scans-logs, #history) .action-btns-group { gap: 8px; }
+  :is(#admin-scans-logs, #history, #staffScansView) .action-btns-group { gap: 8px; }
   /* Keep the page buttons clear of the floating Ory button */
   #adminScansPagination { justify-content: flex-start; gap: 12px 20px; }
   #adminScansPagination[hidden], #adminScansPaginationControls[hidden] { display: none; }
@@ -225,22 +225,22 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   }
   @media (max-width: 900px) {
     /* One card per record: photo, disease and severity, then who, when and the buttons */
-    :is(#admin-scans-logs, #history) .admin-table-card { padding: 0; background: none; }
-    :is(#admin-scans-logs, #history) .table-responsive { overflow: visible; }
-    :is(#admin-scans-logs, #history) .admin-table, :is(#admin-scans-logs, #history) .admin-table tbody { display: block; width: 100%; min-width: 0; }
-    :is(#admin-scans-logs, #history) .admin-table thead { display: none; }
-    :is(#admin-scans-logs, #history) tbody tr { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 4px 14px; margin-bottom: 10px; padding: 14px; border-radius: 16px; background: #fff; }
-    :is(#admin-scans-logs, #history) tbody td { display: block; width: auto !important; min-width: 0; padding: 0; background: none !important; overflow-wrap: anywhere; white-space: normal; }
-    :is(#admin-scans-logs, #history) tbody td[colspan] { grid-column: 1 / -1; }
-    :is(#admin-scans-logs, #history) tbody .app-skeleton-status-row { display: none; }
-    :is(#admin-scans-logs, #history) tbody td:nth-child(1):not([colspan]) { grid-area: 1 / 1 / span 2 / auto; }
-    :is(#admin-scans-logs, #history) tbody td:nth-child(3) { grid-area: 1 / 2 / auto / 4; }
-    :is(#admin-scans-logs, #history) tbody td:nth-child(5) { grid-area: 3 / 1 / auto / 3; margin-top: 6px; }
-    :is(#admin-scans-logs, #history) tbody td:nth-child(2) { grid-area: 2 / 2 / auto / 4; }
-    :is(#admin-scans-logs, #history) tbody td:nth-child(4) { grid-area: 3 / 3; margin-top: 6px; font-size: 14px; text-align: right; white-space: nowrap; }
-    :is(#admin-scans-logs, #history) tbody tr:not([aria-hidden]) td:nth-child(4)::after { content: " confidence"; color: var(--ab-soft-ink); }
-    :is(#admin-scans-logs, #history) tbody td:nth-child(6) { grid-area: 4 / 1 / auto / 3; align-self: center; margin-top: 8px; }
-    :is(#admin-scans-logs, #history) tbody td:nth-child(7) { grid-area: 4 / 3; margin-top: 8px; }
+    :is(#admin-scans-logs, #history, #staffScansView) .admin-table-card { padding: 0; background: none; }
+    :is(#admin-scans-logs, #history, #staffScansView) .table-responsive { overflow: visible; }
+    :is(#admin-scans-logs, #history, #staffScansView) .admin-table, :is(#admin-scans-logs, #history, #staffScansView) .admin-table tbody { display: block; width: 100%; min-width: 0; }
+    :is(#admin-scans-logs, #history, #staffScansView) .admin-table thead { display: none; }
+    :is(#admin-scans-logs, #history, #staffScansView) tbody tr { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 4px 14px; margin-bottom: 10px; padding: 14px; border-radius: 16px; background: #fff; }
+    :is(#admin-scans-logs, #history, #staffScansView) tbody td { display: block; width: auto !important; min-width: 0; padding: 0; background: none !important; overflow-wrap: anywhere; white-space: normal; }
+    :is(#admin-scans-logs, #history, #staffScansView) tbody td[colspan] { grid-column: 1 / -1; }
+    :is(#admin-scans-logs, #history, #staffScansView) tbody .app-skeleton-status-row { display: none; }
+    :is(#admin-scans-logs, #history, #staffScansView) tbody td:nth-child(1):not([colspan]) { grid-area: 1 / 1 / span 2 / auto; }
+    :is(#admin-scans-logs, #history, #staffScansView) tbody td:nth-child(3) { grid-area: 1 / 2 / auto / 4; }
+    :is(#admin-scans-logs, #history, #staffScansView) tbody td:nth-child(5) { grid-area: 3 / 1 / auto / 3; margin-top: 6px; }
+    :is(#admin-scans-logs, #history, #staffScansView) tbody td:nth-child(2) { grid-area: 2 / 2 / auto / 4; }
+    :is(#admin-scans-logs, #history, #staffScansView) tbody td:nth-child(4) { grid-area: 3 / 3; margin-top: 6px; font-size: 14px; text-align: right; white-space: nowrap; }
+    :is(#admin-scans-logs, #history, #staffScansView) tbody tr:not([aria-hidden]) td:nth-child(4)::after { content: " confidence"; color: var(--ab-soft-ink); }
+    :is(#admin-scans-logs, #history, #staffScansView) tbody td:nth-child(6) { grid-area: 4 / 1 / auto / 3; align-self: center; margin-top: 8px; }
+    :is(#admin-scans-logs, #history, #staffScansView) tbody td:nth-child(7) { grid-area: 4 / 3; margin-top: 8px; }
     #adminScansPagination { padding: 6px 0 88px; }
   }
   .page-btn { min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: #dfe7c8; color: var(--ab-ink); }
@@ -318,7 +318,13 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   #staffScansPagination { justify-content: flex-start; gap: 12px 20px; }
   #staffScansPagination .pagination-info { color: var(--ab-ink); }
   #staffScansPaginationControls[hidden] { display: none; }
-  .staff-data-table td:nth-child(2) :is(img, div > div) { width: 84px !important; height: 50px !important; border-radius: 8px !important; }
+  /* Staff records share the admin Detection Records tiles and cards; staff get one more tile. */
+  .staff-records-filters { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  @media (max-width: 1100px) {
+    .staff-records-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .staff-records-filters [data-chip="urgent"] { grid-column: 1 / -1; }
+  }
+  .staff-note-flag { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 6px; background: var(--ab-cream); color: var(--ab-ink); font-size: 11.5px; font-weight: 600; }
   .outbreak-intro-box, .barangay-card, .protocol-card { border: 0; border-radius: 18px; background: #fff; box-shadow: none; }
   .outbreak-intro-icon { background: var(--ab-cream); color: var(--ab-ink); }
   :is(.outbreak-intro-box, .barangay-card, .protocol-card) :is(h4, p, strong, .b-scans-count) { color: var(--ab-ink); }
@@ -670,9 +676,6 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
     #consultation.voice-companion .chat-header-actions button span { display: inline !important; }
     @media (max-width: 480px) { #consultation.voice-companion .chat-header-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .history-data-table thead { background: none; }
-    /* Scan filters in an even grid */
-    #staff-dashboard .staff-filter-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    #staff-dashboard .staff-chip { min-height: 48px; padding: 4px; font-size: 13px !important; line-height: 1.25; text-align: center; white-space: normal; }
     #staff-dashboard .staff-search-input { font-size: 16px; }
     #staffScansPagination .page-btn { min-width: 40px; }
     .records-filters { gap: 8px; }

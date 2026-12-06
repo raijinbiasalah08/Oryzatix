@@ -1223,38 +1223,40 @@
 
         <!-- TAB 1: FARMER FIELD SCANS TABLE -->
         <div id="staffScansView">
-          <div class="staff-filters-row">
-            <input type="text" class="staff-search-input" id="staffScansSearch" aria-label="Search scans by farmer name, barangay, or disease" placeholder="Farmer, barangay, or disease" oninput="filterStaffScans()">
-            <div class="staff-filter-chips">
-              <button class="staff-chip active" onclick="filterStaffScansByDisease('all', this)">All Scans</button>
-              <button class="staff-chip" onclick="filterStaffScansByDisease('blb', this)">BLB</button>
-              <button class="staff-chip" onclick="filterStaffScansByDisease('blast', this)">Leaf Blast</button>
-              <button class="staff-chip" onclick="filterStaffScansByDisease('brown_spot', this)">Brown Spot</button>
-              <button class="staff-chip" onclick="filterStaffScansByDisease('sheath_blight', this)">Sheath Blight</button>
-              <button class="staff-chip" onclick="filterStaffScansByDisease('tungro', this)">Tungro</button>
-              <button class="staff-chip" onclick="filterStaffScansByDisease('healthy', this)">Healthy</button>
-              <button class="staff-chip warning" onclick="filterStaffScansByDisease('urgent', this)">Urgent Alerts</button>
+          <!-- Same filter tiles and record cards as the admin Detection Records -->
+          <div class="staff-filters-row records-filters staff-records-filters">
+            <input type="search" class="staff-search-input" id="staffScansSearch" aria-label="Search scans by farmer name, barangay, or disease" placeholder="Search farmer, barangay or disease" oninput="filterStaffScans()">
+            <div class="staff-filter-chips" role="group" aria-label="Filter field scans">
+              <button type="button" class="staff-chip active" data-chip="all" aria-pressed="true" onclick="filterStaffScansByDisease('all', this)"><span>All</span> <strong></strong></button>
+              <button type="button" class="staff-chip" data-chip="healthy" aria-pressed="false" onclick="filterStaffScansByDisease('healthy', this)"><span>Healthy</span> <strong></strong></button>
+              <button type="button" class="staff-chip" data-chip="blast" aria-pressed="false" onclick="filterStaffScansByDisease('blast', this)"><span>Leaf Blast</span> <strong></strong></button>
+              <button type="button" class="staff-chip" data-chip="blb" aria-pressed="false" onclick="filterStaffScansByDisease('blb', this)"><span>Bacterial Blight</span> <strong></strong></button>
+              <button type="button" class="staff-chip" data-chip="brown_spot" aria-pressed="false" onclick="filterStaffScansByDisease('brown_spot', this)"><span>Brown Spot</span> <strong></strong></button>
+              <button type="button" class="staff-chip" data-chip="sheath_blight" aria-pressed="false" onclick="filterStaffScansByDisease('sheath_blight', this)"><span>Sheath Blight</span> <strong></strong></button>
+              <button type="button" class="staff-chip" data-chip="tungro" aria-pressed="false" onclick="filterStaffScansByDisease('tungro', this)"><span>Tungro</span> <strong></strong></button>
+              <button type="button" class="staff-chip warning" data-chip="urgent" aria-pressed="false" onclick="filterStaffScansByDisease('urgent', this)"><span>Urgent Alerts</span> <strong></strong></button>
             </div>
           </div>
 
-          <div class="staff-table-card">
+          <div class="admin-table-card staff-table-card">
             <div class="table-responsive">
-              <table class="staff-data-table">
+              <table class="admin-table staff-data-table">
                 <thead>
                   <tr>
-                    <th>Farmer & Barangay</th>
-                    <th>Scanned Leaf</th>
-                    <th>Detected Diagnosis</th>
+                    <th style="width: 65px;">Photo</th>
+                    <th>Farmer</th>
+                    <th>Predicted Disease</th>
+                    <th>Confidence / Accuracy</th>
                     <th>Severity Level</th>
-                    <th>Scanned Date</th>
-                    <th>Staff Action</th>
+                    <th>Date & Time</th>
+                    <th style="text-align: right; width: 150px;">Staff Action</th>
                   </tr>
                 </thead>
-                <tbody id="staffScansTableBody" aria-busy="true">
-                  <tr class="app-skeleton-status-row"><td colspan="6"><span class="sr-only" role="status">Loading field surveillance records...</span></td></tr>
-                  <tr class="app-skeleton-table-row" aria-hidden="true"><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-cell-image"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar short"></span></td></tr>
-                  <tr class="app-skeleton-table-row" aria-hidden="true"><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-cell-image"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td></tr>
-                  <tr class="app-skeleton-table-row" aria-hidden="true"><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-cell-image"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar short"></span></td></tr>
+              <tbody id="staffScansTableBody" aria-busy="true">
+                  <tr class="app-skeleton-status-row"><td colspan="7"><span class="sr-only" role="status">Loading field surveillance records...</span></td></tr>
+                  <tr class="app-skeleton-table-row" aria-hidden="true"><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-cell-image"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar short"></span></td></tr>
+                  <tr class="app-skeleton-table-row" aria-hidden="true"><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-cell-image"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar short"></span></td></tr>
+                  <tr class="app-skeleton-table-row" aria-hidden="true"><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-cell-image"></span></td><td><span class="app-skeleton-bar wide"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar medium"></span></td><td><span class="app-skeleton-bar short"></span></td><td><span class="app-skeleton-bar short"></span></td></tr>
                 </tbody>
               </table>
             </div>

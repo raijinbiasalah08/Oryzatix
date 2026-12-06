@@ -7429,7 +7429,7 @@ async function loadStaffDashboard() {
     ['staffStatTotalScans', 'staffStatActiveOutbreaks', 'staffStatTotalFarmers', 'staffStatHealthyRatio'].forEach(id => setTextSkeleton(document.getElementById(id), '48px', 'Loading field totals...'));
     setDataSkeleton(document.getElementById('staffBoardLanes'), activitySkeletonMarkup(6, 'Loading field scans...'));
     setDataSkeleton(document.getElementById('staffBoardSpot'), activitySkeletonMarkup(1, 'Loading latest scan...'));
-    setDataSkeleton(tableBody, tableSkeletonMarkup(6, 5, 'Loading field surveillance records...', false));
+    setDataSkeleton(tableBody, tableSkeletonMarkup(7, 5, 'Loading field surveillance records...', false));
     setDataSkeleton(cardsContainer, barangaySkeletonMarkup(3, 'Loading barangay surveillance data...'));
   }
 
@@ -7473,7 +7473,7 @@ async function loadStaffDashboard() {
         renderBoardMessage('staff', 'Field scans are unavailable right now.');
         clearDataSkeleton(tableBody);
         clearDataSkeleton(cardsContainer);
-        if (tableBody) tableBody.innerHTML = '<tr><td colspan="6" class="empty-table-msg">Unable to load staff data. Extension access required.</td></tr>';
+        if (tableBody) tableBody.innerHTML = '<tr><td colspan="7" class="empty-table-msg">Unable to load staff data. Extension access required.</td></tr>';
         renderStaffScansPagination(0);
         if (cardsContainer) cardsContainer.innerHTML = '<div class="empty-table-msg">Unable to load barangay surveillance data.</div>';
       }
@@ -7483,7 +7483,7 @@ async function loadStaffDashboard() {
       renderBoardMessage('staff', 'Field scans are unavailable right now. Check your connection and try again.');
       clearDataSkeleton(tableBody);
       clearDataSkeleton(cardsContainer);
-      if (tableBody) tableBody.innerHTML = '<tr><td colspan="6" class="empty-table-msg">Network error while fetching extension data.</td></tr>';
+      if (tableBody) tableBody.innerHTML = '<tr><td colspan="7" class="empty-table-msg">Network error while fetching extension data.</td></tr>';
       renderStaffScansPagination(0);
       if (cardsContainer) cardsContainer.innerHTML = '<div class="empty-table-msg">Network error while loading barangay surveillance data.</div>';
     });
@@ -7505,49 +7505,41 @@ function renderStaffScansTable(scans) {
   clearDataSkeleton(tbody);
 
   if (!scans || scans.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" class="empty-table-msg">No farmer scans match the current filter.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-table-msg">No farmer scans match the current filter.</td></tr>';
     return;
   }
 
+  // Same row as the admin Detection Records, with the staff advice action.
   tbody.innerHTML = scans.map(s => {
     const hasNote = Boolean(s.notes && s.notes.trim());
-
-    const resolvedStaffThumb = resolveClientImageUrl(s.image_url);
-    const imgThumb = resolvedStaffThumb
-      ? `<img src="${resolvedStaffThumb}" alt="Uploaded scan photo" onerror="markScanPhotoUnavailable(this);" style="width:42px; height:42px; border-radius:6px; object-fit:cover; border:1px solid var(--neutral-200);">`
-      : `<div style="width:42px; height:42px; border-radius:6px; background:var(--neutral-100); display:flex; align-items:center; justify-content:center; color:var(--neutral-400);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>`;
-
+    const photo = resolveClientImageUrl(s.image_url);
+    const thumb = photo
+      ? `<img src="${escapeHtml(photo)}" alt="Uploaded scan photo" onerror="markScanPhotoUnavailable(this);" style="width:42px; height:42px; border-radius:8px; object-fit:cover; border:1px solid var(--neutral-200);">`
+      : `<div aria-label="Uploaded photo unavailable" title="Uploaded photo unavailable" style="width:42px; height:42px; border-radius:8px; background:var(--neutral-100); display:flex; align-items:center; justify-content:center; color:var(--neutral-400);">📷</div>`;
     return `
       <tr>
+        <td style="width: 65px;">${thumb}</td>
         <td>
           <div style="font-weight:700; color:var(--neutral-900); font-size:13.5px;">${escapeHtml(s.farmer_name)}</div>
-          <div style="font-size:11.5px; color:var(--neutral-500); margin-top:2px;">📍 ${escapeHtml(s.location)}</div>
-        </td>
-        <td>
-          <div style="display:flex; align-items:center; gap:8px;">
-            ${imgThumb}
-          </div>
+          <div style="font-size:11.5px; color:var(--neutral-500); margin-top:1px;">${escapeHtml(s.location)}</div>
         </td>
         <td>
           <div style="font-weight:700; color:var(--brand-green); font-size:13.5px;">${escapeHtml(s.disease_name)}</div>
-          <div style="font-size:11.5px; font-style:italic; color:var(--neutral-500);">${escapeHtml(s.scientific_name)}</div>
-          ${hasNote ? `<div style="margin-top:4px; font-size:11px; padding:2px 6px; background:#eff6ff; color:#1d4ed8; border-radius:4px; border:1px solid #bfdbfe; display:inline-block;">💬 Staff Note Added</div>` : ''}
+          <div style="font-size:11px; font-style:italic; color:var(--neutral-500);">${escapeHtml(s.scientific_name)}</div>
+          ${hasNote ? '<div class="staff-note-flag">Staff advice added</div>' : ''}
         </td>
-        <td>
-          ${recordSeverityBadge(s)}
-        </td>
+        <td><strong>${formatConfidencePercent(s.confidence)}</strong></td>
+        <td>${recordSeverityBadge(s)}</td>
         <td>
           <div style="font-size:12px; font-weight:600; color:var(--neutral-700);">${escapeHtml(s.created_at)}</div>
           <div style="font-size:11px; color:var(--neutral-400);">${escapeHtml(s.time_ago || '')}</div>
         </td>
-        <td>
-          <button class="ht-view-btn" onclick="openStaffAdvisoryModal(${s.id})" title="Add Agronomist Advice" style="display:inline-flex; align-items:center; gap:5px; font-size:12px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            <span>${hasNote ? 'Edit Advice' : 'Add Advice'}</span>
-          </button>
+        <td style="text-align: right;">
+          <div class="action-btns-group" style="justify-content: flex-end;">
+            <button type="button" class="action-icon-btn records-view" onclick="openStaffAdvisoryModal(${s.id})" aria-label="${hasNote ? 'Edit' : 'Add'} advice for scan ${s.id}">${hasNote ? 'Edit advice' : 'Add advice'}</button>
+          </div>
         </td>
-      </tr>
-    `;
+      </tr>`;
   }).join('');
 }
 
@@ -7589,24 +7581,27 @@ function renderStaffScansPagination(total) {
       aria-label="Next page" ${staffScansPage === totalPages ? 'disabled' : ''}>›</button>`;
 }
 
-function filterStaffScans(page = 1) {
-  const query = (document.getElementById('staffScansSearch') || {}).value || '';
-  const q = query.toLowerCase().trim();
+function staffScanMatchesChip(scan, key) {
+  if (key === 'all') return true;
+  if (key === 'urgent') return scan.severity === 'unassessed' && !(scan.disease_name || '').toLowerCase().includes('healthy');
+  if (key === 'healthy') return scan.severity === 'healthy';
+  const lane = BOARD_LANES.find(([laneKey]) => laneKey === key);
+  return !lane || lane[2].test(scan.disease_name || '');
+}
 
-  let filtered = staffScansList.filter(s => {
+function filterStaffScans(page = 1) {
+  const q = ((document.getElementById('staffScansSearch') || {}).value || '').toLowerCase().trim();
+  document.querySelectorAll('#staffScansView .staff-chip[data-chip]').forEach(chip => {
+    const count = chip.querySelector('strong');
+    if (count) count.textContent = staffScansList.filter(s => staffScanMatchesChip(s, chip.dataset.chip)).length;
+  });
+
+  const filtered = staffScansList.filter(s => {
     const matchQuery = !q ||
       (s.farmer_name && s.farmer_name.toLowerCase().includes(q)) ||
       (s.location && s.location.toLowerCase().includes(q)) ||
       (s.disease_name && s.disease_name.toLowerCase().includes(q));
-
-    if (!matchQuery) return false;
-
-    if (staffActiveDiseaseFilter === 'all') return true;
-    if (staffActiveDiseaseFilter === 'urgent') return s.severity === 'unassessed' && !(s.disease_name || '').toLowerCase().includes('healthy');
-    if (staffActiveDiseaseFilter === 'healthy') return s.severity === 'healthy';
-
-    const lane = BOARD_LANES.find(([key]) => key === staffActiveDiseaseFilter);
-    return !lane || lane[2].test(s.disease_name || '');
+    return matchQuery && staffScanMatchesChip(s, staffActiveDiseaseFilter);
   });
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / STAFF_SCANS_PER_PAGE));
@@ -7618,8 +7613,10 @@ function filterStaffScans(page = 1) {
 
 function filterStaffScansByDisease(diseaseKey, chipEl) {
   staffActiveDiseaseFilter = diseaseKey;
-  document.querySelectorAll('.staff-filters-row .staff-chip').forEach(c => c.classList.remove('active'));
-  if (chipEl) chipEl.classList.add('active');
+  document.querySelectorAll('#staffScansView .staff-chip').forEach(c => {
+    c.classList.toggle('active', c === chipEl);
+    c.setAttribute('aria-pressed', String(c === chipEl));
+  });
   filterStaffScans();
 }
 
