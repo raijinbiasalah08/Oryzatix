@@ -3782,10 +3782,6 @@ function renderResultLanguage() {
     let symp = '';
     if (isHealthy) {
       symp = localized.symptoms;
-    } else if (severitySource(scan) === 'model_estimated' && resolvedSeverityLevel(scan)) {
-      symp = lang === 'tagalog'
-        ? 'Batay sa larawan ang tantiya ng tindi. Ipakumpirma ang antas sa isang agriculturist bago pumili ng lunas.'
-        : 'The severity estimate is based on this photo. Ask an agriculturist to confirm the level before choosing treatment.';
     } else if (severityNeedsAssessment) {
       symp = lang === 'tagalog'
         ? 'Natukoy ng disease classifier ang ' + (scan.disease || 'sakit sa palay') + ', ngunit hindi pa nasusuri ang antas ng tindi. Ipasuri muna sa agriculturist bago pumili ng lunas ayon sa tindi.'
