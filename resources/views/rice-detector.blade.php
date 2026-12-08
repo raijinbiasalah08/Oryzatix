@@ -17,10 +17,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=optional" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/rice-detector.css') }}?v={{ substr(hash_file('sha256', public_path('css/rice-detector.css')) ?: '1', 0, 12) }}">
 <link rel="stylesheet" href="{{ asset('css/signup-terms.css') }}">
 <link rel="stylesheet" href="{{ asset('css/ui-refresh.css') }}?v={{ filemtime(public_path('css/ui-refresh.css')) ?: '1' }}">
+<link rel="stylesheet" href="{{ asset('css/auth-panorama.css') }}?v={{ substr(hash_file('sha256', public_path('css/auth-panorama.css')) ?: '1', 0, 12) }}">
 <link rel="stylesheet" href="{{ asset('css/opening.css') }}?v={{ substr(hash_file('sha256', public_path('css/opening.css')) ?: '1', 0, 12) }}">
 <link rel="stylesheet" href="{{ asset('css/admin-board.css') }}?v={{ substr(hash_file('sha256', public_path('css/admin-board.css')) ?: '1', 0, 12) }}">
 <style>
@@ -430,102 +431,124 @@
 
       <!-- ═══════════ SCREEN 1: LOGIN ═══════════ -->
       <section class="screen{{ $initialScreenId === 'login' ? ' active' : '' }}" id="login">
-        <div class="auth-web-card">
-          <div class="auth-header-card">
-            <div class="auth-logo-badge">
+        <div class="auth-pano-layout">
+          <header class="auth-pano-topbar">
+            <div class="auth-pano-brand">
               <img src="{{ asset('images/logo.png') }}" alt="Oryzatix Logo" class="auth-app-logo">
+              <strong>Oryzatix</strong>
             </div>
-            <h1>Oryzatix</h1>
-            <p>Rice Leaf Disease Detection</p>
-          </div>
+            <div class="auth-pano-actions">
+              <span class="auth-pano-pill auth-pano-lang-pill">EN / Tagalog</span>
+              <button type="button" class="auth-pano-pill auth-pano-guest-pill" id="continueAsGuestBtn" onclick="continueAsGuest()">Try as Guest &rarr;</button>
+            </div>
+          </header>
 
-          <div class="auth-body">
-            @if(session('auth_error'))
-              <div class="error-banner show" id="loginError">{{ session('auth_error') }}</div>
-            @else
-              <div class="error-banner" id="loginError"></div>
-            @endif
-
-            @if(session('auth_success'))
-              <div class="success-banner show" id="loginSuccess">{{ session('auth_success') }}</div>
-            @else
-              <div class="success-banner" id="loginSuccess"></div>
-            @endif
-
-            <!-- Lockout Countdown Alert Card -->
-            <div class="lockout-countdown-card" id="loginLockoutCard" style="display: none;">
-              <div class="lockout-header">
-                <div class="lockout-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <div class="auth-pano-main">
+            <div class="auth-pano-hero">
+              <h1>Healthy rice,<br>smarter harvests.</h1>
+              <p>Point your camera at a rice leaf for instant disease detection, severity guidance, and bilingual AI support.</p>
+              <div class="auth-pano-ory">
+                <img src="{{ asset('images/oryzatix-farm-assistant.png') }}?v={{ $assistantMascotAssetVersion }}" alt="Ory AI Assistant">
+                <div>
+                  <strong>Ory AI Assistant</strong>
+                  <span>Ready for crop &amp; treatment questions</span>
                 </div>
-                <div class="lockout-text">
-                  <h4>Temporary Login Lockout</h4>
-                  <p id="loginLockoutMsg">Too many incorrect password attempts.</p>
-                </div>
-              </div>
-              <div class="lockout-timer-wrap">
-                <div class="lockout-time-label">Try again in:</div>
-                <div class="lockout-timer-display" id="loginLockoutTimer">00:30</div>
-              </div>
-              <div class="lockout-progress-bar">
-                <div class="lockout-progress-fill" id="loginLockoutProgress" style="width: 100%;"></div>
               </div>
             </div>
 
-            <form class="auth-form" id="loginForm" onsubmit="handleLogin(event); return false;" action="javascript:void(0);">
-              <div class="form-group">
-                <label for="loginEmail">USERNAME OR EMAIL ADDRESS</label>
-                <input type="text" id="loginEmail" placeholder="Enter username or email address" required autocomplete="username">
+            <div class="auth-web-card auth-pano-dock">
+              <div class="auth-pano-handle" aria-hidden="true"></div>
+              <div class="auth-dock-head">
+                <h2>Sign in</h2>
+                <p>Sync your scans, advisories, and treatment history</p>
               </div>
 
-              <div class="form-group">
-                <div class="form-label-row">
-                  <label for="loginPassword">PASSWORD</label>
-                  <a href="javascript:void(0)" class="auth-forgot-link" onclick="showScreen('forgot-password')">Forgot Password?</a>
+              <div class="auth-body">
+                @if(session('auth_error'))
+                  <div class="error-banner show" id="loginError">{{ session('auth_error') }}</div>
+                @else
+                  <div class="error-banner" id="loginError"></div>
+                @endif
+
+                @if(session('auth_success'))
+                  <div class="success-banner show" id="loginSuccess">{{ session('auth_success') }}</div>
+                @else
+                  <div class="success-banner" id="loginSuccess"></div>
+                @endif
+
+                <!-- Lockout Countdown Alert Card -->
+                <div class="lockout-countdown-card" id="loginLockoutCard" style="display: none;">
+                  <div class="lockout-header">
+                    <div class="lockout-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <div class="lockout-text">
+                      <h4>Temporary Login Lockout</h4>
+                      <p id="loginLockoutMsg">Too many incorrect password attempts.</p>
+                    </div>
+                  </div>
+                  <div class="lockout-timer-wrap">
+                    <div class="lockout-time-label">Try again in:</div>
+                    <div class="lockout-timer-display" id="loginLockoutTimer">00:30</div>
+                  </div>
+                  <div class="lockout-progress-bar">
+                    <div class="lockout-progress-fill" id="loginLockoutProgress" style="width: 100%;"></div>
+                  </div>
                 </div>
-                <div class="password-wrapper">
-                  <input type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password">
-                  <button type="button" class="toggle-password-btn" onclick="togglePassword('loginPassword', this)" aria-label="Show password">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  </button>
+
+                <form class="auth-form" id="loginForm" onsubmit="handleLogin(event); return false;" action="javascript:void(0);">
+                  <div class="form-group">
+                    <label for="loginEmail">Username or Email</label>
+                    <div class="auth-input-wrap">
+                      <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      <input type="text" id="loginEmail" placeholder="Username or @gmail.com" required autocomplete="username">
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <div class="form-label-row">
+                      <label for="loginPassword">Password</label>
+                      <a href="javascript:void(0)" class="auth-forgot-link" onclick="showScreen('forgot-password')">Forgot?</a>
+                    </div>
+                    <div class="password-wrapper auth-input-wrap">
+                      <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      <input type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password">
+                      <button type="button" class="toggle-password-btn" onclick="togglePassword('loginPassword', this)" aria-label="Show password">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    </div>
+                    <!-- Remaining Attempts Warning Badge below password input -->
+                    <div class="attempts-warning-badge" id="loginAttemptsBadge" style="display: none;">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                      <span id="loginAttemptsText">Remaining login attempts before lockout: 2 / 3</span>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="auth-btn" id="loginBtn">Sign In</button>
+                </form>
+
+                <div class="auth-or-divider">
+                  <span></span>
+                  <p>or</p>
+                  <span></span>
                 </div>
-                <!-- Remaining Attempts Warning Badge below password input -->
-                <div class="attempts-warning-badge" id="loginAttemptsBadge" style="display: none;">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                  <span id="loginAttemptsText">Remaining login attempts before lockout: 2 / 3</span>
+
+                <!-- Instant Direct Google Sign-In Button -->
+                <a href="{{ route('auth.google.redirect') }}?mode=login" class="google-auth-btn" style="text-decoration: none;">
+                  <svg viewBox="0 0 24 24" width="18" height="18">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                  </svg>
+                  <span>Continue with Google</span>
+                </a>
+
+                <div class="auth-switch">
+                  <span>New here? </span>
+                  <a href="javascript:void(0)" onclick="showScreen('register')">Create account</a>
                 </div>
               </div>
-
-              <button type="submit" class="auth-btn" id="loginBtn">Sign In</button>
-            </form>
-
-            <!-- Instant Direct Google Sign-In Button -->
-            <a href="{{ route('auth.google.redirect') }}?mode=login" class="google-auth-btn" style="text-decoration: none;">
-              <svg viewBox="0 0 24 24" width="18" height="18">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-              </svg>
-              <span>Continue with Google</span>
-            </a>
-
-            <div class="auth-or-divider">
-              <span></span>
-              <p>or</p>
-              <span></span>
-            </div>
-
-            <button type="button" class="guest-auth-btn" id="continueAsGuestBtn" onclick="continueAsGuest()">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>
-              </svg>
-              <span>Continue as Guest</span>
-            </button>
-
-            <div class="auth-switch">
-              <span>Don't have an account? </span>
-              <a href="javascript:void(0)" onclick="showScreen('register')">Register</a>
             </div>
           </div>
         </div>
@@ -533,93 +556,129 @@
 
       <!-- ═══════════ SCREEN 2: REGISTER ═══════════ -->
       <section class="screen" id="register">
-        <div class="auth-web-card">
-          <div class="auth-header-card">
-            <div class="auth-logo-badge">
+        <div class="auth-pano-layout">
+          <header class="auth-pano-topbar">
+            <div class="auth-pano-brand">
               <img src="{{ asset('images/logo.png') }}" alt="Oryzatix Logo" class="auth-app-logo">
+              <strong>Oryzatix</strong>
             </div>
-            <h1>Create Account</h1>
-            <p>Create your ORYZATIX account</p>
-          </div>
+            <div class="auth-pano-actions">
+              <span class="auth-pano-pill auth-pano-lang-pill">EN / Tagalog</span>
+              <button type="button" class="auth-pano-pill" onclick="showScreen('login')">&larr; Sign In</button>
+            </div>
+          </header>
 
-          <div class="auth-body">
-            <div class="error-banner" id="registerError"></div>
-            <div class="success-banner" id="registerSuccess"></div>
-
-            <form class="auth-form" id="registerForm" onsubmit="handleRegister(event); return false;" action="javascript:void(0);">
-              <div class="form-group">
-                <label for="regName">FULL NAME</label>
-                <input type="text" id="regName" placeholder="Enter your full name" required autocomplete="name">
-              </div>
-
-              <div class="form-group">
-                <label for="regEmail">EMAIL ADDRESS</label>
-                <input type="email" id="regEmail" placeholder="Enter your email address" required autocomplete="email">
-              </div>
-
-              <div class="form-group">
-                <label for="regLocation">FARM LOCATION</label>
-                <input type="text" id="regLocation" placeholder="Enter farm location (e.g. Barangay San Jose, Bicol)" autocomplete="address-level2">
-              </div>
-
-              <div class="form-group">
-                <label for="regPassword">PASSWORD</label>
-                <div class="password-wrapper">
-                  <input type="password" id="regPassword" placeholder="Enter password (min 6 chars)" minlength="6" required autocomplete="new-password">
-                  <button type="button" class="toggle-password-btn" onclick="togglePassword('regPassword', this)" aria-label="Show password">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  </button>
+          <div class="auth-pano-main">
+            <div class="auth-pano-hero">
+              <h1>Join the field<br>network.</h1>
+              <p>Create your free account to save leaf diagnoses, track field health, and receive agricultural extension advisories.</p>
+              <div class="auth-pano-ory">
+                <img src="{{ asset('images/oryzatix-farm-assistant.png') }}?v={{ $assistantMascotAssetVersion }}" alt="Ory AI Assistant">
+                <div>
+                  <strong>Ory AI Assistant</strong>
+                  <span>Bilingual rice care in English &amp; Tagalog</span>
                 </div>
               </div>
-
-              <div class="form-group">
-                <label for="regPasswordConfirm">CONFIRM PASSWORD</label>
-                <div class="password-wrapper">
-                  <input type="password" id="regPasswordConfirm" placeholder="Confirm password" minlength="6" required autocomplete="new-password">
-                  <button type="button" class="toggle-password-btn" onclick="togglePassword('regPasswordConfirm', this)" aria-label="Show password">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  </button>
-                </div>
-              </div>
-
-              <div class="ory-consent">
-                <input type="checkbox" id="regTerms" required aria-labelledby="consentPrefix consentLink" />
-                <span><label for="regTerms" id="consentPrefix">I agree to the Oryzatix</label> <button type="button" id="consentLink" aria-haspopup="dialog" onclick="document.getElementById('signupTerms').showModal()">Terms &amp; Conditions</button>.</span>
-              </div>
-              <dialog id="signupTerms" aria-labelledby="signupTermsTitle">
-                <header><h2 id="signupTermsTitle">Terms &amp; Conditions</h2><button type="button" aria-label="Close terms" onclick="document.getElementById('signupTerms').close()">×</button></header>
-                <p><strong>Your account.</strong> Provide accurate account information and keep your sign-in details private.</p>
-                <p><strong>Rice-leaf photos.</strong> Upload only images you have permission to share.</p>
-                <p><strong>Scan results and AI replies.</strong> Use Oryzatix for rice crop monitoring. Scan results and AI replies are guidance. Consult a qualified agricultural professional before making treatment decisions.</p>
-                <p><strong>Staff advisories.</strong> Staff can review saved scans and provide advisories.</p>
-              </dialog>
-              <button type="submit" class="auth-btn" id="regBtn">Create Account</button>
-            </form>
-
-            <div class="auth-or-divider">
-              <span></span>
-              <p>or</p>
-              <span></span>
             </div>
 
-            <!-- Instant Direct Google Sign-Up Button -->
-            <form method="post" action="{{ route('auth.google.signup') }}" onsubmit="const consent = document.getElementById('regTerms'); if (!consent.reportValidity()) return false; this.elements.terms_accepted.value = consent.checked ? '1' : '';">
-              @csrf
-              <input type="hidden" name="mode" value="register">
-              <input type="hidden" name="terms_accepted">
-              <button type="submit" class="google-auth-btn">
-              <svg viewBox="0 0 24 24" width="18" height="18">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-              </svg>
-              <span>Continue with Google</span>
-            </button></form>
+            <div class="auth-web-card auth-pano-dock">
+              <div class="auth-pano-handle" aria-hidden="true"></div>
+              <div class="auth-dock-head">
+                <h2>Create account</h2>
+                <p>Start saving leaf scans and treatment guides</p>
+              </div>
 
-            <div class="auth-switch">
-              <span>Already have an account? </span>
-              <a href="javascript:void(0)" onclick="showScreen('login')">Sign In</a>
+              <div class="auth-body">
+                <div class="error-banner" id="registerError"></div>
+                <div class="success-banner" id="registerSuccess"></div>
+
+                <form class="auth-form" id="registerForm" onsubmit="handleRegister(event); return false;" action="javascript:void(0);">
+                  <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <div class="auth-input-wrap">
+                      <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      <input type="text" id="regName" placeholder="Enter your full name" required autocomplete="name">
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="regEmail">Email Address</label>
+                    <div class="auth-input-wrap">
+                      <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                      <input type="email" id="regEmail" placeholder="yourname@gmail.com" required autocomplete="email">
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="regLocation">Farm Location</label>
+                    <div class="auth-input-wrap">
+                      <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                      <input type="text" id="regLocation" placeholder="e.g. Barangay San Jose, Roxas" autocomplete="address-level2">
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <div class="password-wrapper auth-input-wrap">
+                      <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      <input type="password" id="regPassword" placeholder="At least 6 characters" minlength="6" required autocomplete="new-password">
+                      <button type="button" class="toggle-password-btn" onclick="togglePassword('regPassword', this)" aria-label="Show password">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="regPasswordConfirm">Confirm Password</label>
+                    <div class="password-wrapper auth-input-wrap">
+                      <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      <input type="password" id="regPasswordConfirm" placeholder="Confirm password" minlength="6" required autocomplete="new-password">
+                      <button type="button" class="toggle-password-btn" onclick="togglePassword('regPasswordConfirm', this)" aria-label="Show password">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="ory-consent">
+                    <input type="checkbox" id="regTerms" required aria-labelledby="consentPrefix consentLink" />
+                    <span><label for="regTerms" id="consentPrefix">I agree to the Oryzatix</label> <button type="button" id="consentLink" aria-haspopup="dialog" onclick="document.getElementById('signupTerms').showModal()">Terms &amp; Conditions</button>.</span>
+                  </div>
+                  <dialog id="signupTerms" aria-labelledby="signupTermsTitle">
+                    <header><h2 id="signupTermsTitle">Terms &amp; Conditions</h2><button type="button" aria-label="Close terms" onclick="document.getElementById('signupTerms').close()">×</button></header>
+                    <p><strong>Your account.</strong> Provide accurate account information and keep your sign-in details private.</p>
+                    <p><strong>Rice-leaf photos.</strong> Upload only images you have permission to share.</p>
+                    <p><strong>Scan results and AI replies.</strong> Use Oryzatix for rice crop monitoring. Scan results and AI replies are guidance. Consult a qualified agricultural professional before making treatment decisions.</p>
+                    <p><strong>Staff advisories.</strong> Staff can review saved scans and provide advisories.</p>
+                  </dialog>
+                  <button type="submit" class="auth-btn" id="regBtn">Create Account</button>
+                </form>
+
+                <div class="auth-or-divider">
+                  <span></span>
+                  <p>or</p>
+                  <span></span>
+                </div>
+
+                <!-- Instant Direct Google Sign-Up Button -->
+                <form method="post" action="{{ route('auth.google.signup') }}" onsubmit="const consent = document.getElementById('regTerms'); if (!consent.reportValidity()) return false; this.elements.terms_accepted.value = consent.checked ? '1' : '';">
+                  @csrf
+                  <input type="hidden" name="mode" value="register">
+                  <input type="hidden" name="terms_accepted">
+                  <button type="submit" class="google-auth-btn">
+                  <svg viewBox="0 0 24 24" width="18" height="18">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                  </svg>
+                  <span>Continue with Google</span>
+                </button></form>
+
+                <div class="auth-switch">
+                  <span>Already have an account? </span>
+                  <a href="javascript:void(0)" onclick="showScreen('login')">Sign In</a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -627,84 +686,110 @@
 
       <!-- ═══════════ SCREEN 2B: FORGOT PASSWORD (OTP) ═══════════ -->
       <section class="screen" id="forgot-password">
-        <div class="auth-web-card">
-          <div class="auth-header-card">
-            <div class="auth-logo-badge">
+        <div class="auth-pano-layout">
+          <header class="auth-pano-topbar">
+            <div class="auth-pano-brand">
               <img src="{{ asset('images/logo.png') }}" alt="Oryzatix Logo" class="auth-app-logo">
+              <strong>Oryzatix</strong>
             </div>
-            <h1>Forgot Password</h1>
-            <p>Recover your account using email OTP</p>
-          </div>
+            <div class="auth-pano-actions">
+              <span class="auth-pano-pill auth-pano-lang-pill">EN / Tagalog</span>
+              <button type="button" class="auth-pano-pill" onclick="showScreen('login')">&larr; Sign In</button>
+            </div>
+          </header>
 
-          <div class="auth-body">
-            <div class="error-banner" id="forgotError"></div>
-            <div class="success-banner" id="forgotSuccess"></div>
-
-            <!-- STEP 1: Enter Email to receive 6-digit OTP -->
-            <div id="forgotStep1">
-              <form class="auth-form" onsubmit="handleSendOtp(event); return false;" action="javascript:void(0);">
-                <div class="form-group">
-                  <label for="forgotEmail">EMAIL ADDRESS</label>
-                  <input type="email" id="forgotEmail" placeholder="Enter your email address" required autocomplete="email">
-                </div>
-
-                <button type="submit" class="auth-btn" id="btnSendOtp">Send Verification Code</button>
-              </form>
+          <div class="auth-pano-main">
+            <div class="auth-pano-hero">
+              <h1>Account<br>recovery.</h1>
+              <p>We'll send a 6-digit verification code to your registered email so you can reset your password securely.</p>
             </div>
 
-            <!-- STEP 2: Enter OTP Code and Set New Password -->
-            <div id="forgotStep2" style="display: none;">
-              <div class="otp-sent-info-card">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                <div>
-                  <span>Verification code sent to:</span>
-                  <strong id="forgotSentEmailText">user@gmail.com</strong>
+            <div class="auth-web-card auth-pano-dock">
+              <div class="auth-pano-handle" aria-hidden="true"></div>
+              <div class="auth-dock-head">
+                <div class="auth-dock-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
                 </div>
+                <h2>Forgot password?</h2>
+                <p>Recover your account using an email OTP code</p>
               </div>
 
-              <form class="auth-form" onsubmit="handleResetPassword(event); return false;" action="javascript:void(0);">
-                <div class="form-group">
-                  <label for="forgotOtp">6-DIGIT VERIFICATION CODE (OTP)</label>
-                  <input type="text" id="forgotOtp" placeholder="Enter 6-digit code" maxlength="6" pattern="[0-9]{6}" required autocomplete="one-time-code" style="letter-spacing: 4px; font-weight: 800; font-size: 18px; text-align: center;">
+              <div class="auth-body">
+                <div class="error-banner" id="forgotError"></div>
+                <div class="success-banner" id="forgotSuccess"></div>
+
+                <!-- STEP 1: Enter Email to receive 6-digit OTP -->
+                <div id="forgotStep1">
+                  <form class="auth-form" onsubmit="handleSendOtp(event); return false;" action="javascript:void(0);">
+                    <div class="form-group">
+                      <label for="forgotEmail">Registered Email Address</label>
+                      <div class="auth-input-wrap">
+                        <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        <input type="email" id="forgotEmail" placeholder="yourname@gmail.com" required autocomplete="email">
+                      </div>
+                    </div>
+
+                    <button type="submit" class="auth-btn" id="btnSendOtp">Send Verification Code</button>
+                  </form>
                 </div>
 
-                <div class="form-group">
-                  <label for="forgotNewPassword">NEW PASSWORD</label>
-                  <div class="password-wrapper">
-                    <input type="password" id="forgotNewPassword" placeholder="Enter new password (min 6 chars)" minlength="6" required autocomplete="new-password">
-                    <button type="button" class="toggle-password-btn" onclick="togglePassword('forgotNewPassword', this)" aria-label="Show password">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                    </button>
+                <!-- STEP 2: Enter OTP Code and Set New Password -->
+                <div id="forgotStep2" style="display: none;">
+                  <div class="otp-sent-info-card">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    <div>
+                      <span>Verification code sent to:</span>
+                      <strong id="forgotSentEmailText">user@gmail.com</strong>
+                    </div>
                   </div>
+
+                  <form class="auth-form" onsubmit="handleResetPassword(event); return false;" action="javascript:void(0);">
+                    <div class="form-group">
+                      <label for="forgotOtp">6-Digit Verification Code (OTP)</label>
+                      <input type="text" id="forgotOtp" placeholder="Enter 6-digit code" maxlength="6" pattern="[0-9]{6}" required autocomplete="one-time-code" style="letter-spacing: 4px; font-weight: 800; font-size: 18px; text-align: center;">
+                    </div>
+
+                    <div class="form-group">
+                      <label for="forgotNewPassword">New Password</label>
+                      <div class="password-wrapper auth-input-wrap">
+                        <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <input type="password" id="forgotNewPassword" placeholder="Enter new password (min 6 chars)" minlength="6" required autocomplete="new-password">
+                        <button type="button" class="toggle-password-btn" onclick="togglePassword('forgotNewPassword', this)" aria-label="Show password">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="forgotNewPasswordConfirm">Confirm New Password</label>
+                      <div class="password-wrapper auth-input-wrap">
+                        <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <input type="password" id="forgotNewPasswordConfirm" placeholder="Confirm new password" minlength="6" required autocomplete="new-password">
+                        <button type="button" class="toggle-password-btn" onclick="togglePassword('forgotNewPasswordConfirm', this)" aria-label="Show password">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <button type="submit" class="auth-btn" id="btnResetPassword">Reset Password</button>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                      <a href="javascript:void(0)" class="auth-forgot-link" onclick="handleResendOtp()">Resend Code</a>
+                      <a href="javascript:void(0)" class="auth-forgot-link" onclick="changeForgotEmail()">Change Email</a>
+                    </div>
+                  </form>
                 </div>
 
-                <div class="form-group">
-                  <label for="forgotNewPasswordConfirm">CONFIRM NEW PASSWORD</label>
-                  <div class="password-wrapper">
-                    <input type="password" id="forgotNewPasswordConfirm" placeholder="Confirm new password" minlength="6" required autocomplete="new-password">
-                    <button type="button" class="toggle-password-btn" onclick="togglePassword('forgotNewPasswordConfirm', this)" aria-label="Show password">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                    </button>
-                  </div>
+                <div class="auth-or-divider">
+                  <span></span>
+                  <p>or</p>
+                  <span></span>
                 </div>
 
-                <button type="submit" class="auth-btn" id="btnResetPassword">Reset Password</button>
-
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
-                  <a href="javascript:void(0)" class="auth-forgot-link" onclick="handleResendOtp()">Resend Code</a>
-                  <a href="javascript:void(0)" class="auth-forgot-link" onclick="changeForgotEmail()">Change Email</a>
+                <div class="auth-switch">
+                  <a href="javascript:void(0)" onclick="showScreen('login')">&larr; Back to Sign In</a>
                 </div>
-              </form>
-            </div>
-
-            <div class="auth-or-divider">
-              <span></span>
-              <p>or</p>
-              <span></span>
-            </div>
-
-            <div class="auth-switch">
-              <a href="javascript:void(0)" onclick="showScreen('login')">← Back to Sign In</a>
+              </div>
             </div>
           </div>
         </div>

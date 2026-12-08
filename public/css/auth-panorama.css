@@ -1,0 +1,744 @@
+/* Option 7 — Field Panorama Dock (Desktop + Mobile)
+   Scoped strictly to .web-app-shell.auth-mode so signed-in Disease Board screens are unaffected. */
+
+.web-app-shell.auth-mode {
+  font-family: 'Sora', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.web-app-shell.auth-mode :is(h1, h2, h3, p, span, strong, label, input, button, a) {
+  font-family: 'Sora', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Cinematic emerald scrim over the living WebGL rice-field canvas */
+.web-app-shell.auth-mode .web-main-workspace {
+  background:
+    linear-gradient(90deg, rgba(7, 26, 15, 0.80) 0%, rgba(10, 36, 20, 0.44) 52%, rgba(7, 24, 14, 0.62) 100%),
+    url('../images/auth-bg.jpg?v=3') center center / cover no-repeat !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.web-app-shell.auth-mode .web-main-workspace::before {
+  background: linear-gradient(90deg, rgba(7, 26, 15, 0.78) 0%, rgba(10, 36, 20, 0.42) 52%, rgba(7, 24, 14, 0.60) 100%);
+}
+
+.web-app-shell.auth-mode .web-page-content {
+  width: 100%;
+  max-width: 1320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 26px clamp(20px, 4vw, 48px) 32px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.web-app-shell.auth-mode .screen.active {
+  display: flex !important;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+/* Full-screen panorama layout container */
+.auth-pano-layout {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  width: 100%;
+  gap: 24px;
+}
+
+/* Top bar floating over the swaying rice field */
+.auth-pano-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.auth-pano-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.auth-pano-brand img {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 4px;
+  object-fit: contain;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+.auth-pano-brand strong {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+.auth-pano-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.auth-pano-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(11, 30, 18, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #eef7eb;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: background 150ms ease, transform 150ms ease, border-color 150ms ease;
+}
+
+button.auth-pano-pill,
+a.auth-pano-pill {
+  cursor: pointer;
+}
+
+button.auth-pano-pill:hover,
+a.auth-pano-pill:hover {
+  background: rgba(14, 42, 24, 0.8);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-1px);
+}
+
+.auth-pano-pill.auth-pano-guest-pill {
+  border-color: transparent;
+  background: #d8ef73;
+  color: #142412;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26);
+}
+
+.auth-pano-pill.auth-pano-guest-pill:hover {
+  background: #e3f58e;
+  border-color: transparent;
+  color: #10200e;
+}
+
+/* Main two-column panorama grid (desktop) */
+.auth-pano-main {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(380px, 438px);
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+  padding: 8px 0 18px;
+}
+
+/* Left Hero Copy over Living Rice Field */
+.auth-pano-hero {
+  color: #ffffff;
+  max-width: 520px;
+}
+
+.auth-pano-hero h1 {
+  margin: 0;
+  font-size: clamp(34px, 4.1vw, 52px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.38);
+}
+
+.auth-pano-hero p {
+  margin: 16px 0 24px;
+  max-width: 42ch;
+  font-size: clamp(14.5px, 1.2vw, 16.5px);
+  line-height: 1.58;
+  color: rgba(240, 248, 236, 0.9);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.32);
+}
+
+.auth-pano-ory {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px 10px 12px;
+  border-radius: 16px;
+  background: rgba(11, 32, 19, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+}
+
+.auth-pano-ory img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.auth-pano-ory strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #d8ef73;
+  line-height: 1.25;
+}
+
+.auth-pano-ory span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: #e6f2e4;
+  line-height: 1.35;
+}
+
+/* Right Floating Frosted-Pearl Dock Card */
+.web-app-shell.auth-mode .auth-web-card.auth-pano-dock {
+  width: 100%;
+  max-width: 438px !important;
+  margin: 0 0 0 auto;
+  border-radius: 26px !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
+  box-shadow:
+    0 26px 60px rgba(4, 18, 10, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  overflow: hidden;
+  color: #162413;
+}
+
+.auth-pano-handle {
+  display: none;
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: #d3ddca;
+  margin: 0 auto 12px;
+}
+
+.auth-dock-head {
+  padding: 26px 28px 4px;
+}
+
+.auth-dock-head h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #162413;
+  line-height: 1.18;
+}
+
+.auth-dock-head p {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  color: #5b6a50;
+  line-height: 1.45;
+}
+
+.auth-dock-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #eaf4df;
+  border: 1px solid rgba(20, 83, 45, 0.14);
+  color: #124c2e;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .auth-body {
+  padding: 16px 28px 26px !important;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Upgraded Inputs with Leading Icons */
+.web-app-shell.auth-mode .auth-pano-dock .form-group {
+  margin-bottom: 14px;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .form-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  color: #33422b;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .form-label-row label {
+  margin-bottom: 0;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .auth-forgot-link {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #14633a;
+  text-decoration: none;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .auth-forgot-link:hover {
+  color: #0e4a2b;
+  text-decoration: underline;
+}
+
+.auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.auth-input-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 17px;
+  height: 17px;
+  color: #6c7c60;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .form-group input,
+.web-app-shell.auth-mode .auth-pano-dock .form-group select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1.5px solid #d7e0cf !important;
+  border-radius: 12px !important;
+  background: #f8fbf5 !important;
+  color: #162413 !important;
+  font-size: 14.5px;
+  font-weight: 500;
+  box-shadow: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .auth-input-wrap input {
+  padding-left: 40px !important;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .password-wrapper input {
+  padding-right: 44px !important;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .form-group input::placeholder {
+  color: #8c9a80;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .form-group input:focus,
+.web-app-shell.auth-mode .auth-pano-dock .form-group select:focus {
+  border-color: #14633a !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 3.5px rgba(20, 99, 58, 0.14) !important;
+  outline: none;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .toggle-password-btn {
+  color: #6c7c60;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .toggle-password-btn:hover {
+  color: #14633a;
+}
+
+/* Deep Emerald Primary Button */
+.web-app-shell.auth-mode .auth-pano-dock .auth-btn {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 12px 16px;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #166534 0%, #0f4426 100%) !important;
+  color: #ffffff !important;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: 0 8px 20px rgba(18, 76, 46, 0.26) !important;
+  cursor: pointer;
+  transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .auth-btn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(18, 76, 46, 0.32) !important;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .auth-btn:active {
+  transform: translateY(0);
+}
+
+/* Divider & Google Button */
+.web-app-shell.auth-mode .auth-pano-dock .auth-or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 14px;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .auth-or-divider span {
+  flex: 1;
+  height: 1px;
+  background: #e1e9d9;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .auth-or-divider p {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #829176;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .google-auth-btn {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 0 !important;
+  padding: 10px 16px;
+  border: 1.5px solid #d7e0ce !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  color: #1f2e18 !important;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 1px 2px rgba(18, 48, 24, 0.05) !important;
+  transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .google-auth-btn:hover {
+  background: #f4f8ee !important;
+  border-color: #9eb38c !important;
+  box-shadow: 0 4px 12px rgba(18, 48, 24, 0.09) !important;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .auth-switch {
+  margin-top: 16px !important;
+  text-align: center;
+  font-size: 13.5px;
+  color: #5f6f54;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .auth-switch a {
+  color: #14633a;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.web-app-shell.auth-mode .auth-pano-dock .auth-switch a:hover {
+  text-decoration: underline;
+}
+
+/* Compact Register grid on wider docks so all fields fit comfortably */
+#register .auth-pano-dock .auth-dock-head {
+  padding-top: 22px;
+}
+
+#register .auth-pano-dock .auth-body {
+  padding-top: 12px !important;
+  padding-bottom: 20px !important;
+}
+
+#register .auth-pano-dock .form-group {
+  margin-bottom: 10px;
+}
+
+#register .auth-pano-dock .form-group input {
+  min-height: 43px;
+}
+
+#register .auth-pano-dock .auth-or-divider {
+  margin: 12px 0 10px;
+}
+
+/* Tablet breakpoint: slightly tighter split */
+@media (max-width: 1023px) and (min-width: 769px) {
+  .auth-pano-main {
+    grid-template-columns: minmax(0, 1fr) minmax(350px, 410px);
+    gap: 24px;
+  }
+
+  .auth-pano-hero h1 {
+    font-size: 34px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MOBILE (<= 768px): Living Field Panorama + Frosted Bottom Sheet
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .web-app-shell.auth-mode {
+    position: fixed;
+    inset: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100dvh;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .web-app-shell.auth-mode .web-main-workspace {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
+  .web-app-shell.auth-mode .web-main-workspace::before {
+    background: linear-gradient(180deg, rgba(8, 28, 16, 0.72) 0%, rgba(10, 38, 22, 0.42) 26%, rgba(8, 26, 15, 0.78) 58%);
+  }
+
+  .web-app-shell.auth-mode .web-page-content {
+    min-height: 100%;
+    height: auto;
+    padding: 0 !important;
+    max-width: none;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+  }
+
+  .auth-pano-layout {
+    gap: 0;
+    min-height: 100dvh;
+    min-height: 100svh;
+    justify-content: space-between;
+  }
+
+  .auth-pano-topbar {
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 8px;
+  }
+
+  .auth-pano-brand img {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .auth-pano-brand strong {
+    font-size: 16.5px;
+  }
+
+  .auth-pano-actions .auth-pano-lang-pill {
+    display: none;
+  }
+
+  .auth-pano-pill {
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .auth-pano-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    flex: 1 1 auto;
+  }
+
+  /* Compact panorama header above the rising bottom sheet */
+  .auth-pano-hero {
+    max-width: none;
+    padding: 10px 20px 18px;
+    margin-top: auto;
+    transition: opacity 160ms ease;
+  }
+
+  .auth-pano-hero h1 {
+    font-size: clamp(24px, 6.8vw, 30px);
+    line-height: 1.12;
+  }
+
+  .auth-pano-hero p {
+    margin: 6px 0 12px;
+    font-size: 13px;
+    line-height: 1.42;
+  }
+
+  .auth-pano-ory {
+    padding: 6px 13px 6px 8px;
+    border-radius: 999px;
+    gap: 8px;
+  }
+
+  .auth-pano-ory img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .auth-pano-ory div {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .auth-pano-ory strong {
+    font-size: 12px;
+  }
+
+  .auth-pano-ory span {
+    margin-top: 0;
+    font-size: 11.5px;
+  }
+
+  /* Register uses a tighter mobile hero so the full signup form stays easy to reach */
+  #register .auth-pano-hero {
+    padding: 4px 20px 12px;
+  }
+
+  #register .auth-pano-hero h1 {
+    font-size: 22px;
+  }
+
+  #register .auth-pano-hero p,
+  #register .auth-pano-ory {
+    display: none;
+  }
+
+  /* Rising Frosted-Pearl Bottom Sheet */
+  .web-app-shell.auth-mode .auth-web-card.auth-pano-dock {
+    max-width: none !important;
+    width: 100%;
+    margin: 0;
+    border-radius: 28px 28px 0 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    box-shadow: 0 -12px 34px rgba(4, 18, 10, 0.30) !important;
+    padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .auth-pano-handle {
+    display: block;
+    margin-top: 10px;
+    margin-bottom: 4px;
+  }
+
+  .auth-dock-head {
+    padding: 8px 20px 2px;
+  }
+
+  .auth-dock-head h2 {
+    font-size: 21px;
+  }
+
+  .auth-dock-head p {
+    font-size: 13px;
+    margin-top: 3px;
+  }
+
+  .web-app-shell.auth-mode .auth-pano-dock .auth-body {
+    padding: 12px 20px 14px !important;
+  }
+
+  .web-app-shell.auth-mode .auth-pano-dock .form-group {
+    margin-bottom: 11px;
+  }
+
+  /* Prevent iOS Safari zoom on input focus */
+  .web-app-shell.auth-mode .auth-pano-dock .form-group input,
+  .web-app-shell.auth-mode .auth-pano-dock .form-group select {
+    min-height: 46px;
+    font-size: 16px;
+  }
+
+  .web-app-shell.auth-mode .auth-pano-dock .auth-btn {
+    min-height: 48px;
+    font-size: 15.5px;
+  }
+
+  .web-app-shell.auth-mode .auth-pano-dock .auth-or-divider {
+    margin: 13px 0 11px;
+  }
+
+  .web-app-shell.auth-mode .auth-pano-dock .google-auth-btn {
+    min-height: 46px;
+    font-size: 14.5px;
+  }
+
+  .web-app-shell.auth-mode .auth-pano-dock .auth-switch {
+    margin-top: 14px !important;
+  }
+
+  /* Auto-collapse hero when mobile keyboard opens so inputs & CTA stay visible */
+  .web-app-shell.auth-mode.mobile-keyboard-open .auth-pano-hero {
+    display: none;
+  }
+
+  .web-app-shell.auth-mode.mobile-keyboard-open .auth-pano-topbar {
+    padding-top: max(8px, env(safe-area-inset-top, 0px));
+    padding-bottom: 6px;
+  }
+}
+
+@media (max-width: 768px) and (max-height: 670px) {
+  .auth-pano-hero p,
+  .auth-pano-ory {
+    display: none;
+  }
+
+  .auth-pano-hero {
+    padding: 4px 20px 10px;
+  }
+
+  .auth-pano-hero h1 {
+    font-size: 21px;
+  }
+}
