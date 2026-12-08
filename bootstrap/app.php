@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         then: function () {
             Route::middleware('api')
                 ->prefix('v1')
+                ->name('v1.')
                 ->group(base_path('routes/api.php'));
         },
         commands: __DIR__.'/../routes/console.php',

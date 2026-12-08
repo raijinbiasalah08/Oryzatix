@@ -1357,10 +1357,6 @@ function continueAsGuest() {
   navigateAfterAuth();
 }
 
-function guestUserProfile() {
-  return { id: 0, name: 'Guest Farmer', email: '', role: 'farmer', location: 'On this device', role_label: 'Guest' };
-}
-
 function closeServerSessionForGuest() {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
   ensureCsrfCookie().then(() => fetch(apiUrl('/auth/logout'), {
