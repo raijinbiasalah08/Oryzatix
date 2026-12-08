@@ -180,73 +180,37 @@ a.auth-pano-pill:hover {
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.32);
 }
 
-.auth-pano-ory {
+/* Option A: Clean Feature Pills */
+.auth-pano-features {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.auth-pano-feat-pill {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 18px 10px 11px;
-  border-radius: 17px;
-  background: rgba(11, 32, 19, 0.72);
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(11, 32, 19, 0.70);
   border: 1px solid rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.26);
-  cursor: pointer;
-  user-select: none;
-  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  color: #eef7ea;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.auth-pano-ory:hover {
-  background: rgba(14, 42, 24, 0.84);
-  border-color: rgba(216, 239, 115, 0.42);
-  transform: translateY(-1px);
-}
-
-.auth-pano-ory-avatar {
-  position: relative;
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: 13px;
-  background: radial-gradient(circle at 40% 35%, #eef7e3, #cfe3bb);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 12px rgba(0, 0, 0, 0.2);
-  display: grid;
-  place-items: center;
-  overflow: visible;
-}
-
-.auth-pano-ory-fallback {
-  width: 34px;
-  height: 34px;
-  display: block;
-}
-
-.auth-pano-ory-avatar .ory-3d-host {
-  position: absolute;
-  inset: -11px -10px -8px;
-  z-index: 2;
-  display: block;
-  pointer-events: none;
-}
-
-.auth-pano-ory-avatar.ory-3d-ready .auth-pano-ory-fallback {
-  visibility: hidden;
-}
-
-.auth-pano-ory strong {
-  display: block;
-  font-size: 13.5px;
-  font-weight: 800;
+.auth-pano-feat-pill svg {
+  width: 15px;
+  height: 15px;
   color: #d8ef73;
-  line-height: 1.25;
-}
-
-.auth-pano-ory span {
-  display: block;
-  margin-top: 2px;
-  font-size: 12.5px;
-  color: #e6f2e4;
-  line-height: 1.35;
+  flex-shrink: 0;
 }
 
 /* Right Floating Frosted-Pearl Dock Card */
@@ -643,41 +607,20 @@ a.auth-pano-pill:hover {
     line-height: 1.42;
   }
 
-  .auth-pano-ory {
-    padding: 6px 14px 6px 7px;
-    border-radius: 999px;
-    gap: 10px;
-  }
-
-  .auth-pano-ory-avatar {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-  }
-
-  .auth-pano-ory-fallback {
-    width: 24px;
-    height: 24px;
-  }
-
-  .auth-pano-ory-avatar .ory-3d-host {
-    inset: -7px -7px -5px;
-  }
-
-  .auth-pano-ory div {
-    display: flex;
-    align-items: baseline;
+  .auth-pano-features {
     gap: 6px;
-    flex-wrap: wrap;
   }
 
-  .auth-pano-ory strong {
-    font-size: 12px;
+  .auth-pano-feat-pill {
+    padding: 5px 10px;
+    gap: 5px;
+    font-size: 11px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   }
 
-  .auth-pano-ory span {
-    margin-top: 0;
-    font-size: 11.5px;
+  .auth-pano-feat-pill svg {
+    width: 12.5px;
+    height: 12.5px;
   }
 
   /* Register uses a tighter mobile hero so the full signup form stays easy to reach */
@@ -690,7 +633,7 @@ a.auth-pano-pill:hover {
   }
 
   #register .auth-pano-hero p,
-  #register .auth-pano-ory {
+  #register .auth-pano-features {
     display: none;
   }
 
@@ -771,9 +714,32 @@ a.auth-pano-pill:hover {
   }
 }
 
+@media (max-width: 380px) {
+  .auth-pano-hero {
+    padding: 8px 16px 14px;
+  }
+
+  .auth-pano-features {
+    gap: 5px;
+  }
+
+  .auth-pano-feat-pill {
+    padding: 4.5px 8.5px;
+    font-size: 10.5px;
+  }
+
+  .auth-dock-head {
+    padding: 8px 16px 2px;
+  }
+
+  .web-app-shell.auth-mode .auth-pano-dock .auth-body {
+    padding: 10px 16px 12px !important;
+  }
+}
+
 @media (max-width: 768px) and (max-height: 670px) {
   .auth-pano-hero p,
-  .auth-pano-ory {
+  .auth-pano-features {
     display: none;
   }
 

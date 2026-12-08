@@ -447,22 +447,19 @@
             <div class="auth-pano-hero">
               <h1>Healthy rice,<br>smarter harvests.</h1>
               <p>Point your camera at a rice leaf for instant disease detection, severity guidance, and bilingual AI support.</p>
-              <div class="auth-pano-ory" role="button" tabindex="0" aria-label="Ory AI Rice Companion">
-                <div class="auth-pano-ory-avatar">
-                  <svg class="auth-pano-ory-fallback" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                    <ellipse cx="18" cy="11" rx="12" ry="4" fill="#e5c878" stroke="#1b2410" stroke-width="1.6"/>
-                    <path d="M11 11c0-4 3-7 7-7s7 3 7 7" fill="#f5e1a4" stroke="#1b2410" stroke-width="1.6"/>
-                    <rect x="9.5" y="13" width="17" height="11" rx="5.5" fill="#ffffff" stroke="#1b2410" stroke-width="1.7"/>
-                    <rect x="12" y="15.5" width="12" height="6" rx="3" fill="#0f2730"/>
-                    <circle cx="15.5" cy="18.5" r="1.4" fill="#6ef3ff"/>
-                    <circle cx="20.5" cy="18.5" r="1.4" fill="#6ef3ff"/>
-                    <rect x="12.5" y="25" width="11" height="7" rx="3.5" fill="#4692c8" stroke="#1b2410" stroke-width="1.6"/>
-                  </svg>
-                </div>
-                <div>
-                  <strong>Ory &middot; AI Rice Companion</strong>
-                  <span>Ask in English or Tagalog after any scan</span>
-                </div>
+              <div class="auth-pano-features" aria-label="Oryzatix highlights">
+                <span class="auth-pano-feat-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4-4 8-7.5 8-13a8 8 0 1 0-16 0c0 5.5 4 9 8 13z"/><circle cx="12" cy="9" r="2.5"/></svg>
+                  6 Rice Conditions
+                </span>
+                <span class="auth-pano-feat-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                  PhilRice Guides
+                </span>
+                <span class="auth-pano-feat-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                  EN / Tagalog AI
+                </span>
               </div>
             </div>
 
@@ -582,22 +579,19 @@
             <div class="auth-pano-hero">
               <h1>Join the field<br>network.</h1>
               <p>Create your free account to save leaf diagnoses, track field health, and receive agricultural extension advisories.</p>
-              <div class="auth-pano-ory" role="button" tabindex="0" aria-label="Ory AI Rice Companion">
-                <div class="auth-pano-ory-avatar">
-                  <svg class="auth-pano-ory-fallback" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                    <ellipse cx="18" cy="11" rx="12" ry="4" fill="#e5c878" stroke="#1b2410" stroke-width="1.6"/>
-                    <path d="M11 11c0-4 3-7 7-7s7 3 7 7" fill="#f5e1a4" stroke="#1b2410" stroke-width="1.6"/>
-                    <rect x="9.5" y="13" width="17" height="11" rx="5.5" fill="#ffffff" stroke="#1b2410" stroke-width="1.7"/>
-                    <rect x="12" y="15.5" width="12" height="6" rx="3" fill="#0f2730"/>
-                    <circle cx="15.5" cy="18.5" r="1.4" fill="#6ef3ff"/>
-                    <circle cx="20.5" cy="18.5" r="1.4" fill="#6ef3ff"/>
-                    <rect x="12.5" y="25" width="11" height="7" rx="3.5" fill="#4692c8" stroke="#1b2410" stroke-width="1.6"/>
-                  </svg>
-                </div>
-                <div>
-                  <strong>Ory &middot; AI Rice Companion</strong>
-                  <span>Bilingual rice care in English &amp; Tagalog</span>
-                </div>
+              <div class="auth-pano-features" aria-label="Oryzatix highlights">
+                <span class="auth-pano-feat-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4-4 8-7.5 8-13a8 8 0 1 0-16 0c0 5.5 4 9 8 13z"/><circle cx="12" cy="9" r="2.5"/></svg>
+                  6 Rice Conditions
+                </span>
+                <span class="auth-pano-feat-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                  PhilRice Guides
+                </span>
+                <span class="auth-pano-feat-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                  EN / Tagalog AI
+                </span>
               </div>
             </div>
 

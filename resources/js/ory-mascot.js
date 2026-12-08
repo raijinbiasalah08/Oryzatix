@@ -122,75 +122,7 @@ function initChatAvatar() {
     }).observe(host);
 }
 
-// Auth panorama hero badge: mounts the same live 3D Ory lazily when the sign-in or
-// sign-up screen is visible, waves on arrival, hops on tap, and sleeps once signed in.
-function initAuthOryAvatars() {
-    if (!webglAvailable()) return;
-    const avatars = document.querySelectorAll('.auth-pano-ory-avatar');
-    if (!avatars.length) return;
-
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    avatars.forEach(avatar => {
-        if (avatar.dataset.ory3dBound === '1') return;
-        avatar.dataset.ory3dBound = '1';
-
-        const card = avatar.closest('.auth-pano-ory') || avatar;
-        let host = null;
-        let ory = null;
-        let visible = false;
-
-        const mount = () => {
-            if (ory || avatar.querySelector('.ory-3d-host')) return;
-            host = document.createElement('span');
-            host.className = 'ory-3d-host';
-            host.setAttribute('aria-hidden', 'true');
-            avatar.appendChild(host);
-
-            try {
-                ory = mountOry3D(host, { reducedMotion: motion.matches });
-            } catch (error) {
-                console.warn('3D Ory unavailable in auth badge; keeping fallback.', error);
-            }
-            if (!ory) {
-                host.remove();
-                host = null;
-                return;
-            }
-            avatar.classList.add('ory-3d-ready');
-            ory.canvas.addEventListener('webglcontextlost', () => {
-                avatar.classList.remove('ory-3d-ready');
-                ory.dispose();
-                ory = null;
-                host?.remove();
-                host = null;
-            });
-            motion.addEventListener?.('change', event => ory?.setReducedMotion(event.matches));
-            card.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') ory?.setHover(true); });
-            card.addEventListener('pointerleave', () => ory?.setHover(false));
-            card.addEventListener('focus', () => ory?.setHover(true));
-            card.addEventListener('blur', () => ory?.setHover(false));
-            card.addEventListener('click', () => ory?.hop());
-            card.addEventListener('keydown', event => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    ory?.hop();
-                }
-            });
-        };
-
-        new IntersectionObserver(entries => {
-            const now = entries.some(entry => entry.isIntersecting);
-            if (now && !ory) mount();
-            if (ory) {
-                ory.setActive(now);
-                if (now && !visible) setTimeout(() => ory?.wave(), 320);
-            }
-            visible = now;
-        }).observe(avatar);
-    });
-}
-
 const whenIdle = window.requestIdleCallback || (callback => setTimeout(callback, 200));
-const initAll = () => { init(); initChatAvatar(); initAuthOryAvatars(); };
+const initAll = () => { init(); initChatAvatar(); };
 if (document.readyState === 'complete') whenIdle(initAll);
 else window.addEventListener('load', () => whenIdle(initAll), { once: true });
