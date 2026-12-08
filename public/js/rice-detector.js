@@ -7413,19 +7413,51 @@ function renderAdminReportTimelineChart(timeline) {
     return;
   }
 
-  const maxVal = Math.max(...timeline.map(t => t.total || 0), 1);
+  const values = timeline.map(t => Math.max(0, Number(t.total) || 0));
+  const maxVal = Math.max(...values, 1);
+  const totalScans = values.reduce((sum, v) => sum + v, 0);
+  const peakIndex = values.indexOf(Math.max(...values));
+  const peakItem = timeline[peakIndex];
+  const peakVal = values[peakIndex] || 0;
+  const tickTop = Math.max(3, Math.ceil(maxVal / 3) * 3);
+  const ticks = [tickTop, Math.round((tickTop * 2) / 3), Math.round(tickTop / 3), 0];
+
   container.innerHTML = `
-    <div style="display:flex; align-items:flex-end; gap:12px; height:180px; padding:10px 0; border-bottom:1px solid var(--neutral-200);">
-      ${timeline.map(t => {
-    const heightPct = t.total ? Math.max(8, Math.round((t.total / maxVal) * 100)) : 1;
-    return `
-          <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
-            <div style="font-size:11px; font-weight:700; color:var(--neutral-700); margin-bottom:4px;">${t.total || 0}</div>
-            <div style="width:100%; max-width:32px; height:${heightPct}%; background:var(--blue-600); border-radius:4px 4px 0 0; transition:height 0.4s ease;"></div>
-            <div style="font-size:10.5px; color:var(--neutral-500); margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:48px;">${escapeHtml(t.label || '')}</div>
+    <div class="ory-report-chart">
+      <div class="ory-report-chart-head">
+        ${peakVal > 0 && peakItem
+          ? `<span class="ory-report-peak-pill">Peak: ${escapeHtml(peakItem.label || '')} (${peakVal} ${peakVal === 1 ? 'scan' : 'scans'})</span>`
+          : `<span class="ory-report-peak-pill">No activity yet</span>`}
+        <span class="ory-report-chart-sub">${totalScans} total ${totalScans === 1 ? 'scan' : 'scans'} in period</span>
+      </div>
+      <div class="ory-report-chart-body">
+        <div class="ory-report-yaxis" aria-hidden="true">
+          ${ticks.map(v => `<span>${v}</span>`).join('')}
+        </div>
+        <div class="ory-report-plot">
+          <div class="ory-report-gridlines" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
           </div>
-        `;
-  }).join('')}
+          <div class="ory-report-bars">
+            ${timeline.map((t, index) => {
+              const count = values[index];
+              const heightPct = count > 0 ? Math.max(6, Math.round((count / tickTop) * 100)) : 2;
+              const isPeak = peakVal > 0 && count === peakVal;
+              const colClass = `ory-report-col${isPeak ? ' is-peak' : ''}${count === 0 ? ' is-zero' : ''}`;
+              return `
+                <div class="${colClass}" title="${escapeHtml(t.label || '')}: ${count} ${count === 1 ? 'scan' : 'scans'}">
+                  <div class="ory-report-bar-area">
+                    <div class="ory-report-bar" style="height:${heightPct}%;">
+                      <span class="ory-report-val">${count}</span>
+                    </div>
+                  </div>
+                  <div class="ory-report-lbl">${escapeHtml(t.label || '')}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
     </div>
   `;
 }

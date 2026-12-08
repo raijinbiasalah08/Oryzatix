@@ -66,7 +66,7 @@ function renderBoard(prefix, totals, emptySummary) {
         <h3>${lane.label}</h3>
         <div class="board-meter${lane.key === 'healthy' ? ' healthy' : ''}" aria-hidden="true"><i style="width:${lane.total / max * 100}%"></i></div>
       </div>
-      <button type="button" class="board-btn" onclick="selectAndShowTreatment('${lane.key}')" aria-label="Open ${lane.label} guide">${lane.key === 'healthy' ? 'Care guide' : 'Treatment'}</button>
+      <button type="button" class="board-btn" onclick="selectAndShowTreatment('${lane.key}')" aria-label="Open ${lane.label} guide">${lane.key === 'healthy' ? 'Care &rarr;' : 'Guide &rarr;'}</button>
     </section>`).join('');
 
   document.getElementById(`${prefix}BoardRecent`).innerHTML = boardScans.length ? `
@@ -143,7 +143,7 @@ function selectBoardScan(scanId, reveal = false) {
     <div class="board-spot-photo">${boardPhoto(scan)}</div>
     <div class="board-spot-info">
     <div>
-      <span class="board-label">${scan === boardScans[0] ? 'Latest scan: ' : ''}${healthy ? 'healthy leaf' : 'not healthy leaf'}</span>
+      <span class="board-label${healthy ? ' is-healthy' : ''}">${scan === boardScans[0] ? 'Latest scan: ' : ''}${healthy ? 'healthy leaf' : 'not healthy leaf'}</span>
       <h2>${escapeHtml(scan.disease_name)}</h2>
       <em>${escapeHtml(scan.scientific_name)}</em>
     </div>
