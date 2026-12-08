@@ -103,29 +103,8 @@
 <body>
 
 <div class="ory-intro" id="oryIntro" aria-hidden="true">
-  <div class="oi-stage">
-    <div class="oi-mark">
-      <svg viewBox="0 0 200 200" class="oi-art">
-        <circle class="oi-ring" cx="100" cy="100" r="88" transform="rotate(120 100 100)"/>
-        <circle class="oi-ring oi-ring2" cx="100" cy="100" r="78" transform="rotate(300 100 100)"/>
-        <path class="oi-stalk oi-s1" d="M78 168 C 74 130, 78 95, 96 58"/>
-        <path class="oi-stalk oi-s2" d="M96 168 C 98 135, 108 105, 128 82"/>
-        <path class="oi-stalk oi-s3" d="M62 168 C 56 140, 54 118, 60 96"/>
-        <ellipse class="oi-seed" cx="98" cy="54" rx="5" ry="9" transform="rotate(30 98 54)" style="animation-delay:1.05s"/>
-        <ellipse class="oi-seed" cx="90" cy="66" rx="5" ry="9" transform="rotate(-30 90 66)" style="animation-delay:1.1s"/>
-        <ellipse class="oi-seed" cx="104" cy="70" rx="5" ry="9" transform="rotate(50 104 70)" style="animation-delay:1.15s"/>
-        <ellipse class="oi-seed" cx="86" cy="82" rx="5" ry="9" transform="rotate(-35 86 82)" style="animation-delay:1.2s"/>
-        <ellipse class="oi-seed" cx="99" cy="86" rx="5" ry="9" transform="rotate(45 99 86)" style="animation-delay:1.25s"/>
-        <ellipse class="oi-seed" cx="60" cy="92" rx="4" ry="8" transform="rotate(-10 60 92)" style="animation-delay:1.2s"/>
-        <ellipse class="oi-seed" cx="131" cy="79" rx="4" ry="8" transform="rotate(50 131 79)" style="animation-delay:1.3s"/>
-      </svg>
-      <img class="oi-logo" src="{{ asset('images/logo.png') }}" alt="">
-      <div class="oi-scan"><i></i><i></i><i></i><i></i><div class="oi-sweep"></div></div>
-    </div>
-    <div class="oi-word"></div>
-    <div class="oi-tag">Rice leaf health, scanned</div>
-    <div class="oi-bar"><b></b></div>
-  </div>
+  <img class="oi-logo-src" src="{{ asset('images/logo.png') }}" alt="">
+  <canvas class="oi-canvas"></canvas>
 </div>
 <script src="{{ asset('js/opening.js') }}?v={{ substr(hash_file('sha256', public_path('js/opening.js')) ?: '1', 0, 12) }}"></script>
 
