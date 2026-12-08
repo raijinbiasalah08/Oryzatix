@@ -17,12 +17,24 @@
   min-height: 100vh;
   min-height: 100dvh;
   padding: 0 !important;
-  display: flex;
-  flex-direction: column;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+}
+
+.web-app-shell.auth-mode .auth-field-motion {
+  z-index: 0 !important;
 }
 
 .web-app-shell.auth-mode .web-main-workspace::before {
-  background: linear-gradient(90deg, rgba(7, 26, 15, 0.78) 0%, rgba(10, 36, 20, 0.42) 52%, rgba(7, 24, 14, 0.60) 100%);
+  z-index: 1 !important;
+  background: linear-gradient(90deg, rgba(7, 26, 15, 0.78) 0%, rgba(10, 36, 20, 0.42) 52%, rgba(7, 24, 14, 0.60) 100%) !important;
+}
+
+.web-app-shell.auth-mode .web-main-workspace > :not(.auth-field-motion) {
+  position: relative;
+  z-index: 2 !important;
 }
 
 .web-app-shell.auth-mode .web-page-content {
@@ -30,20 +42,24 @@
   max-width: 1320px;
   min-height: 100vh;
   min-height: 100dvh;
-  margin: 0 auto;
+  margin: 0 auto !important;
   padding: 26px clamp(20px, 4vw, 48px) 32px !important;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: stretch;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
 }
 
-.web-app-shell.auth-mode .screen.active {
+.web-app-shell.auth-mode :is(#login.active, #register.active, #forgot-password.active, .screen.active) {
   display: flex !important;
-  flex-direction: column;
-  flex: 1 1 auto;
-  width: 100%;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
   min-height: 0;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 
 /* Full-screen panorama layout container */
@@ -515,42 +531,56 @@ a.auth-pano-pill:hover {
    ═══════════════════════════════════════════════════════════ */
 @media (max-width: 768px) {
   .web-app-shell.auth-mode {
-    position: fixed;
-    inset: 0;
-    bottom: 0;
-    width: 100%;
-    height: 100dvh;
-    height: 100svh;
-    overflow: hidden;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
   }
 
   .web-app-shell.auth-mode .web-main-workspace {
-    height: 100%;
-    min-height: 0;
-    overflow-y: auto;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
     padding: 0 !important;
     background: transparent !important;
   }
 
   .web-app-shell.auth-mode .web-main-workspace::before {
-    background: linear-gradient(180deg, rgba(8, 28, 16, 0.72) 0%, rgba(10, 38, 22, 0.42) 26%, rgba(8, 26, 15, 0.78) 58%);
+    background: linear-gradient(180deg, rgba(8, 28, 16, 0.74) 0%, rgba(10, 38, 22, 0.40) 26%, rgba(8, 26, 15, 0.80) 58%) !important;
   }
 
   .web-app-shell.auth-mode .web-page-content {
-    min-height: 100%;
-    height: auto;
+    flex: 1 0 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
     padding: 0 !important;
-    max-width: none;
+    display: flex !important;
+    flex-direction: column !important;
     align-items: stretch !important;
     justify-content: flex-start !important;
   }
 
+  .web-app-shell.auth-mode :is(#login.active, #register.active, #forgot-password.active, .screen.active) {
+    flex: 1 0 auto !important;
+    min-height: 100% !important;
+  }
+
   .auth-pano-layout {
     gap: 0;
-    min-height: 100dvh;
-    min-height: 100svh;
+    flex: 1 0 auto;
+    min-height: 100%;
     justify-content: space-between;
   }
 
@@ -585,26 +615,26 @@ a.auth-pano-pill:hover {
     align-items: stretch;
     gap: 0;
     padding: 0;
-    flex: 1 1 auto;
+    flex: 1 0 auto;
   }
 
   /* Compact panorama header above the rising bottom sheet */
   .auth-pano-hero {
     max-width: none;
-    padding: 10px 20px 18px;
+    padding: 10px 20px 16px;
     margin-top: auto;
     transition: opacity 160ms ease;
   }
 
   .auth-pano-hero h1 {
-    font-size: clamp(24px, 6.8vw, 30px);
+    font-size: clamp(24px, 6.6vw, 29px);
     line-height: 1.12;
   }
 
   .auth-pano-hero p {
-    margin: 6px 0 12px;
-    font-size: 13px;
-    line-height: 1.42;
+    margin: 6px 0 11px;
+    font-size: 12.5px;
+    line-height: 1.44;
   }
 
   .auth-pano-features {
@@ -612,9 +642,9 @@ a.auth-pano-pill:hover {
   }
 
   .auth-pano-feat-pill {
-    padding: 4px 8px;
+    padding: 4px 8.5px;
     gap: 4px;
-    font-size: 10px;
+    font-size: 10.5px;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
   }
 
@@ -637,18 +667,28 @@ a.auth-pano-pill:hover {
     display: none;
   }
 
-  /* Rising Frosted-Pearl Bottom Sheet */
+  /* Rising Frosted-Pearl Bottom Sheet — flush to bottom & side edges */
   .web-app-shell.auth-mode .auth-web-card.auth-pano-dock {
     max-width: none !important;
-    width: 100%;
-    margin: 0;
+    width: 100% !important;
+    margin: 0 !important;
+    flex-shrink: 0;
+    animation: none !important;
     border-radius: 28px 28px 0 0 !important;
     border-left: 0 !important;
     border-right: 0 !important;
     border-bottom: 0 !important;
-    background: rgba(255, 255, 255, 0.96) !important;
-    box-shadow: 0 -12px 34px rgba(4, 18, 10, 0.30) !important;
-    padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+    background: #ffffff !important;
+    box-shadow: 0 -12px 34px rgba(4, 18, 10, 0.32) !important;
+    padding-bottom: max(18px, env(safe-area-inset-bottom, 18px)) !important;
+  }
+
+  #register .auth-pano-dock .form-group {
+    margin-bottom: 9px !important;
+  }
+
+  #register .auth-pano-dock .form-group input {
+    min-height: 44px !important;
   }
 
   .auth-pano-handle {
@@ -658,7 +698,7 @@ a.auth-pano-pill:hover {
   }
 
   .auth-dock-head {
-    padding: 8px 20px 2px;
+    padding: 8px 20px 2px !important;
   }
 
   .auth-dock-head h2 {
@@ -675,32 +715,52 @@ a.auth-pano-pill:hover {
   }
 
   .web-app-shell.auth-mode .auth-pano-dock .form-group {
-    margin-bottom: 11px;
+    margin-bottom: 11px !important;
+  }
+
+  .web-app-shell.auth-mode .auth-pano-dock .form-group label {
+    font-size: 12px !important;
+    margin-bottom: 5px !important;
+  }
+
+  .web-app-shell.auth-mode .auth-pano-dock .form-label-row label {
+    margin-bottom: 0 !important;
   }
 
   /* Prevent iOS Safari zoom on input focus */
   .web-app-shell.auth-mode .auth-pano-dock .form-group input,
   .web-app-shell.auth-mode .auth-pano-dock .form-group select {
-    min-height: 46px;
-    font-size: 16px;
+    min-height: 46px !important;
+    padding: 10px 14px !important;
+    font-size: 16px !important;
+  }
+
+  .web-app-shell.auth-mode .auth-pano-dock .auth-input-wrap input {
+    padding-left: 40px !important;
+  }
+
+  .web-app-shell.auth-mode .auth-pano-dock .password-wrapper input {
+    padding-right: 44px !important;
   }
 
   .web-app-shell.auth-mode .auth-pano-dock .auth-btn {
-    min-height: 48px;
-    font-size: 15.5px;
+    min-height: 48px !important;
+    margin-top: 4px !important;
+    font-size: 15.5px !important;
   }
 
   .web-app-shell.auth-mode .auth-pano-dock .auth-or-divider {
-    margin: 13px 0 11px;
+    margin: 13px 0 11px !important;
   }
 
   .web-app-shell.auth-mode .auth-pano-dock .google-auth-btn {
-    min-height: 46px;
-    font-size: 14.5px;
+    min-height: 46px !important;
+    font-size: 14.5px !important;
   }
 
   .web-app-shell.auth-mode .auth-pano-dock .auth-switch {
     margin-top: 14px !important;
+    font-size: 13.5px !important;
   }
 
   /* Auto-collapse hero when mobile keyboard opens so inputs & CTA stay visible */
