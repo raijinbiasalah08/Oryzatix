@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="{{ asset('css/rice-detector.css') }}?v={{ substr(hash_file('sha256', public_path('css/rice-detector.css')) ?: '1', 0, 12) }}">
 <link rel="stylesheet" href="{{ asset('css/signup-terms.css') }}">
 <link rel="stylesheet" href="{{ asset('css/ui-refresh.css') }}?v={{ filemtime(public_path('css/ui-refresh.css')) ?: '1' }}">
+<link rel="stylesheet" href="{{ asset('css/opening.css') }}?v={{ substr(hash_file('sha256', public_path('css/opening.css')) ?: '1', 0, 12) }}">
 <link rel="stylesheet" href="{{ asset('css/admin-board.css') }}?v={{ substr(hash_file('sha256', public_path('css/admin-board.css')) ?: '1', 0, 12) }}">
 <style>
   html.app-booting .web-app-shell {
@@ -100,6 +101,12 @@
 </script>
 </head>
 <body>
+
+<div class="ory-intro" id="oryIntro" aria-hidden="true">
+  <img class="oi-logo-src" src="{{ asset('images/logo.png') }}" alt="">
+  <canvas class="oi-canvas"></canvas>
+</div>
+<script src="{{ asset('js/opening.js') }}?v={{ substr(hash_file('sha256', public_path('js/opening.js')) ?: '1', 0, 12) }}"></script>
 
 <input type="file" id="fileInput" accept="image/*" style="display:none;">
 <input type="hidden" id="chatLanguage" value="tagalog">

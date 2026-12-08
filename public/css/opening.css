@@ -1,0 +1,59 @@
+/* Oryzatix opening animation — Living Leaf & Optical Lens.
+   Plays once per browser tab session; tap anywhere or press Esc to skip. */
+.ory-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  background: radial-gradient(
+    115% 88% at 50% 45%,
+    #fcfdf8 0%,
+    #f2f6ea 54%,
+    #e5edd7 100%
+  );
+  opacity: 1;
+  transform: scale(1);
+  transform-origin: center center;
+  will-change: opacity, transform;
+}
+
+.ory-intro.is-skipping {
+  pointer-events: none;
+  transition: opacity 380ms cubic-bezier(0.4, 0, 0.2, 1), transform 380ms cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0 !important;
+  transform: scale(1.025) !important;
+}
+
+.ory-intro .oi-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Preloaded centered mark visible for the first few milliseconds before canvas paints Frame 0 */
+.ory-intro .oi-logo-src {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(96px, 14vmin, 132px);
+  height: clamp(96px, 14vmin, 132px);
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.ory-intro.is-canvas-ready .oi-logo-src {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ory-intro {
+    display: none !important;
+  }
+}
