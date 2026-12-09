@@ -3896,11 +3896,7 @@ function renderResultLanguage() {
     let symp = '';
     if (isHealthy) {
       symp = localized.symptoms;
-    } else if (severityNeedsAssessment) {
-      symp = lang === 'tagalog'
-        ? 'Natukoy ng disease classifier ang ' + (scan.disease || 'sakit sa palay') + ', ngunit hindi pa nasusuri ang antas ng tindi. Ipasuri muna sa agriculturist bago pumili ng lunas ayon sa tindi.'
-        : (scan.disease || 'The disease classifier') + ' was detected, but its severity level has not been assessed. Ask an agriculturist before choosing severity-based treatment.';
-    } else if (localized.symptoms) {
+    } else if (!severityNeedsAssessment && localized.symptoms) {
       const sevKey = resolvedSeverityLevel(scan);
       symp = localized.symptoms[sevKey] || localized.symptoms.moderate || '';
     }
