@@ -445,12 +445,19 @@
             <div class="auth-pano-hero">
               <h1>Healthy rice,<br>smarter harvests.</h1>
               <p>Point your camera at a rice leaf for instant disease detection, severity guidance, and bilingual AI support.</p>
-              <div class="auth-pano-ory">
-                <img src="{{ asset('images/oryzatix-farm-assistant.png') }}?v={{ $assistantMascotAssetVersion }}" alt="Ory AI Assistant">
-                <div>
-                  <strong>Ory AI Assistant</strong>
-                  <span>Ready for crop &amp; treatment questions</span>
-                </div>
+              <div class="auth-pano-features" aria-label="Oryzatix highlights">
+                <span class="auth-pano-feat-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4-4 8-7.5 8-13a8 8 0 1 0-16 0c0 5.5 4 9 8 13z"/><circle cx="12" cy="9" r="2.5"/></svg>
+                  6 Rice Conditions
+                </span>
+                <span class="auth-pano-feat-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                  PhilRice Guides
+                </span>
+                <span class="auth-pano-feat-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                  EN / Tagalog AI
+                </span>
               </div>
             </div>
 
@@ -570,12 +577,19 @@
             <div class="auth-pano-hero">
               <h1>Join the field<br>network.</h1>
               <p>Create your free account to save leaf diagnoses, track field health, and receive agricultural extension advisories.</p>
-              <div class="auth-pano-ory">
-                <img src="{{ asset('images/oryzatix-farm-assistant.png') }}?v={{ $assistantMascotAssetVersion }}" alt="Ory AI Assistant">
-                <div>
-                  <strong>Ory AI Assistant</strong>
-                  <span>Bilingual rice care in English &amp; Tagalog</span>
-                </div>
+              <div class="auth-pano-features" aria-label="Oryzatix highlights">
+                <span class="auth-pano-feat-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4-4 8-7.5 8-13a8 8 0 1 0-16 0c0 5.5 4 9 8 13z"/><circle cx="12" cy="9" r="2.5"/></svg>
+                  6 Rice Conditions
+                </span>
+                <span class="auth-pano-feat-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                  PhilRice Guides
+                </span>
+                <span class="auth-pano-feat-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                  EN / Tagalog AI
+                </span>
               </div>
             </div>
 
