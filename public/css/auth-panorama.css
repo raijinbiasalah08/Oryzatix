@@ -532,11 +532,32 @@ a.auth-pano-pill:hover {
 @media (max-width: 768px) {
   .web-app-shell.auth-mode {
     position: fixed !important;
-    inset: 0 !important;
+    top: 0 !important;
+    right: 0 !important;
+    left: 0 !important;
+    bottom: calc(-1 * env(safe-area-inset-top, 0px)) !important;
     width: 100% !important;
-    height: 100% !important;
+    height: auto !important;
     min-height: 0 !important;
     overflow: hidden !important;
+  }
+
+  .web-app-shell.auth-mode.mobile-keyboard-open {
+    bottom: 0 !important;
+  }
+
+  .web-app-shell.auth-mode .auth-field-motion,
+  .web-app-shell.auth-mode .web-main-workspace::before {
+    top: 0 !important;
+    right: 0 !important;
+    left: 0 !important;
+    bottom: calc(-1 * env(safe-area-inset-top, 0px)) !important;
+    height: auto !important;
+  }
+
+  .web-app-shell.auth-mode.mobile-keyboard-open .auth-field-motion,
+  .web-app-shell.auth-mode.mobile-keyboard-open .web-main-workspace::before {
+    bottom: 0 !important;
   }
 
   .web-app-shell.auth-mode .web-main-workspace {
