@@ -3746,6 +3746,7 @@ const DISEASE_OVERVIEW = {
   blast: {
     english: {
       symptoms: 'Diamond-shaped spots with gray or whitish centers and brown to reddish borders. Spots can join and dry out the leaf. The collar, nodes and neck of the panicle can also be infected.',
+      cause: 'Caused by the fungus Magnaporthe oryzae (Pyricularia oryzae). Spores travel by wind and thrive in cool, humid weather, long leaf wetness from rain or dew, and fields with excess nitrogen fertilizer.',
       impact: 'Damaged leaves make less food for the grain. Infection at the neck can leave panicles with empty grains. It spreads fast in humid weather, on leaves that stay wet, and with too much nitrogen.',
       care: [
         ['Stop extra nitrogen', 'Hold urea for now. Later, split it into small applications using the Leaf Color Chart.'],
@@ -3756,6 +3757,7 @@ const DISEASE_OVERVIEW = {
     },
     tagalog: {
       symptoms: 'Hugis-diyamanteng batik na abo o maputi ang gitna at kayumanggi o mapula ang gilid. Maaaring magdugtong ang mga batik at matuyo ang dahon. Maaari ring tamaan ang leeg ng dahon, mga buko, at leeg ng uhay.',
+      cause: 'Dulot ng amag na Magnaporthe oryzae (Pyricularia oryzae). Dinadala ng hangin ang mga spore at mabilis dumami kapag malamig at mahalumigmig ang panahon, matagal na basa ang dahon mula sa ulan o hamog, at sobra ang patabang nitrogen.',
       impact: 'Humihina ang paggawa ng pagkain ng dahon para sa butil. Kapag tinamaan ang leeg ng uhay, maaaring maging ipa ang mga butil. Mabilis itong kumalat kapag mahalumigmig, matagal na basa ang dahon, at sobra ang nitrogen.',
       care: [
         ['Itigil muna ang dagdag na nitrogen', 'Huwag munang maglagay ng urea. Sa susunod, hatiin ito sa maliliit na lagay gamit ang Leaf Color Chart.'],
@@ -3768,6 +3770,7 @@ const DISEASE_OVERVIEW = {
   blb: {
     english: {
       symptoms: 'Yellow to straw-colored streaks with wavy edges that start at the leaf tip or sides and move down. Young plants may wilt. Milky drops may appear on the leaves in the early morning.',
+      cause: 'Caused by the bacterium Xanthomonas oryzae pv. oryzae. It enters through natural leaf openings or wounds and spreads quickly via wind-driven rain, typhoons, irrigation water, and infected stubbles.',
       impact: 'Leaves dry early, so plants make less food and the grains fill poorly. Losses are higher when young plants are infected. It spreads through wind-blown rain, irrigation water and wounds on the leaves.',
       care: [
         ['Stop extra nitrogen', 'Hold urea for now. Too much nitrogen makes the disease worse.'],
@@ -3778,6 +3781,7 @@ const DISEASE_OVERVIEW = {
     },
     tagalog: {
       symptoms: 'Dilaw hanggang kulay-dayaming guhit na maalon ang gilid, nagsisimula sa dulo o tabi ng dahon at bumababa. Maaaring malanta ang batang tanim. Maaaring may mala-gatas na patak sa dahon sa madaling-araw.',
+      cause: 'Dulot ng bakteryang Xanthomonas oryzae pv. oryzae. Pumapasok ito sa mga natural na butas o sugat ng dahon at mabilis kumalat sa pamamagitan ng ulang may hangin, bagyo, tubig-irigasyon, at mga tirang dayaming may sakit.',
       impact: 'Maagang natutuyo ang dahon kaya kulang ang pagkain ng tanim at hindi napupuno ang butil. Mas malaki ang lugi kapag batang tanim ang tinamaan. Kumakalat ito sa ulang may hangin, tubig-irigasyon, at sugat sa dahon.',
       care: [
         ['Itigil muna ang dagdag na nitrogen', 'Huwag munang maglagay ng urea. Lumalala ang sakit kapag sobra ang nitrogen.'],
@@ -3790,6 +3794,7 @@ const DISEASE_OVERVIEW = {
   brown_spot: {
     english: {
       symptoms: 'Many small round to oval brown spots on the leaves. Larger spots may have a gray center and a yellow ring. Spots can also appear on the grain husks.',
+      cause: 'Caused by the fungus Bipolaris oryzae (Cochliobolus miyabeanus). It is carried on infected seed and crop debris, and commonly develops in nutrient-deficient soil (low potassium or silicon) and drought-stressed fields.',
       impact: 'Infected seedlings may weaken or die, and grains can be light, spotted and lower in quality. It is more common in poor soil, in fields that dry out, and when infected seed is used.',
       care: [
         ['Feed the soil correctly', 'Have the soil tested. Brown spot often points to low potassium, silicon or other nutrients.'],
@@ -3800,6 +3805,7 @@ const DISEASE_OVERVIEW = {
     },
     tagalog: {
       symptoms: 'Maraming maliliit na bilog hanggang hugis-itlog na kayumangging batik sa dahon. Ang malalaking batik ay maaaring may abong gitna at dilaw na paligid. Maaari ring magkabatik ang balat ng butil.',
+      cause: 'Dulot ng amag na Bipolaris oryzae (Cochliobolus miyabeanus). Nananatili ito sa may sakit na binhi at tirang dayami, at madalas lumitaw sa lupang kulang sa sustansya (mababang potassium o silicon) at sa bukid na kinakapos sa tubig.',
       impact: 'Maaaring humina o mamatay ang punla, at maging magaan, may batik, at mababa ang kalidad ng butil. Mas karaniwan ito sa lupang kulang sa sustansya, sa bukid na natutuyuan, at kapag may sakit ang binhi.',
       care: [
         ['Itama ang sustansya ng lupa', 'Ipasuri ang lupa. Madalas na senyales ang brown spot ng kulang na potassium, silicon, o ibang sustansya.'],
@@ -3812,6 +3818,7 @@ const DISEASE_OVERVIEW = {
   tungro: {
     english: {
       symptoms: 'Leaves turn yellow to orange, starting from the tip. Plants are short and have fewer tillers.',
+      cause: 'Caused by two viruses (Rice tungro bacilliform virus and Rice tungro spherical virus) transmitted by green leafhoppers (Nephotettix spp.). Asynchronous planting and nearby infected ratoon or volunteer rice help the insects spread it.',
       impact: 'Flowering is late, and panicles are small with many empty grains. Losses are highest when plants are infected early. Green leafhoppers carry the virus from plant to plant.',
       care: [
         ['Remove infected plants early', 'If only a few hills are affected, pull them out and bury them away from the field.'],
@@ -3822,6 +3829,7 @@ const DISEASE_OVERVIEW = {
     },
     tagalog: {
       symptoms: 'Naninilaw hanggang nagiging kahel ang dahon, simula sa dulo. Bansot ang tanim at kakaunti ang suwi.',
+      cause: 'Dulot ng dalawang virus (Rice tungro bacilliform virus at Rice tungro spherical virus) na ikinakalat ng berdeng leafhopper (Nephotettix spp.). Nakatutulong sa pagkalat nito ang hindi sabay-sabay na pagtatanim at ang kalapit na tirang palay o suwing may sakit.',
       impact: 'Huli ang pamumulaklak, at maliit ang uhay na maraming ipa. Pinakamalaki ang lugi kapag maagang tinamaan ang tanim. Dala ng berdeng leafhopper ang virus mula sa isang tanim papunta sa iba.',
       care: [
         ['Bunutin agad ang may sakit', 'Kung iilang tumpok lang ang apektado, bunutin at ibaon ang mga ito nang malayo sa bukid.'],
@@ -3834,6 +3842,7 @@ const DISEASE_OVERVIEW = {
   sheath_blight: {
     english: {
       symptoms: 'Oval greenish-gray spots on the leaf sheath near the water line. They grow into patches with whitish centers and brown borders, and can climb to the upper leaves.',
+      cause: 'Caused by the soil-borne fungus Rhizoctonia solani. Hard fungal bodies (sclerotia) survive in soil and floating straw, then infect rice under high humidity, dense canopy spacing, and heavy nitrogen application.',
       impact: 'Lower leaves die, stems weaken and may fall over, and grains fill poorly. It spreads in thick plantings, in humid weather and with too much nitrogen.',
       care: [
         ['Stop extra nitrogen', 'Hold urea for now. Thick, soft growth helps the fungus spread.'],
@@ -3844,6 +3853,7 @@ const DISEASE_OVERVIEW = {
     },
     tagalog: {
       symptoms: 'Hugis-itlog na berdeng-abong batik sa kaluban ng dahon malapit sa tubig. Lumalaki ito at nagiging maputi ang gitna at kayumanggi ang gilid, at maaaring umakyat sa itaas na dahon.',
+      cause: 'Dulot ng amag sa lupa na Rhizoctonia solani. Nananatili ang matitigas na sclerotia sa lupa at lumulutang na dayami, at umaatake sa palay kapag mataas ang halumigmig, masyadong masinsin ang tanim, at mabigat ang lagay ng nitrogen.',
       impact: 'Namamatay ang ibabang dahon, humihina at maaaring humiga ang puno, at hindi napupuno ang butil. Kumakalat ito sa masisinsing tanim, mahalumigmig na panahon, at sobrang nitrogen.',
       care: [
         ['Itigil muna ang dagdag na nitrogen', 'Huwag munang maglagay ng urea. Nakatutulong sa amag ang makapal at malambot na tubo.'],
@@ -3890,7 +3900,14 @@ function renderResultLanguage() {
     sciname.innerHTML = isHealthy ? 'Photo classified as a healthy rice leaf' : (scan.scientific ? 'Associated with <em>' + escapeHtml(scan.scientific) + '</em>' : '');
   }
 
-  // Symptoms text (the only text that translates)
+  // Symptoms, Cause, and Field Impact heading & text (translates between EN/TL)
+  const symptomsHeading = document.getElementById('resultSymptomsHeading');
+  if (symptomsHeading) {
+    symptomsHeading.textContent = lang === 'tagalog'
+      ? 'Mga Sintomas, Sanhi, at Epekto sa Bukid'
+      : 'Symptoms, Cause, and Field Impact';
+  }
+
   const symptomsText = document.getElementById('resultSymptomsText');
   if (symptomsText) {
     let symp = '';
@@ -3901,10 +3918,16 @@ function renderResultLanguage() {
       symp = localized.symptoms[sevKey] || localized.symptoms.moderate || '';
     }
     const overview = isHealthy ? null : DISEASE_OVERVIEW[scan.disease_key]?.[lang];
+    const causeLabel = lang === 'tagalog' ? 'Sanhi: ' : 'Cause: ';
     const impactLabel = lang === 'tagalog' ? 'Epekto sa bukid: ' : 'Field impact: ';
     symptomsText.style.whiteSpace = 'pre-line';
     symptomsText.textContent = overview
-      ? [overview.symptoms, impactLabel + overview.impact, symp].filter(Boolean).join('\n\n')
+      ? [
+          overview.symptoms,
+          overview.cause ? causeLabel + overview.cause : '',
+          impactLabel + overview.impact,
+          symp,
+        ].filter(Boolean).join('\n\n')
       : symp || scan.symptoms || '';
   }
 

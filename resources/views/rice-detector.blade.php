@@ -950,7 +950,7 @@
         </div>
 
         <div class="symptoms-card">
-          <h4 id="resultSymptomsHeading">Symptoms & Field Impact</h4>
+          <h4 id="resultSymptomsHeading">Symptoms, Cause, and Field Impact</h4>
           <p id="resultSymptomsText">Spindle-shaped lesions with reddish-brown borders identified on leaf blades.</p>
           <div class="symptoms-card-footer">
             <button type="button" class="symptoms-action-btn speak-btn" id="resultSpeakBtn" onclick="speakResultSymptoms(this)" title="Read aloud / Stop">
