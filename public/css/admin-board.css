@@ -1343,25 +1343,31 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
 #profile .pm-signout svg { width: 20px; height: 20px; }
 #profile .pm-signout:hover { background: #fbefe9; }
 
-/* Phone bottom bar, curved notch: a white bar that curves around a labelled green Scan
-   circle; the current tab turns green with a soft filled icon. */
+/* Phone bottom bar: a clean white bar with a thin top line, and a raised green Scan circle
+   (white ring, soft shadow below) with its label. The current tab turns green with a soft
+   filled icon. No cut-out, so nothing can show around the circle on any screen. */
 @media (max-width: 768px) {
   .web-app-shell.web-app-shell:not(.auth-mode) .mobile-bottom-nav {
-    --nav-notch: 35px; /* equals the Scan circle with its white ring, so no gap shows */
     height: calc(70px + env(safe-area-inset-bottom, 0px));
     padding: 0 6px env(safe-area-inset-bottom, 0px);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr)); /* five equal columns keep Scan centred */
+    grid-template-rows: minmax(0, 1fr); /* the raised circle overflows upward instead of stretching the bar */
     align-items: stretch;
     border: 0;
-    background: radial-gradient(circle at 50% 4px, transparent calc(var(--nav-notch) - .5px), #fff var(--nav-notch));
-    box-shadow: none;
+    border-top: 1px solid #e3e9d4;
+    background: #fff;
+    box-shadow: 0 -3px 12px rgba(31, 39, 16, .06);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    filter: drop-shadow(0 -1px 3px rgba(31, 39, 16, .1));
+    filter: none;
   }
   .web-app-shell.web-app-shell:not(.auth-mode) .mobile-bottom-nav .mobile-nav-btn {
+    justify-content: flex-end; /* every label sits on the same line */
     gap: 4px;
     min-width: 0;
-    padding: 8px 0 10px;
+    margin: 0;
+    padding: 0 0 12px;
     color: #4d593a;
     font: 600 11.5px/1.1 Sora, system-ui, sans-serif;
   }
@@ -1372,20 +1378,20 @@ body:has(.web-app-shell.web-app-shell:not(.auth-mode)) {
   .web-app-shell.web-app-shell:not(.auth-mode) .mobile-bottom-nav .mobile-nav-btn.active span { font-weight: 700; }
   .web-app-shell.web-app-shell:not(.auth-mode) .mobile-bottom-nav .mobile-nav-btn.scan-circle-btn {
     top: 0;
-    flex: 1;
-    justify-content: flex-start;
-    gap: 2px;
-    margin-top: -31px;
-    padding: 0 0 10px;
+    gap: 4px;
+    overflow: visible;
   }
   .web-app-shell.web-app-shell:not(.auth-mode) .mobile-bottom-nav .scan-circle-btn .circle-wrap {
+    flex: 0 0 auto; /* keep it round; it rises above the bar */
     width: 62px;
     height: 62px;
     border: 4px solid #fff;
     background: linear-gradient(150deg, #3f8a17, #1d5a10);
-    box-shadow: 0 3px 8px rgba(29, 90, 16, .28);
+    box-shadow: 0 4px 10px rgba(29, 90, 16, .3);
   }
   .web-app-shell.web-app-shell:not(.auth-mode) .mobile-bottom-nav .scan-circle-btn .circle-wrap svg { width: 26px; height: 26px; color: #fff; fill: none; }
   .web-app-shell.web-app-shell:not(.auth-mode) .mobile-bottom-nav .scan-circle-btn .scan-label { margin: 0; color: #2f6b0b; font: 700 11.5px/1.1 Sora, system-ui, sans-serif; }
+  .web-app-shell.web-app-shell:not(.auth-mode) .mobile-bottom-nav #mobileDiseaseInfoNav { padding-inline: 0; }
+  .web-app-shell.web-app-shell:not(.auth-mode) .mobile-bottom-nav #mobileDiseaseInfoNav span { font-size: inherit; }
   .web-app-shell.web-app-shell:not(.auth-mode) .mobile-bottom-nav .mobile-nav-btn:focus-visible { outline-offset: -4px !important; border-radius: 12px; }
 }
