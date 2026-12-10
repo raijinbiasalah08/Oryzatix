@@ -1752,26 +1752,27 @@
   </main>
 
   <!-- ═══════════ MOBILE BOTTOM NAVIGATION ═══════════ -->
-  <nav class="mobile-bottom-nav">
+  <nav class="mobile-bottom-nav" aria-label="Main">
     <button class="mobile-nav-btn active" data-screen="home" onclick="showScreen('home');">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
       <span>Home</span>
     </button>
     <button class="mobile-nav-btn" data-screen="history" onclick="showScreen('history');">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
       <span>History</span>
     </button>
-    <button class="mobile-nav-btn scan-circle-btn" onclick="showScreen('scan')">
+    <button class="mobile-nav-btn scan-circle-btn" onclick="showScreen('scan')" aria-label="Scan a rice leaf">
       <div class="circle-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
       </div>
+      <span class="scan-label" data-en="Scan" data-tl="I-scan">Scan</span>
     </button>
-    <button class="mobile-nav-btn" id="mobileDiseaseInfoNav" data-screen="treatment" onclick="showScreen('treatment');" aria-label="Disease Info">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
-      <span data-en="Disease Info" data-tl="Impormasyon tungkol sa Sakit">Disease Info</span>
+    <button class="mobile-nav-btn" id="mobileDiseaseInfoNav" data-screen="treatment" onclick="showScreen('treatment');" aria-label="Diseases">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 16-9 0 9-3 16-9 16z"/><path d="M4 21c3-5 6-8 11-11"/></svg>
+      <span data-en="Diseases" data-tl="Mga Sakit">Diseases</span>
     </button>
     <button class="mobile-nav-btn" data-screen="profile" onclick="showScreen('profile')">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
       <span>Profile</span>
     </button>
   </nav>
