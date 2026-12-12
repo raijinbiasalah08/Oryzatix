@@ -27,7 +27,7 @@ class RiceScanController extends Controller
 
     private function isDatasetSupported(string $key): bool
     {
-        return in_array($key, $this->supportedDatasetKeys, true);
+        return isset($this->diseases[$key]) && in_array($key, $this->supportedDatasetKeys, true);
     }
 
     private function unsupportedScanResponse(
@@ -66,16 +66,15 @@ class RiceScanController extends Controller
             ];
         }
 
-        if ($reason === 'uncertain_prediction' && ($details['model_reason'] ?? null) === 'outside_supported_diseases') {
+        if ($reason === 'not_in_dataset') {
             $message = [
-                'en' => 'This leaf looks like a condition the scanner cannot diagnose yet, such as leaf scald, narrow brown spot, neck blast, or rice hispa damage. Please ask an agriculturist.',
-                'tl' => 'Mukhang may kondisyon ang dahong ito na hindi pa kayang tukuyin ng scanner, gaya ng leaf scald, narrow brown spot, neck blast, o pinsala ng rice hispa. Magtanong sa agriculturist.',
+                'en' => 'The scanner could not match this leaf to a supported condition in the Disease Library. No diagnosis was saved.',
+                'tl' => 'Walang natukoy na tugma sa mga kondisyong sakop ng Disease Library. Walang naitalang diagnosis.',
             ];
         }
 
         $validation = $details['validation'] ?? null;
         $quality = $details['quality'] ?? null;
-        $diagnosis = $details['diagnosis'] ?? null;
         $riceLeafValidated = $details['rice_leaf_validated'] ?? false;
 
         return response()->json([
@@ -103,13 +102,9 @@ class RiceScanController extends Controller
                 'image_url' => $imageUrl,
                 'date' => now()->format('M j, Y'),
                 'time' => now()->format('g:i A'),
-                'confidence' => is_array($diagnosis) && isset($diagnosis['confidence'])
-                    ? round((float) $diagnosis['confidence'] * 100, 1)
-                    : null,
-                'minimum_confidence' => is_array($diagnosis) && isset($diagnosis['minimum_confidence'])
-                    ? round((float) $diagnosis['minimum_confidence'] * 100, 1)
-                    : null,
-                'disease_key' => is_array($diagnosis) ? ($diagnosis['disease_key'] ?? null) : null,
+                'confidence' => null,
+                'minimum_confidence' => null,
+                'disease_key' => null,
             ],
         ], $httpStatus);
     }
@@ -241,8 +236,12 @@ class RiceScanController extends Controller
         if ($status === 'diagnosed') {
             $diseaseKey = $diagnosis['disease_key'];
             $threshold = $diagnosis['minimum_confidence'] ?? null;
-            $supportedModelKeys = ['blast', 'blb', 'brown_spot', 'healthy', 'sheath_blight', 'tungro'];
-            if (!in_array($diseaseKey, $supportedModelKeys, true) || !is_numeric($threshold)
+            if (!$this->isDatasetSupported($diseaseKey)) {
+                $result['status'] = 'uncertain_prediction';
+                $result['reason'] = 'outside_supported_diseases';
+                return $result;
+            }
+            if (!is_numeric($threshold)
                 || !is_finite((float) $threshold) || (float) $threshold < 0.0 || (float) $threshold > 1.0
                 || (float) $diagnosis['confidence'] < (float) $threshold) {
                 Log::warning('Rice-scan model returned an unsupported or below-threshold diagnosis.');
@@ -1269,13 +1268,6 @@ class RiceScanController extends Controller
 
         $path = null;
         $imageUrl = null;
-        $selectedDiseaseKey = null;
-        $confidence = null;
-        $matchedBy = 'reference_match';
-        $matchedEntry = null;
-        $isModelPrediction = false;
-        $scanPrediction = null;
-
         if (!$fullPath || !is_file($fullPath)) {
             return $this->unsupportedScanResponse(null, 'model_unavailable', [], 503);
         }
@@ -1302,55 +1294,17 @@ class RiceScanController extends Controller
                 return $this->unsupportedScanResponse(null, 'not_rice_leaf', $predictionDetails);
             }
 
-            if ($scanPrediction['status'] === 'diagnosed') {
-                $selectedDiseaseKey = $scanPrediction['diagnosis']['disease_key'];
-                $confidence = round((float) $scanPrediction['diagnosis']['confidence'] * 100, 1);
-                $matchedBy = $scanPrediction['architecture'] ?? 'mobilenet_v2';
-                $isModelPrediction = true;
-            } else {
-                $predictionDetails['diagnosis'] = $scanPrediction['diagnosis'] ?? null;
+            // Classify new uploads by their symptoms. A file match must never override rejection.
+            if ($scanPrediction['status'] !== 'diagnosed') {
                 $predictionDetails['model_reason'] = $scanPrediction['reason'] ?? null;
+                $reason = $predictionDetails['model_reason'] === 'outside_supported_diseases'
+                    ? 'not_in_dataset' : 'uncertain_prediction';
+                return $this->unsupportedScanResponse(null, $reason, $predictionDetails);
             }
 
-            // Exact-content references stay supported (including Leaf Blast),
-            // but only after the separate rice/quality gate has passed. Their
-            // disease confidence is unknown, so it must stay null. Folder labels
-            // must not turn disagreement between orientations into a diagnosis.
-            if (!$selectedDiseaseKey && !isset($scanPrediction['model_version'])
-                && ($scanPrediction['reason'] ?? '') !== 'orientation_disagreement') {
-                $allDatasets = [
-                    'blb' => $this->getBlbDatasetMetadata(),
-                    'brown_spot' => $this->getBrownSpotDatasetMetadata(),
-                    'sheath_blight' => $this->getSheathBlightDatasetMetadata(),
-                    'healthy' => $this->getHealthyDatasetMetadata(),
-                    'blast' => $this->getBlastDatasetMetadata(),
-                    'tungro' => $this->getTungroDatasetMetadata(),
-                ];
-                $uploadMd5 = @md5_file($fullPath);
-                $matches = [];
-                if (is_string($uploadMd5)) {
-                    foreach ($allDatasets as $diseaseKey => $entries) {
-                        foreach ($entries as $entry) {
-                            $entryMd5 = strtolower((string) ($entry['md5'] ?? ''));
-                            if ($entryMd5 !== '' && hash_equals($entryMd5, strtolower($uploadMd5))) {
-                                $matches[] = ['key' => $diseaseKey, 'entry' => $entry];
-                            }
-                        }
-                    }
-                }
-
-                $matchedDiseaseKeys = array_values(array_unique(array_column($matches, 'key')));
-                if (count($matchedDiseaseKeys) === 1) {
-                    $selectedDiseaseKey = $matchedDiseaseKeys[0];
-                    $matchedEntry = $matches[0]['entry'];
-                    $matchedBy = 'reference_match';
-                }
-            }
-
-            if (!$selectedDiseaseKey) {
-                return $this->unsupportedScanResponse(null, 'uncertain_prediction', $predictionDetails);
-            }
-
+            $selectedDiseaseKey = $scanPrediction['diagnosis']['disease_key'];
+            $confidence = round((float) $scanPrediction['diagnosis']['confidence'] * 100, 1);
+            $matchedBy = $scanPrediction['architecture'] ?? 'mobilenet_v2';
         } catch (\Throwable $e) {
             Log::error('Rice scan failed unexpectedly.', ['error' => $e->getMessage()]);
             return $this->unsupportedScanResponse(null, 'model_unavailable', [], 500);
@@ -1374,22 +1328,6 @@ class RiceScanController extends Controller
         $managementPractices = null;
         $agriculturalStrategies = null;
         $productivityImpact = null;
-
-        if ($matchedEntry && $selectedDiseaseKey === 'healthy') {
-            if (!empty($matchedEntry['recommended_treatments'])) {
-                $treatments['chemical'] = $matchedEntry['recommended_treatments']['chemical'] ?? $treatments['chemical'];
-                $treatments['organic'] = $matchedEntry['recommended_treatments']['biological'] ?? ($treatments['organic'] ?? []);
-            }
-            if (!empty($matchedEntry['management_practices'])) {
-                $managementPractices = $matchedEntry['management_practices'];
-            }
-            if (!empty($matchedEntry['agricultural_strategies'])) {
-                $agriculturalStrategies = $matchedEntry['agricultural_strategies'];
-            }
-            if (!empty($matchedEntry['productivity_harvest_impact'])) {
-                $productivityImpact = $matchedEntry['productivity_harvest_impact'];
-            }
-        }
 
         $scanId = null;
         $saved = false;

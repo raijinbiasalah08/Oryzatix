@@ -2918,6 +2918,7 @@ function showUnrecognizedScreen(data) {
   const titles = {
     not_rice_leaf: { en: 'Rice Leaf Not Detected', tl: 'Walang Nakilalang Dahon ng Palay' },
     blurry_image: { en: 'Image Too Blurry', tl: 'Malabo ang Larawan' },
+    not_in_dataset: { en: 'No Supported Diagnosis', tl: 'Walang Suportadong Diagnosis' },
     uncertain_prediction: { en: 'Disease Result Uncertain', tl: 'Hindi Tiyak ang Resulta ng Sakit' },
     model_unavailable: { en: 'Scanner Temporarily Unavailable', tl: 'Pansamantalang Hindi Magamit ang Scanner' },
     upload_too_large: { en: 'Image File Too Large', tl: 'Masyadong Malaki ang Larawan' },
@@ -2997,40 +2998,6 @@ function showUnrecognizedScreen(data) {
     }
   }
 
-  const predictionEl = document.getElementById('unrecPrediction');
-  if (predictionEl) {
-    const scan = data && data.scan && typeof data.scan === 'object' ? data.scan : null;
-    const isValidatedRiceLeaf = data && (data.rice_leaf_validated === true || (data.validation && data.validation.rice_leaf === true));
-    const hasConfidenceValue = scan && scan.confidence !== null && scan.confidence !== undefined && scan.confidence !== '';
-    const confidence = hasConfidenceValue ? Number(scan.confidence) : NaN;
-    const hasMinimumConfidenceValue = scan && scan.minimum_confidence !== null && scan.minimum_confidence !== undefined && scan.minimum_confidence !== '';
-    const minimumConfidence = hasMinimumConfidenceValue
-      ? Number(scan.minimum_confidence)
-      : NaN;
-    const diseaseNames = {
-      blb: 'Bacterial Leaf Blight',
-      brown_spot: 'Brown Spot',
-      healthy: 'Healthy Rice Leaf',
-      sheath_blight: 'Sheath Blight',
-      tungro: 'Rice Tungro Disease',
-      blast: 'Rice Leaf Blast',
-    };
-    const candidateName = scan && diseaseNames[scan.disease_key];
-    const hasActualConfidence = Number.isFinite(confidence) && confidence >= 0 && confidence <= 100;
-    if (reason === 'uncertain_prediction' && isValidatedRiceLeaf && candidateName && hasActualConfidence) {
-      const confidenceText = formatConfidencePercent(confidence);
-      const thresholdText = Number.isFinite(minimumConfidence) && confidence < minimumConfidence && minimumConfidence <= 100
-        ? (curLang === 'tagalog' ? `; mas mababa sa itinakdang ${formatConfidencePercent(minimumConfidence)}` : `; below the validated ${formatConfidencePercent(minimumConfidence)} cutoff`)
-        : '';
-      predictionEl.textContent = curLang === 'tagalog'
-        ? `Pinakamataas na hula ng modelo: ${candidateName} (${confidenceText})${thresholdText}. Hindi ito kumpirmadong diagnosis.`
-        : `Model's top candidate: ${candidateName} (${confidenceText})${thresholdText}. This is not a confirmed diagnosis.`;
-      predictionEl.style.display = 'block';
-    } else {
-      predictionEl.textContent = '';
-      predictionEl.style.display = 'none';
-    }
-  }
   showScreen('unrecognized-result');
   titleEl?.focus({ preventScroll: true });
 }
