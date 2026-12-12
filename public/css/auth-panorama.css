@@ -837,3 +837,15 @@ a.auth-pano-pill:hover {
     font-size: 21px;
   }
 }
+
+/* Phones: the three highlight pills share one row (very narrow phones may still wrap) */
+@media (max-width: 480px) {
+  .auth-pano-features { gap: 4px; }
+  .auth-pano-feat-pill {
+    gap: 3px;
+    padding: 4px 5px;
+    font-size: clamp(9.5px, calc((100vw - 32px) / 36), 10.5px);
+    white-space: nowrap;
+  }
+  .auth-pano-feat-pill svg { width: 10px; height: 10px; }
+}
