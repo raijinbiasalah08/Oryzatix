@@ -205,7 +205,8 @@ def classify(image, labels, thresholds, validate_rice, classify_views, ensemble=
     outside = None
     if replace:
         labels = ensemble['labels']  # conditions outside the catalog have no threshold, so they abstain
-        disease_gate = {key: ensemble['minimum_confidence'] for key in disease_gate}
+        disease_gate = {key: ensemble['minimum_confidence'] for key, threshold in disease_gate.items()
+                        if threshold is not None}
     elif ensemble:
         extra = ensemble['classify_views'](pixels, rotations)
         catalog = len(labels) - 1  # the last primary label is not_rice_leaf
@@ -213,7 +214,8 @@ def classify(image, labels, thresholds, validate_rice, classify_views, ensemble=
         outside_key = ensemble['labels'][catalog + int(np.argmax(extra[catalog:]))]['key']
         probabilities = (probabilities[:catalog] + extra[:catalog]) / 2
         minimum_votes = 0  # averaging three models replaces the single-model vote
-        disease_gate = {key: ensemble['minimum_confidence'] for key in disease_gate}
+        disease_gate = {key: ensemble['minimum_confidence'] for key, threshold in disease_gate.items()
+                        if threshold is not None}
 
     best_index = int(np.argmax(probabilities))
     label = labels[best_index]

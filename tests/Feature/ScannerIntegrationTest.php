@@ -37,3 +37,21 @@ it('fails closed when an administrator selects an invalid scanner release', func
         ->assertJsonPath('reason', 'model_unavailable')->assertJsonPath('recognized', false)
         ->assertJsonPath('saved', false);
 })->skip(fn () => getenv('ORYZATIX_SCANNER_INTEGRATION') !== '1', 'Enable when the Python scanner runtime is installed.');
+
+it('classifies held-out uploads by the supported class without exposing rejected guesses', function ($file, $expected) {
+    $path = base_path('datasets/kaggle/rice-leaf-diseases-detection/Rice_Leaf_Diease/Rice_Leaf_Diease/test/'.$file);
+    if (!is_file($path)) {
+        $this->markTestSkipped('Local held-out images are missing.');
+    }
+    $image = new UploadedFile($path, 'new-photo.jpg', 'image/jpeg', null, true);
+    $response = $this->post('/api/v1/rice-detector/upload', ['guest_mode' => '1', 'image' => $image],
+        ['Accept' => 'application/json'])->assertOk()->assertJsonPath('saved', false)
+        ->assertJsonPath('recognized', $expected !== null)->assertJsonPath('scan.disease_key', $expected);
+    if ($expected === null) {
+        $response->assertJsonPath('reason', 'not_in_dataset')->assertJsonPath('scan.confidence', null)
+            ->assertJsonMissingPath('scan.treatments')->assertJsonMissingPath('scan.severity');
+    }
+})->with([
+    'supported blast' => ['leaf_blast/leaf_blast (177).jpg', 'blast'],
+    'unsupported leaf scald' => ['leaf_scald/leaf_scald (310).jpg', null],
+])->skip(fn () => getenv('ORYZATIX_SCANNER_INTEGRATION') !== '1', 'Requires the Python scanner runtime.');
